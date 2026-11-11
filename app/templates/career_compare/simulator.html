@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Career Readiness Simulator — "What If I Learn This Skill?" — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-warning-subtle text-warning px-3 py-1 rounded-pill fw-semibold mb-1 border border-warning-subtle">
+        Predictive Career Modeling
+      </span>
+      <h2 class="fw-bold mb-0">"What If I Learn This Skill?" Simulator</h2>
+      <p class="text-muted small mb-0">Project the impact of acquiring missing skills on your placement match scores before investing study hours</p>
+    </div>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-custom">
+      <i class="bi bi-arrow-left"></i> Dashboard
+    </a>
+  </div>
+
+  <!-- Mandatory Simulation Notice -->
+  <div class="alert alert-warning py-3 px-4 d-flex align-items-center gap-3 mb-4 border-warning">
+    <i class="bi bi-shield-exclamation fs-3 text-warning"></i>
+    <div>
+      <strong>Simulation Integrity Notice:</strong> All calculations performed here are <strong>hypothetical projections</strong> designed for strategic study planning. Simulated competencies are strictly isolated and <strong>do not alter your officially validated credentials</strong> until passing test scores are achieved.
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Simulator Control Box -->
+    <div class="col-lg-5">
+      <div class="card-modern p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders text-primary me-2"></i>Configure Simulation</h5>
+
+        <!-- Role Select -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-muted">Target Role for Simulation</label>
+          <select id="sim-role-select" class="form-select">
+            {% for r in all_roles %}
+              <option value="{{ r.id }}" {% if target_role and target_role.id == r.id %}selected{% endif %}>{{ r.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Skill Select & Target Level -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-muted">Select Skill to Simulate Learning</label>
+          <select id="sim-skill-select" class="form-select">
+            {% for s in potential_skills %}
+              <option value="{{ s.name }}">{{ s.name }} ({{ s.category }})</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label small fw-semibold text-muted">Simulate Target Proficiency Level (1-5)</label>
+          <div class="d-flex align-items-center gap-3">
+            <input type="range" class="form-range" id="sim-level-slider" min="1" max="5" value="4" oninput="document.getElementById('sim-level-val').textContent = this.value">
+            <span class="badge bg-primary fs-6 px-3 py-2">Level <span id="sim-level-val">4</span>/5</span>
+          </div>
+        </div>
+
+        <button id="btn-run-simulation" class="btn btn-primary-custom w-100 py-3 justify-content-center">
+          <i class="bi bi-play-circle-fill"></i> Run Simulation Analysis
+        </button>
+      </div>
+    </div>
+
+    <!-- Simulator Results Display -->
+    <div class="col-lg-7">
+      <div class="card-modern p-4 h-100">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>Projected Career Impact</h5>
+
+        <div id="sim-idle-state" class="text-center text-muted py-5">
+          <i class="bi bi-cpu fs-1 text-muted mb-2 d-block"></i>
+          Select a missing skill on the left and click "Run Simulation Analysis" to project your score increase!
+        </div>
+
+        <div id="sim-active-results" style="display: none;">
+          <!-- Before and After Score Lift Cards -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-4">
+              <div class="p-3 bg-light rounded-3 text-center border">
+                <span class="text-muted small d-block">Current Baseline</span>
+                <strong id="sim-base-score" class="fs-3 text-dark">0%</strong>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-3 bg-light rounded-3 text-center border">
+                <span class="text-muted small d-block">Simulated Projection</span>
+                <strong id="sim-proj-score" class="fs-3 text-primary">0%</strong>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-3 rounded-3 text-center border bg-success-subtle border-success-subtle">
+                <span class="text-success small d-block fw-bold">Projected Lift</span>
+                <strong id="sim-lift-score" class="fs-3 text-success">+0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mb-3 border">
+            <h6 class="fw-bold text-dark small mb-2">Simulated Upgrades:</h6>
+            <div id="sim-upgrades-list" class="d-flex flex-wrap gap-2 mb-2"></div>
+            <div class="d-flex justify-content-between text-muted small border-top pt-2">
+              <span>Skill Coverage: <strong id="sim-coverage-text" class="text-dark">0%</strong></span>
+              <span>Remaining Missing Gaps: <strong id="sim-missing-text" class="text-danger">0</strong></span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3 border bg-light text-muted small mb-4">
+            <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+            <strong>Strategic Guidance:</strong> If you learn this skill, your candidacy reaches competitive criteria for top tech companies hiring for this role. Start the personalized roadmap to begin learning.
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <a href="{{ url_for('roadmap.index') }}" class="btn btn-primary-custom">
+              <i class="bi bi-signpost-split"></i> Go to Learning Roadmap
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const runBtn = document.getElementById('btn-run-simulation');
+  if (runBtn) {
+    runBtn.addEventListener('click', async () => {
+      const roleId = document.getElementById('sim-role-select').value;
+      const skillName = document.getElementById('sim-skill-select').value;
+      const skillLevel = parseInt(document.getElementById('sim-level-slider').value, 10);
+
+      runBtn.disabled = true;
+      runBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Simulating...';
+
+      const simulatedSkills = {};
+      simulatedSkills[skillName] = skillLevel;
+
+      try {
+        const res = await fetch('/career/simulator/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role_id: roleId, simulated_skills: simulatedSkills })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          alert(data.error);
+          return;
+        }
+
+        document.getElementById('sim-idle-state').style.display = 'none';
+        document.getElementById('sim-active-results').style.display = 'block';
+
+        document.getElementById('sim-base-score').textContent = `${data.baseline_score}%`;
+        document.getElementById('sim-proj-score').textContent = `${data.simulated_score}%`;
+        document.getElementById('sim-lift-score').textContent = `+${data.score_lift}%`;
+        document.getElementById('sim-coverage-text').textContent = `${data.simulated_coverage}% (+${data.coverage_lift}%)`;
+        document.getElementById('sim-missing-text').textContent = `${data.simulated_missing_count} (Reduced from ${data.baseline_missing_count})`;
+
+        const upgContainer = document.getElementById('sim-upgrades-list');
+        upgContainer.innerHTML = '';
+        for (const [s, lvl] of Object.entries(data.skills_upgraded)) {
+          upgContainer.innerHTML += `<span class="badge bg-primary p-2"><i class="bi bi-arrow-up-circle-fill me-1"></i> ${s} &rarr; Level ${lvl}/5</span>`;
+        }
+
+      } catch (err) {
+        alert('Simulation error: ' + err.message);
+      } finally {
+        runBtn.disabled = false;
+        runBtn.innerHTML = '<i class="bi bi-play-circle-fill"></i> Run Simulation Analysis';
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

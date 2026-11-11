@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence-Based Skill Validation Hub — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold mb-1">Authentic Quality Gate</span>
+      <h2 class="fw-bold mb-0">Skill Validation & Upgrade System</h2>
+      <p class="text-muted small mb-0">Prove technical competencies through timed MCQs, in-memory SQL query tests, and Python algorithm sandboxes</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('validation.history') }}" class="btn btn-outline-custom">
+        <i class="bi bi-clock-history"></i> Assessment History & Badges
+      </a>
+    </div>
+  </div>
+
+  <!-- Earned Validated Badges Showcase -->
+  <div class="card-modern p-4 mb-4 border-success border-opacity-25">
+    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-award-fill text-warning me-2"></i>Your Verified Credential Badges</h5>
+    <div class="row g-3">
+      {% for vs in validated_skills %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+          <div class="p-3 bg-light rounded-3 border text-center">
+            <div class="brand-icon-box mx-auto mb-2 bg-success text-white">
+              <i class="bi bi-patch-check-fill"></i>
+            </div>
+            <strong class="d-block text-dark">{{ vs.skill.name }}</strong>
+            <span class="badge bg-success my-1">{{ vs.badge_name }}</span>
+            <div class="text-warning small mb-1">
+              {% for i in range(vs.proficiency_level) %}★{% endfor %}
+              <span class="text-muted">Level {{ vs.proficiency_level }}/5</span>
+            </div>
+            <span class="text-muted" style="font-size: 0.75rem;">Score: {{ vs.score_percentage }}%</span>
+          </div>
+        </div>
+      {% else %}
+        <div class="col-12 text-center text-muted py-3">
+          No validated credentials earned yet. Choose an assessment below to validate your skills!
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Available Assessments Matrix -->
+  <h4 class="fw-bold text-dark mb-3">Available Technical Assessments</h4>
+  <div class="row g-4 mb-4">
+    {% for ass in assessments %}
+      <div class="col-lg-6">
+        <div class="card-modern h-100 p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="brand-icon-box bg-light text-primary border" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                  <i class="bi {{ ass.skill.icon }}"></i>
+                </div>
+                <div>
+                  <h5 class="fw-bold text-dark mb-0">{{ ass.title }}</h5>
+                  <span class="text-muted small">{{ ass.category }} &bull; Skill: {{ ass.skill.name }}</span>
+                </div>
+              </div>
+              <span class="badge bg-light text-dark border">
+                {% if ass.assessment_type == 'python_code' %}
+                  <i class="bi bi-code-slash text-primary"></i> Python Sandbox
+                {% elif ass.assessment_type == 'sql_query' %}
+                  <i class="bi bi-database text-info"></i> SQL Engine
+                {% else %}
+                  <i class="bi bi-ui-checks text-success"></i> Technical MCQ
+                {% endif %}
+              </span>
+            </div>
+
+            <div class="row g-2 text-center small text-muted my-3">
+              <div class="col-4 p-2 bg-light rounded">
+                <div>Duration</div>
+                <strong class="text-dark">{{ ass.duration_minutes }} mins</strong>
+              </div>
+              <div class="col-4 p-2 bg-light rounded">
+                <div>Pass Mark</div>
+                <strong class="text-dark">{{ ass.passing_percentage }}%</strong>
+              </div>
+              <div class="col-4 p-2 bg-light rounded">
+                <div>Award Level</div>
+                <strong class="text-success">Level {{ ass.target_proficiency }}/5</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+            <span class="text-muted small">
+              <i class="bi bi-question-circle"></i> {{ ass.total_questions }} Questions
+            </span>
+            <a href="{{ url_for('validation.take_assessment', assessment_id=ass.id) }}" class="btn btn-primary-custom py-1 px-3">
+              Launch Test <i class="bi bi-play-fill"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

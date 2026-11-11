@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}AI Skill Gap Analyzer — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Top Bar with Role Switcher -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-1">Multi-Tier Gap Diagnostic</span>
+      <h2 class="fw-bold mb-0">AI Skill Gap Analyzer</h2>
+      <p class="text-muted small mb-0">Prioritized competency gaps, missing proficiency levels, and personalized action recommendations</p>
+    </div>
+
+    <!-- Switch Target Role Dropdown -->
+    <div class="d-flex align-items-center gap-2">
+      <span class="text-muted small fw-semibold">Target Role:</span>
+      <form method="GET" action="{{ url_for('gap_analysis.index') }}">
+        <select class="form-select form-select-sm" name="role_id" onchange="this.form.submit()">
+          {% for r in all_roles %}
+            <option value="{{ r.id }}" {% if selected_role and selected_role.id == r.id %}selected{% endif %}>{{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+  </div>
+
+  <!-- Overall Match Overview Card -->
+  <div class="card-modern p-4 mb-4 border-primary border-opacity-25">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <h4 class="fw-bold text-dark mb-1">Role: {{ selected_role.title }}</h4>
+        <p class="text-muted small mb-3">{{ match_result.explanation }}</p>
+
+        <div class="d-flex flex-wrap gap-3">
+          <span class="badge bg-danger p-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> {{ high_priority_gaps|length }} High Priority</span>
+          <span class="badge bg-warning text-dark p-2"><i class="bi bi-clock-history me-1"></i> {{ medium_priority_gaps|length }} Medium Priority</span>
+          <span class="badge bg-info p-2"><i class="bi bi-info-circle-fill me-1"></i> {{ low_priority_gaps|length }} Low Priority</span>
+          <span class="badge bg-light text-dark border p-2"><i class="bi bi-hourglass-split me-1"></i> {{ total_est_hours }} Est. Learning Hours</span>
+        </div>
+      </div>
+
+      <div class="col-lg-4 text-center border-start ps-lg-4">
+        <div class="stat-label">Role Skill Match</div>
+        <div class="fs-1 fw-bold text-primary mb-1">{{ match_result.match_score }}%</div>
+        <div class="progress-custom mb-3">
+          <div class="progress-bar-custom" style="width: {{ match_result.match_score }}%;"></div>
+        </div>
+        <a href="{{ url_for('roadmap.index') }}" class="btn btn-sm btn-primary-custom w-100 justify-content-center">
+          <i class="bi bi-signpost-split"></i> Generate Learning Roadmap
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prioritized Gap Tables -->
+  <div class="card-modern p-4 mb-4">
+    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-diagram-3-fill text-danger me-2"></i>Prioritized Competency Deficit Matrix</h5>
+    <div class="table-responsive">
+      <table class="table table-custom table-sm">
+        <thead>
+          <tr>
+            <th>Priority</th>
+            <th>Skill Name</th>
+            <th>Gap Classification</th>
+            <th>Current Level</th>
+            <th>Required Level</th>
+            <th>Proficiency Gap</th>
+            <th>Est. Hours</th>
+            <th>Action Recommendation</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for gap in gap_items %}
+            <tr>
+              <td>
+                <span class="priority-tag {% if gap.priority == 'High' %}priority-high{% elif gap.priority == 'Medium' %}priority-medium{% else %}priority-low{% endif %}">
+                  {{ gap.priority }}
+                </span>
+              </td>
+              <td><strong>{{ gap.skill_name }}</strong></td>
+              <td>
+                <span class="badge {% if gap.gap_type == 'Missing Skill' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                  {{ gap.gap_type }}
+                </span>
+              </td>
+              <td>Level {{ gap.current_proficiency }}/5</td>
+              <td>Level {{ gap.target_proficiency }}/5</td>
+              <td>
+                <span class="text-danger fw-bold">-{{ gap.proficiency_gap }} Levels</span>
+              </td>
+              <td>{{ gap.estimated_hours }} hrs</td>
+              <td class="small text-muted" style="max-width: 280px;">
+                {{ gap.action_recommendation }}
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="8" class="text-center text-success py-4">
+                <i class="bi bi-check-circle-fill fs-2 d-block mb-2"></i>
+                Outstanding! You have no competency gaps for this role. You are fully qualified!
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Qualified Skills Reference -->
+  {% if match_result.matched_skills %}
+    <div class="card-modern p-4">
+      <h6 class="fw-bold text-dark mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Qualified Skills (Met at Target Proficiency)</h6>
+      <div class="d-flex flex-wrap gap-2">
+        {% for s in match_result.matched_skills %}
+          <div class="p-2 bg-light rounded border small d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            <div>
+              <strong>{{ s.name }}</strong>
+              <span class="text-muted d-block" style="font-size: 0.75rem;">Level {{ s.current_proficiency }}/5 &bull; {{ s.importance|title }}</span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

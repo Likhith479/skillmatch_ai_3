@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <span class="badge bg-danger text-white mb-1"><i class="bi bi-shield-lock-fill"></i> Administrative Console</span>
+      <h2 class="fw-bold mb-0 text-dark">Platform Administration & Verification Hub</h2>
+      <p class="text-muted small mb-0">Manage student profiles, company recruitment links, educational resources, skills, and question banks</p>
+    </div>
+    <div class="d-flex gap-2">
+      <form method="POST" action="{{ url_for('admin.verify_all_links') }}">
+        <button type="submit" class="btn btn-primary-custom">
+          <i class="bi bi-arrow-repeat"></i> Verify All Links Now
+        </button>
+      </form>
+      <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-custom">
+        <i class="bi bi-building"></i> Companies
+      </a>
+    </div>
+  </div>
+
+  <!-- Metric Counters -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box">
+        <div class="stat-label">Registered Students</div>
+        <div class="stat-value text-primary">{{ students_count }}</div>
+        <div class="stat-meta text-muted">Active placement candidates</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box">
+        <div class="stat-label">Tech Companies</div>
+        <div class="stat-value text-dark">{{ companies_count }}</div>
+        <div class="stat-meta text-muted">Verified tech partners & unicorns</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box">
+        <div class="stat-label">Recruitment Links</div>
+        <div class="stat-value text-success">{{ verified_links_count }} <span class="fs-5 text-muted">/ {{ links_count }}</span></div>
+        <div class="stat-meta text-muted">Status: VERIFIED</div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box">
+        <div class="stat-label">Learning Resources</div>
+        <div class="stat-value text-indigo">{{ resources_count }}</div>
+        <div class="stat-meta text-muted">Curated free docs & courses</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Quick Admin Actions -->
+    <div class="col-lg-4">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-gear-fill text-primary me-2"></i>Admin CRUD Modules</h5>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('admin.companies') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-building text-primary me-2"></i> Companies & Unicorns ({{ companies_count }})
+          </a>
+          <a href="{{ url_for('admin.resources') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-book text-success me-2"></i> Learning Resources & Courses ({{ resources_count }})
+          </a>
+          <a href="{{ url_for('admin.skills') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-tags text-indigo me-2"></i> Skills Catalogue ({{ skills_count }})
+          </a>
+          <a href="{{ url_for('admin.roles') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-briefcase text-info me-2"></i> Career Roles ({{ roles_count }})
+          </a>
+          <a href="{{ url_for('admin.links') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-link-45deg text-success me-2"></i> Company Link Auditing ({{ links_count }})
+          </a>
+          <a href="{{ url_for('admin.questions') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-question-circle text-warning me-2"></i> Assessment Question Banks ({{ questions_count }})
+          </a>
+          <a href="{{ url_for('tracker.index') }}" class="btn btn-outline-custom text-start py-2">
+            <i class="bi bi-card-checklist text-secondary me-2"></i> Requirement Tracker Console
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Candidate Activity -->
+    <div class="col-lg-8">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-people-fill text-primary me-2"></i>Recent Candidate Profiles</h5>
+        <div class="table-responsive">
+          <table class="table table-custom table-sm">
+            <thead>
+              <tr>
+                <th>Candidate Name</th>
+                <th>Target Role</th>
+                <th>CGPA</th>
+                <th>Readiness Score</th>
+                <th>Joined Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for sp in recent_students %}
+                <tr>
+                  <td><strong>{{ sp.user.full_name }}</strong></td>
+                  <td><span class="badge bg-light text-primary border">{{ sp.target_role.title if sp.target_role else 'General CSE' }}</span></td>
+                  <td>{{ sp.cgpa }}</td>
+                  <td>
+                    <span class="badge {% if sp.career_readiness_score >= 70 %}bg-success{% else %}bg-primary{% endif %}">
+                      {{ sp.career_readiness_score|round|int }}%
+                    </span>
+                  </td>
+                  <td><span class="text-muted small">{{ sp.created_at|datetimeformat }}</span></td>
+                </tr>
+              {% else %}
+                <tr><td colspan="5" class="text-center text-muted">No student profiles registered yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Links Audit -->
+  <div class="card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold text-dark mb-0"><i class="bi bi-shield-check text-success me-2"></i>Recent Company Link Audits</h5>
+      <a href="{{ url_for('admin.links') }}" class="btn btn-sm btn-outline-custom">Manage All Links &rarr;</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-custom table-sm">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Link Purpose</th>
+            <th>Title</th>
+            <th>Verification Status</th>
+            <th>HTTP Status</th>
+            <th>Last Checked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in recent_links %}
+            <tr>
+              <td><strong>{{ l.company.name }}</strong></td>
+              <td><span class="badge bg-light text-dark border">{{ l.link_type|replace('_', ' ')|title }}</span></td>
+              <td>{{ l.title }}</td>
+              <td>
+                <span class="status-pill {{ l.status|lower|replace(' ', '-') }}">
+                  {{ l.status }}
+                </span>
+              </td>
+              <td><code>{{ l.http_status }}</code></td>
+              <td><span class="text-muted small">{{ l.last_checked_at|datetimeformat }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

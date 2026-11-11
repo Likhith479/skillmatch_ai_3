@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-3 max-w-7xl">
+  <div class="row justify-content-center g-4">
+    <!-- Login Form Column -->
+    <div class="col-lg-5 col-md-7">
+      <div class="card-modern shadow-lg p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div class="brand-icon-box mx-auto mb-3" style="width: 52px; height: 52px; font-size: 1.6rem;">
+            <i class="bi bi-cpu-fill"></i>
+          </div>
+          <h3 class="fw-bold mb-1">Welcome Back</h3>
+          <p class="text-muted small">Sign in to your SkillMatch AI account or pick a demo persona</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}" id="loginForm">
+          <div class="mb-3">
+            <label for="email" class="form-label fw-semibold small text-muted">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+              <input type="email" class="form-control border-start-0 ps-0" id="email" name="email" placeholder="name@college.edu" required autofocus>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <label for="password" class="form-label fw-semibold small text-muted">Password</label>
+            </div>
+            <div class="input-group">
+              <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+              <input type="password" class="form-control border-start-0 ps-0" id="password" name="password" placeholder="••••••••" required>
+            </div>
+          </div>
+
+          <div class="mb-4 form-check">
+            <input type="checkbox" class="form-check-input" id="remember" name="remember" checked>
+            <label class="form-check-label small text-muted" for="remember">Keep me logged in on this browser</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary-custom w-100 py-2 justify-content-center mb-3">
+            Sign In to Dashboard <i class="bi bi-arrow-right ms-1"></i>
+          </button>
+        </form>
+
+        <div class="text-center pt-3 border-top text-muted small">
+          Don't have an account yet? <a href="{{ url_for('auth.register') }}" class="text-primary fw-semibold text-decoration-none">Create free account</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- College Demonstration Persona Quick-Switcher Column -->
+    <div class="col-lg-5 col-md-7">
+      <div class="card-modern border-primary border-opacity-25 shadow-sm p-4 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">
+              <i class="bi bi-award-fill me-1"></i> College Viva & Demo
+            </span>
+            <h5 class="fw-bold mb-0 text-dark">1-Click Demonstration Accounts</h5>
+          </div>
+          <i class="bi bi-person-check fs-2 text-primary opacity-50"></i>
+        </div>
+        <p class="text-muted small mb-3">Click any persona below to immediately populate credentials for your faculty or placement demonstration.</p>
+
+        <!-- Student Personas Section -->
+        <h6 class="text-uppercase text-muted fw-bold small mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">Student Candidates (Diverse Career Tracks)</h6>
+        <div class="d-grid gap-2 mb-4">
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('student@skillmatch.ai', 'Student@123', 'Likhith N (Backend Dev)')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-primary text-white rounded-circle p-2"><i class="bi bi-terminal"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">Likhith N — Backend Developer</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Python, SQL, Flask | 82% Readiness | Target: Infosys / Razorpay</div>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Fill</span>
+          </button>
+
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('priya.frontend@skillmatch.ai', 'Student@123', 'Priya Sharma (Frontend Dev)')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-warning text-dark rounded-circle p-2"><i class="bi bi-filetype-tsx"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">Priya Sharma — Frontend Developer</div>
+                <div class="text-muted" style="font-size: 0.75rem;">React.js, JS, CSS3 | 76% Readiness | Target: Flipkart / Swiggy</div>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Fill</span>
+          </button>
+
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('rahul.aiml@skillmatch.ai', 'Student@123', 'Rahul Verma (AI/ML Engineer)')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-info text-dark rounded-circle p-2"><i class="bi bi-robot"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">Rahul Verma — AI/ML Engineer</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Python, Scikit-Learn, Pandas | 68% Readiness | Target: IBM / Swiggy</div>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Fill</span>
+          </button>
+
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('ananya.cyber@skillmatch.ai', 'Student@123', 'Ananya Rao (Cybersecurity)')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-danger text-white rounded-circle p-2"><i class="bi bi-shield-lock"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">Ananya Rao — Cybersecurity Analyst</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Networks, Linux, OWASP | 72% Readiness | Target: Razorpay / Microsoft</div>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">Fill</span>
+          </button>
+        </div>
+
+        <!-- Admin & Placement Officer Personas -->
+        <h6 class="text-uppercase text-muted fw-bold small mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">Administrative & Faculty Roles</h6>
+        <div class="d-grid gap-2">
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('admin@skillmatch.ai', 'Admin@123', 'System Administrator')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-dark text-white rounded-circle p-2"><i class="bi bi-shield-shaded"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">System Administrator</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Full CRUD: Companies, Courses, Links, Skills & Questions</div>
+              </div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Fill</span>
+          </button>
+
+          <button type="button" class="btn btn-outline-custom text-start p-2 d-flex align-items-center justify-content-between" onclick="fillCreds('placement.hod@skillmatch.ai', 'Placement@123', 'Placement Officer (HOD)')">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-secondary text-white rounded-circle p-2"><i class="bi bi-mortarboard-fill"></i></span>
+              <div>
+                <div class="fw-bold text-dark small">Placement Officer (HOD)</div>
+                <div class="text-muted" style="font-size: 0.75rem;">Campus recruitment auditing & batch candidate metrics</div>
+              </div>
+            </div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Fill</span>
+          </button>
+        </div>
+
+        <div id="fillFeedback" class="alert alert-success py-2 px-3 small mt-3 d-none">
+          <i class="bi bi-check-circle-fill me-1"></i> Filled credentials for <strong id="filledName"></strong>. Click <strong>Sign In</strong> to proceed.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fillCreds(email, password, name) {
+  document.getElementById('email').value = email;
+  document.getElementById('password').value = password;
+  
+  const fb = document.getElementById('fillFeedback');
+  document.getElementById('filledName').innerText = name;
+  fb.classList.remove('d-none');
+  
+  // Highlight effect
+  const emailInput = document.getElementById('email');
+  emailInput.focus();
+  emailInput.classList.add('border-primary');
+  setTimeout(() => emailInput.classList.remove('border-primary'), 1000);
+}
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Result — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <!-- Result Banner Card -->
+      <div class="card-modern text-center p-5 mb-4 {% if passed %}border-success{% else %}border-danger{% endif %} border-2">
+        <div class="brand-icon-box mx-auto mb-3 {% if passed %}bg-success{% else %}bg-danger{% endif %} text-white" style="width: 72px; height: 72px; font-size: 2.2rem;">
+          {% if passed %}
+            <i class="bi bi-check-lg"></i>
+          {% else %}
+            <i class="bi bi-x-lg"></i>
+          {% endif %}
+        </div>
+
+        <h2 class="fw-bold mb-1 {% if passed %}text-success{% else %}text-danger{% endif %}">
+          {% if passed %}Assessment Passed!{% else %}Assessment Not Passed{% endif %}
+        </h2>
+        <p class="text-muted mb-3">{{ assessment.title }} &bull; Passing Requirement: {{ assessment.passing_percentage }}%</p>
+
+        <div class="d-inline-flex align-items-center gap-3 p-3 bg-light rounded-3 border mb-3">
+          <div>
+            <div class="text-muted small">Your Score</div>
+            <strong class="fs-4 {% if passed %}text-success{% else %}text-danger{% endif %}">{{ score_pct }}%</strong>
+          </div>
+          <div class="vr"></div>
+          <div>
+            <div class="text-muted small">Marks Earned</div>
+            <strong class="fs-4 text-dark">{{ earned_marks }} / {{ total_marks }}</strong>
+          </div>
+          {% if passed %}
+            <div class="vr"></div>
+            <div>
+              <div class="text-muted small">Proficiency Upgrade</div>
+              <strong class="fs-4 text-primary">Level {{ old_proficiency }} &rarr; Level {{ new_proficiency }}</strong>
+            </div>
+          {% endif %}
+        </div>
+
+        {% if passed %}
+          <div class="alert alert-success max-w-lg mx-auto small text-start mb-4">
+            <i class="bi bi-patch-check-fill me-1"></i>
+            <strong>Skill Validated!</strong> Your proficiency for <strong>{{ assessment.skill.name }}</strong> has been officially upgraded to <strong>Level {{ new_proficiency }}/5</strong> in the database and your career readiness score recalculated.
+          </div>
+        {% else %}
+          <div class="alert alert-warning max-w-lg mx-auto small text-start mb-4">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            You did not achieve the required {{ assessment.passing_percentage }}% passing threshold. Your skill rating was <strong>not upgraded</strong> (integrity policy). Review the learning roadmap resources and retry whenever ready.
+          </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-center gap-3">
+          <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-custom">
+            <i class="bi bi-speedometer2"></i> Return to Dashboard
+          </a>
+          <a href="{{ url_for('validation.index') }}" class="btn btn-outline-custom">
+            <i class="bi bi-arrow-repeat"></i> Browse Other Assessments
+          </a>
+        </div>
+      </div>
+
+      <!-- Question-by-Question Explanations -->
+      <div class="card-modern p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-list-check text-primary me-2"></i>Question Evaluation Breakdown</h5>
+        <div class="list-group list-group-flush small">
+          {% for r in results_detail %}
+            <div class="list-group-item px-0 py-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-light text-muted border">Question {{ loop.index }}</span>
+                {% if r.is_correct %}
+                  <span class="badge bg-success"><i class="bi bi-check2"></i> Correct (+{{ r.marks_awarded }} marks)</span>
+                {% else %}
+                  <span class="badge bg-danger"><i class="bi bi-x"></i> Incorrect (0 marks)</span>
+                {% endif %}
+              </div>
+
+              <h6 class="fw-bold text-dark mb-2">{{ r.question_text }}</h6>
+
+              <div class="d-flex gap-3 text-muted mb-2">
+                <span>Your Answer: <strong class="text-dark">{{ r.student_answer or 'None' }}</strong></span> &bull;
+                <span>Correct Option: <strong class="text-success">{{ r.correct_option }}</strong></span>
+              </div>
+
+              <div class="p-2 bg-light rounded text-muted">
+                <strong>Explanation:</strong> {{ r.explanation }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

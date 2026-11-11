@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Placement Preparation Hub — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-indigo text-white px-3 py-1 rounded-pill fw-semibold mb-1" style="background: var(--primary);">2026 Campus Drive Readiness</span>
+      <h2 class="fw-bold mb-0">Placement Preparation & Interview Mastery</h2>
+      <p class="text-muted small mb-0">Aptitude problem solving, core CSE technical quizzes, DSA coding practice, and mock interview banks</p>
+    </div>
+    <a href="{{ url_for('validation.index') }}" class="btn btn-outline-custom">
+      <i class="bi bi-patch-check"></i> Skill Validation Hub
+    </a>
+  </div>
+
+  <!-- Interactive Preparation Tabs -->
+  <ul class="nav nav-pills mb-4 gap-2" id="placementTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-semibold" id="mock-tab" data-bs-toggle="pill" data-bs-target="#mock" type="button" role="tab">
+        <i class="bi bi-chat-quote-fill me-1"></i> Mock Interview Question Bank
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="aptitude-tab" data-bs-toggle="pill" data-bs-target="#aptitude" type="button" role="tab">
+        <i class="bi bi-calculator me-1"></i> Aptitude & Logical Practice
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="tests-tab" data-bs-toggle="pill" data-bs-target="#tests" type="button" role="tab">
+        <i class="bi bi-card-checklist me-1"></i> Technical Placement Tests
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="placementTabsContent">
+    <!-- TAB 1: Mock Interview Question Bank -->
+    <div class="tab-pane fade show active" id="mock" role="tabpanel">
+      <div class="row g-4">
+        {% for item in mock_interviews %}
+          <div class="col-12">
+            <div class="card-modern p-4">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ item.category }}</span>
+                <span class="badge {% if item.difficulty == 'Hard' %}bg-danger{% elif item.difficulty == 'Medium' %}bg-warning text-dark{% else %}bg-info text-white{% endif %}">
+                  {{ item.difficulty }}
+                </span>
+              </div>
+
+              <h5 class="fw-bold text-dark mb-2">{{ item.question }}</h5>
+              <div class="text-muted small mb-3"><strong>Core Principle:</strong> {{ item.core_concept }}</div>
+
+              <!-- Collapsible Model Answer -->
+              <div class="mb-3">
+                <button class="btn btn-sm btn-outline-custom" type="button" data-bs-toggle="collapse" data-bs-target="#answer-{{ loop.index }}">
+                  <i class="bi bi-eye"></i> Show Model Answer & Evaluation Guidance
+                </button>
+              </div>
+
+              <div class="collapse" id="answer-{{ loop.index }}">
+                <div class="p-3 bg-light rounded-3 border mb-3">
+                  <h6 class="fw-bold text-success small mb-2"><i class="bi bi-check2-circle me-1"></i>Expected Model Answer:</h6>
+                  <div class="text-dark small" style="white-space: pre-line;">{{ item.model_answer }}</div>
+                </div>
+
+                <div class="p-3 rounded-3 border bg-warning-subtle text-dark small">
+                  <i class="bi bi-lightbulb-fill text-warning me-1"></i>
+                  <strong>Interviewer Evaluation Tip:</strong> {{ item.interview_tip }}
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- TAB 2: Aptitude Practice -->
+    <div class="tab-pane fade" id="aptitude" role="tabpanel">
+      <div class="row g-4">
+        {% for apt in aptitude_questions %}
+          <div class="col-12">
+            <div class="card-modern p-4">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-light text-dark border">{{ apt.topic }}</span>
+                <span class="badge bg-light text-muted border">Placement Question {{ apt.id }}</span>
+              </div>
+
+              <h5 class="fw-bold text-dark mb-3">{{ apt.question }}</h5>
+
+              <div class="row g-2 mb-3">
+                {% for op in apt.options %}
+                  <div class="col-md-6">
+                    <div class="p-2 border rounded bg-light small text-dark">
+                      {{ op }}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="p-3 bg-light rounded border small">
+                <strong class="text-success"><i class="bi bi-check-circle-fill"></i> Correct Answer:</strong> {{ apt.correct }}<br>
+                <span class="text-muted"><strong>Explanation:</strong> {{ apt.explanation }}</span>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- TAB 3: Technical Placement Tests -->
+    <div class="tab-pane fade" id="tests" role="tabpanel">
+      <div class="row g-4">
+        {% for ass in assessments %}
+          <div class="col-lg-6">
+            <div class="card-modern p-4 h-100 d-flex flex-column justify-content-between">
+              <div>
+                <span class="badge bg-primary mb-2">{{ ass.category }}</span>
+                <h5 class="fw-bold text-dark mb-2">{{ ass.title }}</h5>
+                <p class="text-muted small mb-3">
+                  Skill: {{ ass.skill.name }} &bull; Questions: {{ ass.total_questions }} &bull; Duration: {{ ass.duration_minutes }} mins
+                </p>
+              </div>
+              <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                <span class="text-muted small">Passing Threshold: {{ ass.passing_percentage }}%</span>
+                <a href="{{ url_for('validation.take_assessment', assessment_id=ass.id) }}" class="btn btn-sm btn-primary-custom">
+                  Take Practice Assessment &rarr;
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

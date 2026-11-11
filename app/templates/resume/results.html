@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Extraction Analysis — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold mb-1">Analysis Complete</span>
+      <h2 class="fw-bold mb-0">AI Resume Extraction Report</h2>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('resume.index') }}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-repeat"></i> Upload Another
+      </a>
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-custom">
+        <i class="bi bi-speedometer2"></i> Return to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <!-- Candidate Summary Box -->
+  <div class="card-modern p-4 mb-4 border-primary border-opacity-25">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <div class="brand-icon-box bg-primary" style="width: 52px; height: 52px; font-size: 1.6rem;">
+            <i class="bi bi-person-check-fill"></i>
+          </div>
+          <div>
+            <h4 class="fw-bold mb-0 text-dark">{{ parsed_data.candidate_name }}</h4>
+            <div class="text-muted small">
+              <i class="bi bi-envelope"></i> {{ parsed_data.email }} &bull;
+              <i class="bi bi-telephone"></i> {{ parsed_data.phone }}
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-2 mt-2">
+          <div class="col-sm-6">
+            <div class="p-2 bg-light rounded text-muted small">
+              <span class="text-dark fw-semibold">Degree:</span> {{ parsed_data.education.degree }}
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="p-2 bg-light rounded text-muted small">
+              <span class="text-dark fw-semibold">CGPA:</span> {{ parsed_data.education.cgpa }}
+            </div>
+          </div>
+          <div class="col-sm-3">
+            <div class="p-2 bg-light rounded text-muted small">
+              <span class="text-dark fw-semibold">Batch:</span> {{ parsed_data.education.graduation_year }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 text-center border-start ps-lg-4">
+        <div class="stat-label">Role Readiness ({{ target_role.title }})</div>
+        <div class="fs-1 fw-bold text-primary mb-1">{{ match_result.match_score }}%</div>
+        <div class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">
+          {{ match_result.matched_count }} Skills Met &bull; {{ match_result.missing_count }} Gaps
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Technical Skills Identified -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-code-square text-primary me-2"></i>Technical Skills Identified ({{ parsed_data.technical_skills|length }})
+          </h5>
+          <span class="badge bg-primary">{{ parsed_data.technical_skills|length }} Extracted</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in parsed_data.technical_skills %}
+            <span class="badge bg-light text-dark border p-2 fs-7">
+              <i class="bi bi-check-circle-fill text-success me-1"></i> {{ skill }}
+            </span>
+          {% else %}
+            <span class="text-muted small">No specific technical skills identified.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Soft & Non-Technical Skills Identified -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dark">
+            <i class="bi bi-chat-quote text-secondary me-2"></i>Soft & Professional Competencies
+          </h5>
+          <span class="badge bg-secondary">{{ parsed_data.soft_skills|length }} Extracted</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% for skill in parsed_data.soft_skills %}
+            <span class="badge bg-light text-dark border p-2 fs-7">
+              <i class="bi bi-star-fill text-warning me-1"></i> {{ skill }}
+            </span>
+          {% else %}
+            <span class="text-muted small">Communication, Problem Solving, Agile Collaboration</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects & Experience Extracted -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-folder-check text-indigo me-2"></i>Academic Projects Parsed</h5>
+        <div class="list-group list-group-flush small">
+          {% for p in parsed_data.projects %}
+            <div class="list-group-item px-0 py-2">
+              <strong class="text-dark d-block mb-1">{{ p.title }}</strong>
+              <p class="text-muted mb-0">{{ p.description }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-briefcase text-success me-2"></i>Experience & Certifications</h5>
+        <div class="mb-3">
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Internships / Experience:</h6>
+          <div class="list-group list-group-flush small mb-3">
+            {% for exp in parsed_data.experience %}
+              <div class="list-group-item px-0 py-2">
+                <strong class="text-dark d-block">{{ exp.role }}</strong>
+                <span class="text-muted">{{ exp.details }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Certifications & Achievements:</h6>
+          <div class="d-flex flex-wrap gap-2">
+            {% for cert in parsed_data.certifications %}
+              <span class="badge bg-light text-dark border p-2 small">
+                <i class="bi bi-award-fill text-warning me-1"></i> {{ cert }}
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

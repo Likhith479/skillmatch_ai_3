@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Top Tech Companies & Verified Recruitment Portals — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold mb-1">Authentic Corporate Data</span>
+      <h2 class="fw-bold mb-0">Company Directory & Verified Career Portals</h2>
+      <p class="text-muted small mb-0">Direct, official access to 2026 graduate recruitment drives, application links, and interview processes</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('companies.roles') }}" class="btn btn-outline-custom">
+        <i class="bi bi-briefcase"></i> View 10 Career Paths
+      </a>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <div class="card-modern p-3 mb-4">
+    <form method="GET" action="{{ url_for('companies.index') }}" class="row g-2 align-items-center">
+      <div class="col-md-7">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" class="form-control border-start-0" name="q" placeholder="Search company by name (e.g. Infosys, TCS, Microsoft)..." value="{{ query }}">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select" name="industry">
+          <option value="">All Industries</option>
+          {% for ind in industries %}
+            <option value="{{ ind }}" {% if industry_filter == ind %}selected{% endif %}>{{ ind }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-primary-custom justify-content-center">Filter</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Company Cards Grid -->
+  <div class="row g-4">
+    {% for comp in companies %}
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100 d-flex flex-column justify-content-between p-4">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h4 class="fw-bold text-dark mb-0">{{ comp.name }}</h4>
+              <span class="status-pill verified"><i class="bi bi-check-circle-fill"></i> VERIFIED</span>
+            </div>
+
+            <div class="text-muted small mb-2"><i class="bi bi-building"></i> {{ comp.industry }}</div>
+            <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ comp.headquarters }}</div>
+            <div class="text-muted small mb-3"><i class="bi bi-people"></i> {{ comp.size }}</div>
+
+            <div class="p-2 bg-light rounded small mb-3 border">
+              <strong class="text-success d-block mb-1"><i class="bi bi-lightning-charge-fill"></i> {{ comp.hiring_status }}</strong>
+              <span class="text-muted">{{ comp.description }}</span>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+              <span class="text-muted small">
+                <i class="bi bi-link-45deg"></i> {{ comp.links|length }} Verified Links
+              </span>
+              <a href="{{ url_for('companies.detail', company_id=comp.id) }}" class="btn btn-sm btn-primary-custom">
+                Open Career Hub <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-search fs-1 text-muted d-block mb-2"></i>
+        <h5>No companies found matching "{{ query }}"</h5>
+        <a href="{{ url_for('companies.index') }}" class="btn btn-sm btn-outline-custom mt-2">Clear Filters</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

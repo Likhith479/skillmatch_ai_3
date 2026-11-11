@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Access Denied (403) — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center my-5">
+  <div class="brand-icon-box mx-auto mb-3 bg-danger text-white" style="width: 72px; height: 72px; font-size: 2.2rem;">
+    <i class="bi bi-shield-lock"></i>
+  </div>
+  <h1 class="fw-bold mb-2">403 — Access Forbidden</h1>
+  <p class="text-muted max-w-md mx-auto mb-4">
+    You do not possess the necessary administrative privileges to view this section.
+  </p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary-custom">
+    <i class="bi bi-house"></i> Return to Safety
+  </a>
+</div>
+{% endblock %}

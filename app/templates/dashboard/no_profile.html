@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Profile Setup — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center my-5">
+  <div class="brand-icon-box mx-auto mb-3 bg-primary text-white" style="width: 72px; height: 72px; font-size: 2.2rem;">
+    <i class="bi bi-person-exclamation"></i>
+  </div>
+  <h2 class="fw-bold mb-2">Student Profile Required</h2>
+  <p class="text-muted max-w-md mx-auto mb-4">
+    You are signed in as an administrator or account without an active student record. Complete your student profile to access personalized career matching.
+  </p>
+  <a href="{{ url_for('auth.profile') }}" class="btn btn-primary-custom">
+    <i class="bi bi-person-gear"></i> Setup Student Profile
+  </a>
+</div>
+{% endblock %}

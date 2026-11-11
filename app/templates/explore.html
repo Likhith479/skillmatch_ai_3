@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Roles & Companies — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="text-center max-w-3xl mx-auto mb-5">
+    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2">Academic & Career Directory</span>
+    <h2 class="fw-bold">Explore CSE Careers & Hiring Companies</h2>
+    <p class="text-muted">A comprehensive overview of top technical career tracks and verified enterprise recruitment portals.</p>
+  </div>
+
+  <div class="row g-4 mb-5">
+    <div class="col-12">
+      <h4 class="fw-bold mb-3"><i class="bi bi-briefcase text-primary me-2"></i>10 Core CSE Career Paths</h4>
+    </div>
+    {% for r in roles %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card-modern h-100 p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <div class="brand-icon-box bg-light text-primary border" style="width: 40px; height: 40px;">
+                <i class="bi {{ r.icon }}"></i>
+              </div>
+              <h5 class="fw-bold mb-0 text-dark">{{ r.title }}</h5>
+            </div>
+            <p class="text-muted small mb-3">{{ r.description }}</p>
+          </div>
+          <div class="pt-2 border-top d-flex justify-content-between align-items-center">
+            <span class="text-muted small">{{ r.avg_salary_lpa }}</span>
+            <a href="{{ url_for('companies.role_detail', role_id=r.id) }}" class="btn btn-sm btn-outline-custom">Details &rarr;</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12">
+      <h4 class="fw-bold mb-3"><i class="bi bi-building text-success me-2"></i>Top Tech Companies</h4>
+    </div>
+    {% for c in companies %}
+      <div class="col-md-6 col-lg-3">
+        <div class="card-modern h-100 p-3 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="fw-bold mb-1 text-dark">{{ c.name }}</h5>
+            <div class="text-muted small mb-2">{{ c.headquarters }}</div>
+            <span class="badge bg-light text-success border small mb-2 d-inline-block">{{ c.hiring_status }}</span>
+          </div>
+          <a href="{{ url_for('companies.detail', company_id=c.id) }}" class="btn btn-sm btn-primary-custom w-100 justify-content-center">
+            View Verified Links
+          </a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

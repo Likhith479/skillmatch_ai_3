@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}{{ company.name }} — Verified Career Portals & Links — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="status-pill verified mb-1"><i class="bi bi-shield-check"></i> {{ company.verified_status }}</span>
+      <h2 class="fw-bold mb-0 text-dark">{{ company.name }} Career & Recruitment Hub</h2>
+      <p class="text-muted small mb-0">{{ company.industry }} &bull; {{ company.headquarters }} &bull; {{ company.size }}</p>
+    </div>
+    <a href="{{ url_for('companies.index') }}" class="btn btn-outline-custom">
+      <i class="bi bi-arrow-left"></i> All Companies
+    </a>
+  </div>
+
+  <!-- Corporate Profile Overview -->
+  <div class="card-modern p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-8">
+        <h5 class="fw-bold text-dark mb-2">Company Overview</h5>
+        <p class="text-muted mb-3">{{ company.description }}</p>
+        <div class="d-flex flex-wrap gap-3 small">
+          <span class="badge bg-light text-dark border p-2"><i class="bi bi-star-fill text-warning me-1"></i> Glassdoor Rating: {{ company.rating }} / 5.0</span>
+          <span class="badge bg-light text-success border p-2"><i class="bi bi-check-circle-fill me-1"></i> Status: {{ company.hiring_status }}</span>
+          <span class="badge bg-light text-primary border p-2"><i class="bi bi-shield-check me-1"></i> Domain Authenticated</span>
+        </div>
+      </div>
+      <div class="col-lg-4 text-center border-start ps-lg-4">
+        <div class="p-3 bg-light rounded-3">
+          <i class="bi bi-link-45deg fs-2 text-primary d-block mb-1"></i>
+          <span class="fw-bold text-dark d-block mb-1">Verified Portal Links</span>
+          <span class="text-muted small">{{ links|length }} Audited Gateways</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mandatory Section 3.D: Verified Official Company Links Table -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-1 text-dark"><i class="bi bi-shield-fill-check text-success me-2"></i>Official Career Gateways (Audit Status)</h5>
+        <p class="text-muted small mb-0">Every link is verified against whitelist corporate domains, HTTP 200 checks, and purpose validity.</p>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-custom table-sm">
+        <thead>
+          <tr>
+            <th>Link Purpose</th>
+            <th>Portal Title & URL</th>
+            <th>Verification Status</th>
+            <th>HTTP Status</th>
+            <th>Last Checked</th>
+            <th>Integrity Notes</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for link in links %}
+            <tr>
+              <td>
+                <span class="badge bg-light text-dark border">
+                  {{ link.link_type|replace('_', ' ')|title }}
+                </span>
+              </td>
+              <td>
+                <strong class="text-dark d-block">{{ link.title }}</strong>
+                {% if link.status != 'UNAVAILABLE' %}
+                  <code class="small text-muted" style="word-break: break-all;">{{ link.url }}</code>
+                {% else %}
+                  <span class="small text-muted fst-italic">Confidential to shortlisted applicants</span>
+                {% endif %}
+              </td>
+              <td>
+                <span id="link-status-{{ link.id }}" class="status-pill {{ link.status|lower|replace(' ', '-') }}">
+                  {% if link.status == 'VERIFIED' %}<i class="bi bi-check-circle-fill"></i>{% endif %}
+                  {{ link.status }}
+                </span>
+              </td>
+              <td><code>{{ link.http_status }}</code></td>
+              <td><span id="link-date-{{ link.id }}" class="text-muted small">{{ link.last_checked_at|datetimeformat }}</span></td>
+              <td class="small text-muted" style="max-width: 260px;">
+                {% if link.link_type == 'interview_process' and link.status == 'UNAVAILABLE' %}
+                  <span class="text-dark fw-semibold">{{ interview_notice }}</span>
+                {% else %}
+                  {{ link.notes }}
+                {% endif %}
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  {% if link.status == 'UNAVAILABLE' %}
+                    <button class="btn btn-sm btn-secondary disabled py-1 px-2" title="{{ interview_notice }}">
+                      Restricted
+                    </button>
+                  {% else %}
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary-custom py-1 px-2">
+                      Access Portal <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                  {% endif %}
+                  <button class="btn btn-sm btn-outline-custom py-1 px-2 btn-verify-link" data-link-id="{{ link.id }}">
+                    <i class="bi bi-arrow-clockwise"></i> Re-verify
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Job Descriptions for this Company -->
+  {% if job_descriptions %}
+    <div class="card-modern p-4">
+      <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-file-text text-primary me-2"></i>Active Job Descriptions & Qualifications</h5>
+      {% for jd in job_descriptions %}
+        <div class="p-3 bg-light rounded-3 mb-3 border">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold text-dark mb-0">{{ jd.title }} ({{ jd.role.title }})</h6>
+            <span class="badge bg-primary">{{ jd.job_type }}</span>
+          </div>
+          <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> Location: {{ jd.location }} &bull; Source: <a href="{{ jd.source_url }}" target="_blank" class="text-decoration-none">{{ jd.source_url }}</a></div>
+          <p class="small text-muted mb-2">{{ jd.raw_text }}</p>
+          <div class="d-flex flex-wrap gap-2">
+            {% for rs in jd.required_skills %}
+              <span class="badge bg-white text-dark border">
+                {{ rs.skill.name }} (Level {{ rs.required_level }})
+              </span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

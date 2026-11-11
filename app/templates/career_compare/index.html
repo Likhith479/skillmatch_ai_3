@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Career Path Comparison — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-1">Comparative Analytics</span>
+      <h2 class="fw-bold mb-0">Career Path Comparison Engine</h2>
+      <p class="text-muted small mb-0">Compare at least 3 career tracks side-by-side against your actual skill profile</p>
+    </div>
+    <a href="{{ url_for('career_compare.simulator') }}" class="btn btn-primary-custom">
+      <i class="bi bi-sliders"></i> "What If" Simulator &rarr;
+    </a>
+  </div>
+
+  <!-- Role Selector Form -->
+  <div class="card-modern p-3 mb-4">
+    <form method="GET" action="{{ url_for('career_compare.compare') }}" class="row g-3 align-items-center">
+      <div class="col-md-3">
+        <label class="form-label small text-muted fw-semibold mb-1">Role 1</label>
+        <select class="form-select" name="role1_id">
+          {% for r in all_roles %}
+            <option value="{{ r.id }}" {% if role1_id == r.id %}selected{% endif %}>{{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted fw-semibold mb-1">Role 2</label>
+        <select class="form-select" name="role2_id">
+          {% for r in all_roles %}
+            <option value="{{ r.id }}" {% if role2_id == r.id %}selected{% endif %}>{{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted fw-semibold mb-1">Role 3</label>
+        <select class="form-select" name="role3_id">
+          {% for r in all_roles %}
+            <option value="{{ r.id }}" {% if role3_id == r.id %}selected{% endif %}>{{ r.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-grid pt-md-4">
+        <button type="submit" class="btn btn-primary-custom justify-content-center">
+          <i class="bi bi-arrow-repeat"></i> Re-Calculate Comparison
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Recommendation Callout -->
+  {% if best_path %}
+    <div class="card-modern p-4 mb-4 border-success border-opacity-50" style="background: #f0fdf4;">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand-icon-box bg-success text-white flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.4rem;">
+          <i class="bi bi-trophy-fill"></i>
+        </div>
+        <div>
+          <h5 class="fw-bold text-dark mb-1">Recommended Pathway: {{ best_path.role.title }} ({{ best_path.match_score }}% Match)</h5>
+          <p class="text-muted small mb-0">
+            Based on your currently validated technical strengths and coursework, <strong>{{ best_path.role.title }}</strong> offers the highest immediate placement readiness.
+            <em>Note: This is an analytical skill alignment recommendation, not a guaranteed placement probability.</em>
+          </p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 3-Way Side-by-Side Comparison Cards -->
+  <div class="row g-4">
+    {% for comp in comparisons_data %}
+      <div class="col-lg-4">
+        <div class="card-modern h-100 p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h4 class="fw-bold text-dark mb-0">{{ comp.role.title }}</h4>
+              <span class="badge {% if comp.match_score >= 70 %}bg-success{% elif comp.match_score >= 50 %}bg-primary{% else %}bg-warning text-dark{% endif %} fs-6">
+                {{ comp.match_score }}%
+              </span>
+            </div>
+            <div class="text-muted small mb-3">{{ comp.role.department }} &bull; {{ comp.role.avg_salary_lpa }}</div>
+
+            <!-- Stats Metric Block -->
+            <div class="p-3 bg-light rounded-3 mb-3 border small">
+              <div class="d-flex justify-content-between mb-1">
+                <span>Skill Coverage:</span>
+                <strong class="text-dark">{{ comp.skill_coverage }}%</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Proficiency Alignment:</span>
+                <strong class="text-dark">{{ comp.proficiency_alignment }}%</strong>
+              </div>
+              <div class="d-flex justify-content-between mb-1">
+                <span>Missing Skills Count:</span>
+                <strong class="text-danger">{{ comp.missing_count }} skills</strong>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Est. Learning Effort:</span>
+                <strong class="text-indigo">{{ comp.estimated_learning_hours }} hrs</strong>
+              </div>
+            </div>
+
+            <!-- Missing Skills List -->
+            <h6 class="fw-bold small text-muted text-uppercase mb-2">Top Missing Competencies:</h6>
+            <div class="list-group list-group-flush small mb-3">
+              {% for m in comp.missing_skills[:4] %}
+                <div class="list-group-item px-0 py-1 d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-x-circle text-danger me-1"></i> {{ m.name }}</span>
+                  <span class="badge bg-light text-muted border">Req: L{{ m.required_proficiency }}</span>
+                </div>
+              {% else %}
+                <div class="text-success small py-1"><i class="bi bi-check-circle-fill"></i> All prerequisite skills met!</div>
+              {% endfor %}
+            </div>
+
+            <p class="small text-muted mb-3 border-top pt-2">
+              {{ comp.explanation }}
+            </p>
+          </div>
+
+          <div class="pt-3 border-top d-grid gap-2">
+            <a href="{{ url_for('gap_analysis.index', role_id=comp.role.id) }}" class="btn btn-sm btn-outline-custom justify-content-center">
+              View Detailed Gap Matrix &rarr;
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

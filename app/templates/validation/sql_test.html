@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}SQL Query Practical Challenge — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-info text-white mb-1">Interactive SQLite Query Challenge</span>
+      <h3 class="fw-bold mb-0 text-dark">{{ assessment.title }}</h3>
+      <span class="text-muted small">Target Skill: {{ assessment.skill.name }} &bull; In-Memory Database Execution</span>
+    </div>
+    <a href="{{ url_for('validation.index') }}" class="btn btn-outline-custom">Back to Assessments</a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Challenge Description & Schema -->
+    <div class="col-lg-5">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-database text-info me-2"></i>Schema & Task</h5>
+        <p class="text-dark">{{ question.question_text }}</p>
+
+        <h6 class="fw-bold text-dark small mb-2">Table: <code>employees</code></h6>
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-bordered small">
+            <thead class="table-light">
+              <tr>
+                <th>id (INT)</th>
+                <th>name (TEXT)</th>
+                <th>department (TEXT)</th>
+                <th>salary (INT)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Arun</td><td>Engineering</td><td>85000</td></tr>
+              <tr><td>2</td><td>Priya</td><td>Engineering</td><td>92000</td></tr>
+              <tr><td>3</td><td>Kiran</td><td>Marketing</td><td>64000</td></tr>
+              <tr><td>4</td><td>Divya</td><td>Engineering</td><td>78000</td></tr>
+              <tr><td>5</td><td>Rahul</td><td>HR</td><td>55000</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="p-3 bg-light rounded-3 border">
+          <h6 class="fw-bold text-dark small mb-1">Expected Output:</h6>
+          <p class="text-muted small mb-0">Two columns (<code>name</code>, <code>salary</code>) for Engineering employees with salary &gt; 80000, ordered from highest to lowest salary.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive SQL Editor -->
+    <div class="col-lg-7">
+      <div class="card-modern p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="fw-bold text-dark small"><i class="bi bi-terminal-fill text-info me-1"></i>SQL Query Input</span>
+          <span class="text-muted small">Only SELECT statements permitted</span>
+        </div>
+
+        <div class="code-editor-box mb-3">
+          <textarea id="sql-query-input" class="code-editor-textarea" style="min-height: 140px;" spellcheck="false">{{ question.starter_code }}</textarea>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <button id="btn-run-sql-query" class="btn btn-primary-custom" data-assessment-id="{{ assessment.id }}">
+            <i class="bi bi-play-fill"></i> Execute SQL Query
+          </button>
+          <span class="text-muted small">Validated against expected result set</span>
+        </div>
+
+        <!-- Terminal Output -->
+        <div>
+          <h6 class="fw-bold small text-muted text-uppercase mb-1">Database Output:</h6>
+          <div id="sql-terminal-output" class="terminal-output">
+Click "Execute SQL Query" to run your query on the sample database...
+          </div>
+          <div id="sql-table-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

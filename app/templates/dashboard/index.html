@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Top Welcome Banner -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Career Readiness Dashboard</h2>
+      <p class="text-muted mb-0">
+        Candidate: <strong>{{ current_user.full_name }}</strong> &bull; Target: <strong class="text-primary">{{ target_role.title }}</strong> at <strong class="text-dark">{{ target_company.name }}</strong>
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('resume.index') }}" class="btn btn-outline-custom">
+        <i class="bi bi-file-earmark-arrow-up"></i> Upload Resume
+      </a>
+      <a href="{{ url_for('career_compare.simulator') }}" class="btn btn-primary-custom">
+        <i class="bi bi-sliders"></i> What-If Simulator
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box h-100">
+        <div class="stat-label">Placement Readiness</div>
+        <div class="stat-value text-primary">{{ student.career_readiness_score|round|int }}%</div>
+        <div class="stat-meta text-muted">
+          <i class="bi bi-arrow-up-right text-success"></i> Based on TF-IDF + Validated Skills
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box h-100">
+        <div class="stat-label">Validated Competencies</div>
+        <div class="stat-value text-success">{{ validated_skills|length }} <span class="fs-5 text-muted">/ {{ student_skills|length }}</span></div>
+        <div class="stat-meta text-muted">
+          <i class="bi bi-shield-check text-success"></i> Backed by passing test scores
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box h-100">
+        <div class="stat-label">Roadmap Completion</div>
+        <div class="stat-value text-indigo">{{ roadmap.overall_progress_percentage|round|int if roadmap else 0 }}%</div>
+        <div class="stat-meta text-muted">
+          <i class="bi bi-signpost-2 text-indigo"></i> {{ roadmap_items|selectattr('status', 'equalto', 'completed')|list|length }} of {{ roadmap_items|length }} skills learned
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 col-sm-6">
+      <div class="stat-box h-100">
+        <div class="stat-label">Verified Company Links</div>
+        <div class="stat-value text-dark">{{ verified_links|length }}</div>
+        <div class="stat-meta text-muted">
+          <i class="bi bi-check-circle-fill text-success"></i> 100% official audited domains
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Match Score Breakdown Card -->
+  <div class="card-modern mb-4 p-4 border-primary border-opacity-25">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-primary text-white px-2 py-1">AI Recommendation</span>
+          <h5 class="fw-bold mb-0 text-dark">Target Role Alignment: {{ target_role.title }}</h5>
+        </div>
+        <p class="text-muted small mb-3">
+          {{ match_result.explanation }}
+        </p>
+
+        <div class="row g-2 text-center text-muted small">
+          <div class="col-4 p-2 bg-light rounded">
+            <div>TF-IDF Similarity</div>
+            <strong class="fs-6 text-dark">{{ match_result.tfidf_similarity }}%</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded">
+            <div>Skill Coverage</div>
+            <strong class="fs-6 text-dark">{{ match_result.skill_coverage_percentage }}%</strong>
+          </div>
+          <div class="col-4 p-2 bg-light rounded">
+            <div>Proficiency Alignment</div>
+            <strong class="fs-6 text-dark">{{ match_result.proficiency_alignment }}%</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 text-center border-start ps-lg-4">
+        <div class="fs-1 fw-bold text-primary mb-1">{{ match_result.match_score }}%</div>
+        <div class="text-muted small mb-3">Composite Match Score</div>
+        <div class="d-grid gap-2">
+          <a href="{{ url_for('gap_analysis.index') }}" class="btn btn-sm btn-outline-custom">
+            <i class="bi bi-pie-chart"></i> View Skill Gap Details
+          </a>
+          <a href="{{ url_for('roadmap.index') }}" class="btn btn-sm btn-primary-custom justify-content-center">
+            <i class="bi bi-signpost-split"></i> Continue Learning Roadmap
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-4 mb-4">
+    <!-- Radar Chart: Current vs Required Proficiency -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bullseye text-primary me-2"></i>Proficiency Radar (You vs Target)</h6>
+          <span class="text-muted small">Top Role Skills</span>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="skillRadarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bar Chart: Match Across 10 Roles -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bar-chart-line text-success me-2"></i>Career Path Match Comparison</h6>
+          <a href="{{ url_for('career_compare.compare') }}" class="small text-decoration-none text-primary">Compare 3 Roles &rarr;</a>
+        </div>
+        <div style="height: 280px; position: relative;">
+          <canvas id="roleComparisonBarChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Skill Profile & Skill Upgrade History -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="card-modern h-100 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-code-slash text-primary me-2"></i>Your Skill Profile</h5>
+          <a href="{{ url_for('validation.index') }}" class="btn btn-sm btn-outline-custom py-1 px-2">Validate Skills &rarr;</a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-custom table-sm">
+            <thead>
+              <tr>
+                <th>Skill Name</th>
+                <th>Category</th>
+                <th>Proficiency</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ss in student_skills %}
+                <tr>
+                  <td>
+                    <i class="bi {{ ss.skill.icon }} text-primary me-2"></i>
+                    <strong>{{ ss.skill.name }}</strong>
+                  </td>
+                  <td><span class="badge bg-light text-muted border">{{ ss.skill.category }}</span></td>
+                  <td>
+                    {% set lvl = ss.validated_rating if ss.is_validated and ss.validated_rating > 0 else ss.self_rating %}
+                    <span class="text-warning">
+                      {% for i in range(lvl) %}★{% endfor %}
+                    </span>
+                    <span class="text-muted">
+                      {% for i in range(5 - lvl) %}☆{% endfor %}
+                    </span>
+                    <span class="small text-muted ms-1">({{ lvl }}/5)</span>
+                  </td>
+                  <td>
+                    {% if ss.is_validated %}
+                      <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-patch-check-fill"></i> Validated
+                      </span>
+                    {% else %}
+                      <span class="badge bg-secondary-subtle text-secondary border">
+                        Self-Rated
+                      </span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{{ url_for('validation.index') }}" class="btn btn-sm btn-light border py-0 px-2" title="Take test to validate">
+                      Assess
+                    </a>
+                  </td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-3">No skills added yet. Upload your resume to extract skills.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade History -->
+    <div class="col-lg-5">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-clock-history text-success me-2"></i>Recent Skill Upgrades</h5>
+        <div class="list-group list-group-flush small">
+          {% for uh in upgrades %}
+            <div class="list-group-item px-0 py-3">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <strong>{{ uh.skill.name }}</strong>
+                <span class="badge bg-success">Level {{ uh.old_proficiency }} &rarr; Level {{ uh.new_proficiency }}</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.8rem;">
+                <i class="bi bi-check-circle text-success me-1"></i> {{ uh.reason }}
+              </div>
+              <div class="text-muted" style="font-size: 0.75rem;">
+                {{ uh.upgraded_at|datetimeformat }}
+              </div>
+            </div>
+          {% else %}
+            <div class="text-center text-muted py-4">
+              <i class="bi bi-award fs-2 text-muted mb-2 d-block"></i>
+              No skill upgrades recorded yet.<br>Pass an assessment test to upgrade your verified level!
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Target Company Verified Recruitment Links -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0 text-dark">
+          <i class="bi bi-link-45deg text-primary me-2"></i>Verified Recruitment Portals — {{ target_company.name }}
+        </h5>
+        <p class="text-muted small mb-0">Direct access to official application pages, job descriptions, and interview processes</p>
+      </div>
+      <a href="{{ url_for('companies.detail', company_id=target_company.id) }}" class="btn btn-sm btn-outline-custom">
+        View All Portals &rarr;
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-custom table-sm">
+        <thead>
+          <tr>
+            <th>Link Purpose</th>
+            <th>Resource Title</th>
+            <th>Verification Status</th>
+            <th>HTTP Status</th>
+            <th>Last Checked</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for link in verified_links %}
+            <tr>
+              <td><span class="badge bg-light text-dark border">{{ link.link_type|replace('_', ' ')|title }}</span></td>
+              <td><strong>{{ link.title }}</strong></td>
+              <td>
+                <span id="link-status-{{ link.id }}" class="status-pill {{ link.status|lower|replace(' ', '-') }}">
+                  {% if link.status == 'VERIFIED' %}<i class="bi bi-check-circle-fill"></i>{% endif %}
+                  {{ link.status }}
+                </span>
+              </td>
+              <td><code>{{ link.http_status }}</code></td>
+              <td><span id="link-date-{{ link.id }}" class="text-muted small">{{ link.last_checked_at|datetimeformat }}</span></td>
+              <td>
+                <div class="d-flex gap-2">
+                  {% if link.status == 'UNAVAILABLE' %}
+                    <button class="btn btn-sm btn-secondary disabled" title="{{ link.notes }}">Unavailable</button>
+                  {% else %}
+                    <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary-custom py-1 px-2">
+                      Open <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                  {% endif %}
+                  <button class="btn btn-sm btn-outline-custom py-1 px-2 btn-verify-link" data-link-id="{{ link.id }}">
+                    <i class="bi bi-arrow-clockwise"></i> Re-verify
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

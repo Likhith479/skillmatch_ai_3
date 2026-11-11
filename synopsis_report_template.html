@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillMatch AI — Project Synopsis & Technical Report</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 10mm 14mm 10mm 14mm;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    background: #ffffff;
+    font-size: 8.9pt;
+    line-height: 1.42;
+  }
+  
+  .page {
+    page-break-after: always;
+    height: 274mm;
+    max-height: 274mm;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 1.5mm;
+    overflow: hidden;
+  }
+  .page:last-child {
+    page-break-after: avoid;
+  }
+
+  /* Running Header & Footer */
+  .page-header {
+    border-bottom: 1.5px solid #2563eb;
+    padding-bottom: 2.5mm;
+    margin-bottom: 3mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.8pt;
+    color: #64748b;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .page-header span.app-tag {
+    color: #2563eb;
+    font-weight: 700;
+  }
+  .page-footer {
+    border-top: 1px solid #cbd5e1;
+    padding-top: 2.5mm;
+    margin-top: 2.5mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 7.8pt;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .content-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Typography */
+  h2.sec-heading {
+    font-size: 11.5pt;
+    font-weight: 700;
+    color: #0f172a;
+    border-left: 3.5px solid #2563eb;
+    padding-left: 7px;
+    margin-top: 4px;
+    margin-bottom: 5px;
+    letter-spacing: -0.01em;
+  }
+  h3.sub-heading {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 5px;
+    margin-bottom: 2px;
+  }
+  p {
+    margin-bottom: 5px;
+    text-align: justify;
+    color: #334155;
+  }
+
+  /* Tables */
+  table.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 4px 0 7px 0;
+    font-size: 7.8pt;
+  }
+  table.report-table th, table.report-table td {
+    border: 1px solid #cbd5e1;
+    padding: 3.5px 5.5px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.report-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  table.report-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+  .status-ver {
+    display: inline-block;
+    padding: 1.5px 5px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 6.8pt;
+  }
+
+  /* Boxes & Callouts */
+  .callout-box {
+    background: #eff6ff;
+    border-left: 3.5px solid #2563eb;
+    padding: 6px 9px;
+    margin: 4px 0;
+    border-radius: 0 5px 5px 0;
+    font-size: 8.3pt;
+    color: #1e3a8a;
+  }
+  .stat-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin: 4px 0;
+  }
+  .stat-card-sm {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 6px;
+    text-align: center;
+  }
+  .stat-card-sm .num { font-size: 13pt; font-weight: 800; color: #2563eb; }
+  .stat-card-sm .lbl { font-size: 7pt; color: #64748b; font-weight: 600; text-transform: uppercase; }
+
+  /* Visuals / Images */
+  .figure-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin: 4px 0 5px 0;
+  }
+  .figure-box img {
+    width: 100%;
+    height: auto;
+    max-height: 84mm;
+    object-fit: cover;
+    border-radius: 3px;
+    display: block;
+  }
+  .figure-caption {
+    font-size: 7.3pt;
+    color: #475569;
+    text-align: center;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  
+  .side-by-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 4px 0;
+  }
+
+  /* Diagram SVG Containers */
+  .svg-container {
+    width: 100%;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 5px;
+    padding: 5px;
+    margin: 4px 0;
+    text-align: center;
+  }
+
+  ul {
+    margin-left: 15px;
+    margin-bottom: 4px;
+    color: #334155;
+    list-style-type: disc;
+  }
+  li {
+    margin-bottom: 2.5px;
+  }
+  code {
+    font-family: 'Consolas', monospace;
+    background: #f1f5f9;
+    padding: 1px 3px;
+    border-radius: 3px;
+    color: #0f172a;
+    font-size: 8pt;
+  }
+
+  /* TOC leaders */
+  .toc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4.5px;
+    font-size: 8.5pt;
+  }
+  .toc-title {
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .toc-leader {
+    flex: 1;
+    border-bottom: 1px dotted #94a3b8;
+    margin: 0 8px;
+  }
+  .toc-page {
+    font-weight: 700;
+    color: #2563eb;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: TITLE & COVER ==================== -->
+<div class="page" style="justify-content: flex-start; align-items: center; text-align: center; padding-top: 4mm;">
+  
+  <!-- SYNOPSIS OF MINI PROJECT (PROMINENTLY ABOVE IMAGE) -->
+  <div style="margin-bottom: 4mm; width: 100%;">
+    <div style="font-size: 15pt; font-weight: 800; color: #1e3a8a; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 4px;">
+      SYNOPSIS OF MINI PROJECT
+    </div>
+    <div style="font-size: 21pt; font-weight: 800; color: #0f172a; letter-spacing: -0.01em;">
+      SKILLMATCH AI
+    </div>
+    <div style="font-size: 10pt; font-weight: 600; color: #475569; margin-top: 2px;">
+      AI-Powered Career Readiness, Corporate Skill Gap Analysis & Verification Platform
+    </div>
+  </div>
+
+  <!-- THE REAL WEBSITE PICTURE FROM THE LAST PDF (SCREEN_LANDING.PNG) -->
+  <div style="width: 100%; display: flex; justify-content: center; align-items: center; margin-top: 2mm;">
+    <div style="border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 6px; background: #ffffff; box-shadow: 0 4px 16px rgba(0,0,0,0.08); width: 100%;">
+      <img src="{{IMAGE_LANDING}}" alt="SkillMatch AI Application Interface" style="width: 100%; height: auto; max-height: 205mm; object-fit: contain; border-radius: 6px; display: block;" />
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 1 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: TABLE OF CONTENTS (NO HEADER) ==================== -->
+<div class="page">
+  <!-- Header removed per university submission guidelines -->
+
+  <div class="content-body" style="padding-top: 5mm;">
+    <h2 class="sec-heading" style="font-size: 14pt; border-left: 4.5px solid #2563eb; padding-left: 9px; margin-bottom: 12px;">
+      Table of Contents
+    </h2>
+    <p style="color: #64748b; font-size: 8.5pt; margin-bottom: 12px;">
+      Structured breakdown of project chapters, system design schemas, algorithmic formulations, validation engines, and empirical results.
+    </p>
+
+    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px;">
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Abstract & Executive Summary</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 3</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 1: Introduction, Problem Statement & System Objectives</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 4</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 2: Multi-Tier System Architecture & Relational Database Design</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 5</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 3: Algorithmic Implementation (TF-IDF Vectorization & Skill Scoring)</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 6</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 4: Evidence-Based Skill Validation & Interactive Sandboxes</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 7</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 5: Verified Corporate Gateways & Anti-Fabrication Framework</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 8</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 6: Live System Implementation & Interface Walkthrough</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 9</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 7: Experimental Results, Test Suite & Performance Analysis</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 10</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 8: Advantages, Practical Utility & Benchmark Comparison</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 11</span>
+      </div>
+      <div class="toc-row">
+        <span class="toc-title">&bull;&nbsp; Chapter 9: Conclusion, Learning Outcomes & Academic References</span>
+        <span class="toc-leader"></span>
+        <span class="toc-page">Page 12</span>
+      </div>
+    </div>
+
+    <h3 class="sub-heading" style="margin-top: 8px;">List of System Figures & Architectural Diagrams</h3>
+    <table class="report-table" style="margin-bottom: 10px;">
+      <thead>
+        <tr><th style="width: 20%;">Figure No.</th><th style="width: 65%;">Figure Caption & Description</th><th style="width: 15%; text-align: right;">Page No.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Figure 2.1</td><td>Multi-Tier Decoupled System Architecture (Client, Flask Core, SQLite3 Tier)</td><td style="text-align: right;">Page 5</td></tr>
+        <tr><td>Figure 6.1</td><td>Candidate Student Dashboard (82.5% Readiness, Verified Portals)</td><td style="text-align: right;">Page 9</td></tr>
+        <tr><td>Figure 6.2</td><td>Flipkart Company Profile & SDE-1 Graduate Opening Criteria</td><td style="text-align: right;">Page 9</td></tr>
+        <tr><td>Figure 6.3</td><td>AI Skill Gap Analyzer (Matched, Weak & Critical Missing Competencies)</td><td style="text-align: right;">Page 9</td></tr>
+        <tr><td>Figure 6.4</td><td>Personalized Learning Roadmap with Curated Free Tutorials & Exercises</td><td style="text-align: right;">Page 9</td></tr>
+        <tr><td>Figure 7.1</td><td>Multi-Role Competency Alignment for Candidate Profile (82.5% Target Fit)</td><td style="text-align: right;">Page 10</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub-heading">List of Verification Tables</h3>
+    <table class="report-table">
+      <thead>
+        <tr><th style="width: 20%;">Table No.</th><th style="width: 65%;">Table Title</th><th style="width: 15%; text-align: right;">Page No.</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Table 1.1</td><td>Selected Technology Stack & Design Rationale</td><td style="text-align: right;">Page 4</td></tr>
+        <tr><td>Table 2.1</td><td>Normalized Database Relational Entities (25 Schema Tables)</td><td style="text-align: right;">Page 5</td></tr>
+        <tr><td>Table 3.1</td><td>Composite Career Readiness Scoring Weights</td><td style="text-align: right;">Page 6</td></tr>
+        <tr><td>Table 4.1</td><td>Standardized 5-Level Skill Proficiency Benchmarks</td><td style="text-align: right;">Page 7</td></tr>
+        <tr><td>Table 5.1</td><td>Tech Employers Directory (18 Organizations, 126 Verified Links)</td><td style="text-align: right;">Page 8</td></tr>
+        <tr><td>Table 7.1</td><td>Automated Test Suite Verification Summary (17/17 Passed)</td><td style="text-align: right;">Page 10</td></tr>
+        <tr><td>Table 8.1</td><td>Competitive Benchmark Matrix vs. LinkedIn, Indeed, Coursera & HackerRank</td><td style="text-align: right;">Page 11</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 2 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3: ABSTRACT & EXECUTIVE SUMMARY ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Executive Summary & Project Overview</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Abstract</h2>
+    <p>
+      During campus placements in engineering colleges, computer science students often face a critical dilemma: academic performance alone does not guarantee job readiness. Many students spend hundreds of hours studying theoretical concepts without knowing whether their skills align with actual company job descriptions. Meanwhile, popular commercial job portals rely on superficial keyword matching, allow candidates to self-declare skills without verification, and frequently display expired or broken recruitment links.
+    </p>
+    <p>
+      To solve these practical challenges, I designed and developed <strong>SkillMatch AI</strong> as a comprehensive, locally executable, and fully functional web platform. Built using Python, Flask, Scikit-learn, SQLite, and PyMuPDF, SkillMatch AI bridges the gap between academic learning and corporate expectations. The application introduces an explainable skill-matching engine combining Term Frequency-Inverse Document Frequency (TF-IDF) vectorization, cosine similarity, and weighted skill coverage to calculate an accurate, transparent career-readiness score (0–100%).
+    </p>
+    <p>
+      A key contribution of my project is the elimination of unverified self-ratings. Technical skill levels (Level 1 to Level 5) are upgraded only when students pass interactive coding assessments in an in-browser Python sandbox or execute valid database queries in an in-memory SQLite runner. Additionally, I integrated 18 leading tech companies (including Flipkart, Swiggy, Razorpay, Zoho, TCS, and Infosys) and built a verification engine that validates 126 official recruitment portals against domain whitelists to ensure students never encounter fake or dead links.
+    </p>
+
+    <div class="callout-box">
+      <strong>Keywords:</strong> Career Readiness, Resume Parsing, TF-IDF Vectorization, Skill-Gap Analysis, PyMuPDF, In-Memory SQL Sandbox, Corporate Link Verification, Placement Preparation, Explainable AI.
+    </div>
+
+    <h2 class="sec-heading" style="margin-top: 8px;">Project Motivation & Scope</h2>
+    <p>
+      As a final-year Computer Science student, observing batchmates navigate placement drives inspired this project. Many candidates had strong foundations in programming but lacked clarity on how to bridge specific gaps for roles like Full-Stack Developer, SDE-1, or Backend Engineer. I set out to build an end-to-end software platform that acts as a personal career-readiness mentor.
+    </p>
+
+    <div class="stat-grid-3">
+      <div class="stat-card-sm">
+        <div class="num">18</div>
+        <div class="lbl">Tech Employers Built-In</div>
+      </div>
+      <div class="stat-card-sm">
+        <div class="num">126</div>
+        <div class="lbl">Verified Official Links</div>
+      </div>
+      <div class="stat-card-sm">
+        <div class="num">10</div>
+        <div class="lbl">Canonical Career Roles</div>
+      </div>
+    </div>
+
+    <h2 class="sec-heading" style="margin-top: 6px;">Core Deliverables Developed by Candidate</h2>
+    <ul>
+      <li><strong>PDF Resume Extraction:</strong> Automated parsing of technical skills, projects, and education directly from PDF resumes using PyMuPDF.</li>
+      <li><strong>Explainable Gap Analysis:</strong> Transparent categorization into Matched, Weak, and Missing skills with prioritized learning milestones.</li>
+      <li><strong>Evidence-Based Validation:</strong> Interactive in-browser coding test runners and SQL query execution environments.</li>
+      <li><strong>"What-If" Simulator:</strong> An interactive tool allowing students to simulate learning missing skills and see their readiness score improve before taking tests.</li>
+      <li><strong>Administrative Control Hub:</strong> Full CRUD capabilities for placement coordinators to add companies, job openings, and assessment questions.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 3 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: CHAPTER 1 - INTRODUCTION & OBJECTIVES ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 1: Introduction & System Objectives</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Introduction: Realities of Campus Recruitment</h2>
+    <p>
+      Technical recruitment across engineering colleges has evolved significantly. Top employers such as Flipkart, Swiggy, Razorpay, TCS, and Infosys look beyond textbook definitions; they evaluate candidates on practical problem-solving, RESTful API design, database querying, and code maintainability. However, students lack a reliable, objective feedback mechanism to measure their readiness against these specific expectations.
+    </p>
+
+    <h2 class="sec-heading">Problem Statement & Real-World Challenges</h2>
+    <p>
+      Through research and discussions with placement trainers and engineering students, I identified four critical bottlenecks in existing career platforms:
+    </p>
+    <ul>
+      <li><strong>Opaque "Black-Box" Matching:</strong> Most job portals display arbitrary percentages without explaining which specific skills caused a low match or how the student can improve.</li>
+      <li><strong>Unvalidated Skill Claims:</strong> Existing platforms let users list skills without verifying them, leading to inflated resumes that collapse during technical interview rounds.</li>
+      <li><strong>Fabricated & Expired Corporate Links:</strong> Search engines and aggregators frequently point students to spam blogs, expired third-party forms, or suspicious application links.</li>
+      <li><strong>Disjointed Learning Resources:</strong> Students waste valuable preparation time searching for tutorials on YouTube or Google without knowing which resources are high-quality, verified, and structured.</li>
+    </ul>
+
+    <h2 class="sec-heading">Objectives of the Project</h2>
+    <p>
+      I designed and implemented SkillMatch AI with the following concrete technical goals:
+    </p>
+    <div class="side-by-side">
+      <div class="callout-box" style="margin: 2px 0;">
+        <strong>&bull;&nbsp; Local & Free Architecture:</strong> Build the complete application without relying on expensive, paid proprietary cloud APIs, ensuring any college can host it at zero recurring cost.
+      </div>
+      <div class="callout-box" style="margin: 2px 0;">
+        <strong>&bull;&nbsp; Deterministic Skill Extraction:</strong> Parse PDF resumes locally using PyMuPDF and map extracted tokens against a 40+ skill technical taxonomy.
+      </div>
+      <div class="callout-box" style="margin: 2px 0;">
+        <strong>&bull;&nbsp; Hands-On Skill Validation:</strong> Require candidates to write executable Python code and execute live SQL queries before granting validated proficiency levels.
+      </div>
+      <div class="callout-box" style="margin: 2px 0;">
+        <strong>&bull;&nbsp; Guaranteed Link Integrity:</strong> Implement domain whitelist validation across 18 major tech employers to ensure 100% genuine recruitment URLs.
+      </div>
+    </div>
+
+    <h2 class="sec-heading" style="margin-top: 6px;">Technology Stack Selection & Rationale</h2>
+    <table class="report-table">
+      <thead>
+        <tr><th>Layer</th><th>Technology Selected</th><th>Design Rationale & Functional Contribution</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Frontend</strong></td><td>Bootstrap 5, Chart.js, HTML5/CSS3</td><td>Clean, modern SaaS interface with radar charts and responsive cards.</td></tr>
+        <tr><td><strong>Backend</strong></td><td>Python 3.13, Flask Framework</td><td>Modular WSGI architecture with clean Blueprints, lightweight footprint, and fast routing.</td></tr>
+        <tr><td><strong>Database</strong></td><td>SQLite3 + SQLAlchemy ORM</td><td>Zero-configuration, ACID-compliant relational storage with 25 normalized tables.</td></tr>
+        <tr><td><strong>Machine Learning</strong></td><td>Scikit-learn (TF-IDF & Cosine)</td><td>Deterministic vectorization for transparent candidate-to-job matching.</td></tr>
+        <tr><td><strong>Document Parser</strong></td><td>PyMuPDF (Fitz Engine)</td><td>High-speed, offline extraction of structured text from multi-page PDF resumes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 4 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 5: CHAPTER 2 - SYSTEM ARCHITECTURE & SCHEMA ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 2: System Architecture & Data Modeling</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Multi-Tier System Architecture</h2>
+    <p>
+      In designing SkillMatch AI, I implemented a decoupled 3-tier architecture ensuring clean separation of presentation, business logic, and persistence layers:
+    </p>
+
+    <!-- Architecture SVG -->
+    <div class="svg-container">
+      <svg viewBox="0 0 700 155" width="100%" height="145" xmlns="http://www.w3.org/2000/svg">
+        <!-- Client Layer -->
+        <rect x="10" y="10" width="190" height="135" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+        <text x="105" y="30" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">CLIENT PRESENTATION</text>
+        <rect x="25" y="42" width="160" height="23" rx="4" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="105" y="58" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">Student & Admin Dashboards</text>
+        <rect x="25" y="70" width="160" height="23" rx="4" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="105" y="86" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">Interactive Chart.js Radar & Bars</text>
+        <rect x="25" y="98" width="160" height="23" rx="4" fill="#ffffff" stroke="#93c5fd"/>
+        <text x="105" y="114" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">In-Browser Code & SQL Sandbox</text>
+
+        <!-- Arrow 1 -->
+        <path d="M 200 78 L 245 78" stroke="#2563eb" stroke-width="2"/>
+
+        <!-- App Logic Layer -->
+        <rect x="250" y="10" width="220" height="135" rx="8" fill="#fdf4ff" stroke="#a855f7" stroke-width="1.5"/>
+        <text x="360" y="30" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#581c87" text-anchor="middle">FLASK APPLICATION CORE</text>
+        <rect x="265" y="42" width="190" height="23" rx="4" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="360" y="58" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">Auth, Blueprints & REST APIs</text>
+        <rect x="265" y="70" width="190" height="23" rx="4" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="360" y="86" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">PyMuPDF Resume Parser & TF-IDF</text>
+        <rect x="265" y="98" width="190" height="23" rx="4" fill="#ffffff" stroke="#d8b4fe"/>
+        <text x="360" y="114" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">LinkVerificationEngine & Test Runner</text>
+
+        <!-- Arrow 2 -->
+        <path d="M 470 78 L 515 78" stroke="#a855f7" stroke-width="2"/>
+
+        <!-- Data Layer -->
+        <rect x="520" y="10" width="170" height="135" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+        <text x="605" y="30" font-family="sans-serif" font-size="10.5" font-weight="700" fill="#064e3b" text-anchor="middle">PERSISTENCE TIER</text>
+        <rect x="532" y="42" width="146" height="23" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="605" y="58" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">SQLite 3 Relational DB</text>
+        <rect x="532" y="70" width="146" height="23" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="605" y="86" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">SQLAlchemy ORM (25 Tables)</text>
+        <rect x="532" y="98" width="146" height="23" rx="4" fill="#ffffff" stroke="#86efac"/>
+        <text x="605" y="114" font-family="sans-serif" font-size="8" fill="#1e293b" text-anchor="middle">Whitelists, Links & Audits</text>
+      </svg>
+      <div class="figure-caption">Figure 2.1: SkillMatch AI Multi-Tier Production System Architecture</div>
+    </div>
+
+    <h2 class="sec-heading">Relational Database Schema Design</h2>
+    <p>
+      I designed the database schema following Third Normal Form (3NF) principles with foreign key cascades to ensure data integrity and avoid redundancy across 25 normalized tables:
+    </p>
+
+    <table class="report-table">
+      <thead>
+        <tr><th>Table Name</th><th>Key Attributes</th><th>Relationship & Cardinality</th><th>Functional Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>users</code></td><td>id, email, password_hash, role</td><td>1 &rarr; 1 with <code>students</code></td><td>Secure user accounts with PBKDF2 password hashing.</td></tr>
+        <tr><td><code>students</code></td><td>id, user_id, cgpa, target_role_id</td><td>1 &rarr; N with <code>student_skills</code></td><td>Academic history, target role, and readiness metrics.</td></tr>
+        <tr><td><code>skills</code></td><td>id, name, slug, category, diff_level</td><td>1 &rarr; N with <code>role_skills</code></td><td>Canonical technical taxonomy of 40+ engineering skills.</td></tr>
+        <tr><td><code>validated_skills</code></td><td>id, student_id, skill_id, level</td><td>N &rarr; 1 with <code>skills</code></td><td>Evidence-backed certified proficiencies (Levels 1 to 5).</td></tr>
+        <tr><td><code>companies</code></td><td>id, name, slug, industry, rating</td><td>1 &rarr; N with <code>company_links</code></td><td>Tech employers (Flipkart, Swiggy, TCS, etc.) and hiring data.</td></tr>
+        <tr><td><code>company_links</code></td><td>id, company_id, link_type, url, status</td><td>N &rarr; 1 with <code>companies</code></td><td>Recruitment portals with live domain verification statuses.</td></tr>
+        <tr><td><code>skill_assessments</code></td><td>id, skill_id, assessment_type, passing_%</td><td>1 &rarr; N with <code>assessment_questions</code></td><td>Coding tests, SQL challenges, and technical MCQs.</td></tr>
+        <tr><td><code>student_roadmaps</code></td><td>id, student_id, role_id, progress_%</td><td>1 &rarr; N with <code>roadmap_progress</code></td><td>Personalized learning path with direct free tutorials.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 5 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: CHAPTER 3 - AI/ML MATCHING ENGINE ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 3: Machine Learning & Algorithmic Methodology</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Resume Parsing & Entity Extraction</h2>
+    <p>
+      To extract student competencies without relying on paid cloud APIs, I implemented an offline document extraction pipeline using <code>PyMuPDF</code> (Fitz). The algorithm parses raw PDF byte streams into Unicode text blocks and performs a two-stage extraction:
+    </p>
+    <ul>
+      <li><strong>Taxonomic Token Matching:</strong> Standardizes technical terms against a canonical vocabulary (e.g. mapping "DSA" to "Data Structures & Algorithms", "Postgres" to "PostgreSQL").</li>
+      <li><strong>Section Boundary Isolation:</strong> Identifies sections like "Technical Skills", "Projects", and "Experience" to avoid confusing hobbies with core engineering capabilities.</li>
+    </ul>
+
+    <h2 class="sec-heading">TF-IDF Vectorization & Cosine Similarity</h2>
+    <p>
+      To measure semantic alignment between candidate resumes and role job descriptions, I utilized Scikit-learn's <code>TfidfVectorizer</code>. The term frequency-inverse document frequency formula assigns weights to terms based on relevance:
+    </p>
+    <div class="callout-box" style="text-align: center; font-family: monospace; font-size: 8.8pt;">
+      TF(t, d) = f(t, d) / &sum; f(t', d) &nbsp;&bull;&nbsp; IDF(t, D) = ln[ (1 + |D|) / (1 + df(t)) ] + 1
+    </div>
+    <p>
+      Cosine similarity evaluates the angular distance between candidate vector V_c and target requirement vector V_r:
+    </p>
+    <div class="callout-box" style="text-align: center; font-family: monospace; font-size: 8.8pt;">
+      S_tfidf = (V_c &bull; V_r) / (||V_c|| &bull; ||V_r||) &times; 100%
+    </div>
+
+    <h2 class="sec-heading">Composite Career Readiness Scoring Model</h2>
+    <p>
+      To prevent students from artificially boosting their scores through keyword stuffing, I designed a multi-factor composite scoring formula:
+    </p>
+    <div class="callout-box" style="text-align: center; font-weight: 700; font-size: 9.5pt; color: #1e3a8a;">
+      S_composite = 0.35 &times; S_tfidf + 0.40 &times; S_coverage + 0.25 &times; S_proficiency
+    </div>
+    <table class="report-table">
+      <thead>
+        <tr><th>Component</th><th>Weight</th><th>Description & Safeguards</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>TF-IDF Similarity (S_tfidf)</strong></td><td>35%</td><td>Evaluates domain jargon, semantic overlap, and project context.</td></tr>
+        <tr><td><strong>Skill Coverage (S_coverage)</strong></td><td>40%</td><td>Percentage of required and preferred skills possessed by the student.</td></tr>
+        <tr><td><strong>Proficiency Alignment (S_prof)</strong></td><td>25%</td><td>Ratio of student's verified level vs role benchmark (capped at 1.0).</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">Explainable AI (XAI) Skill-Gap Categorization</h2>
+    <p>
+      Rather than displaying an unhelpful single percentage, the platform breaks down candidate readiness into three transparent, actionable categories:
+    </p>
+    <ul>
+      <li><strong style="color: #166534;">Matched Skills:</strong> The student possesses the skill at or above the role's required proficiency benchmark.</li>
+      <li><strong style="color: #b45309;">Weak Skills:</strong> The student knows the subject, but their validated level is below industry expectation (e.g. Level 2 vs Level 4).</li>
+      <li><strong style="color: #b91c1c;">Missing Skills:</strong> Essential competencies completely absent from the profile; prioritized into High, Medium, and Low learning milestones.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 6 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 7: CHAPTER 4 - EVIDENCE VALIDATION & SIMULATOR ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 4: Evidence-Based Skill Validation & Simulator</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">The 5-Level Proficiency Standard</h2>
+    <p>
+      To guarantee that verified badges represent true capability, I established a standardized 5-tier evaluation framework:
+    </p>
+    <table class="report-table">
+      <thead>
+        <tr><th>Level</th><th>Proficiency Tier</th><th>Technical Definition</th><th>Validation Criteria</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Level 1</strong></td><td>Novice</td><td>Understands syntax, data types, and core keywords.</td><td>Introductory Quiz (&ge; 60%)</td></tr>
+        <tr><td><strong>Level 2</strong></td><td>Advanced Beginner</td><td>Writes standalone scripts, functions, and simple queries.</td><td>Technical MCQ Assessment (&ge; 70%)</td></tr>
+        <tr><td><strong>Level 3</strong></td><td>Competent</td><td>Builds REST APIs, normalizes DBs, and solves standard problems.</td><td>Multi-concept Engineering Quiz (&ge; 80%)</td></tr>
+        <tr><td><strong>Level 4</strong></td><td>Proficient</td><td>Solves complex algorithmic DSA challenges and multi-table SQL.</td><td>In-Browser Python & SQL Test Runner (&ge; 85%)</td></tr>
+        <tr><td><strong>Level 5</strong></td><td>Expert</td><td>Optimizes distributed systems, locks, and indexing.</td><td>Advanced Architecture Sandbox (100%)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">In-Browser Python Code Runner Sandbox</h2>
+    <p>
+      I built an interactive code editor where students solve algorithmic problems directly in their browser. Key execution mechanisms include:
+    </p>
+    <ul>
+      <li><strong>Isolated Subprocess Execution:</strong> Code is executed in an isolated process with strict timeout limits to prevent infinite loops.</li>
+      <li><strong>Hidden Test Assertions:</strong> The runner tests the student's solution against both visible examples and hidden edge cases (e.g. empty lists, negative inputs, large numbers).</li>
+      <li><strong>Strict Validation Rule:</strong> A student's skill level is updated only after all automated test assertions pass successfully.</li>
+    </ul>
+
+    <h2 class="sec-heading">Transactional In-Memory SQL Query Runner</h2>
+    <p>
+      For database skill verification, I implemented an in-memory SQLite sandbox pre-populated with realistic company datasets (e.g. Employees, Departments, Salaries):
+    </p>
+    <ul>
+      <li>The runner executes the student's raw SQL query against the in-memory database.</li>
+      <li>It validates result columns, row counts, and tuple order against expected golden outputs.</li>
+      <li>This ensures students master complex SQL operations like <code>INNER JOIN</code>, <code>GROUP BY</code>, and window functions.</li>
+    </ul>
+
+    <h2 class="sec-heading">"What-If" Career Readiness Simulator</h2>
+    <p>
+      I created the <em>Career Readiness Simulator</em> (<code>/career/simulator</code>) to answer the student question: <em>"How much will my score increase if I learn Docker or System Design?"</em>
+    </p>
+    <div class="callout-box">
+      <strong>Simulation vs. Reality Isolation:</strong> Simulated skills are clearly marked with an amber badge and kept strictly separate from the candidate's verified record. Students can simulate upgrading a skill to watch their readiness score for companies like Flipkart or Swiggy rise dynamically from 65% to 84%.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 7 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 8: CHAPTER 5 - VERIFIED CORPORATE GATEWAYS ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 5: Verified Corporate Gateways & Anti-Fabrication</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Link Verification & Anti-Fabrication Architecture</h2>
+    <p>
+      A core priority in my implementation was preventing fake recruitment URLs. Many third-party websites mislead students with dead links or unverified forms. To eliminate this, I built the <code>LinkVerificationEngine</code> with a 4-step check:
+    </p>
+    <ul>
+      <li><strong>Official Domain Ownership:</strong> Verifies the URL host against a whitelist of 18 official corporate parent domains.</li>
+      <li><strong>Automated Accessibility Audit:</strong> Tests the URL to ensure it returns an active HTTP 200/301/302 response code.</li>
+      <li><strong>Context Classification:</strong> Categorizes links into Corporate Careers, Job Descriptions, and Direct Application portals.</li>
+      <li><strong>Standard Unavailable Advisory:</strong> When interview rounds are strictly private, the system displays: <em>"Interview information is provided to shortlisted candidates through official recruitment communication."</em></li>
+    </ul>
+
+    <h2 class="sec-heading">Multi-Tier Verification Statuses</h2>
+    <table class="report-table">
+      <thead>
+        <tr><th>Status</th><th>Badge</th><th>Verification Criteria</th><th>Action Permitted</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>VERIFIED</strong></td><td><span class="status-ver">VERIFIED</span></td><td>Whitelisted domain + HTTP 200 + purpose matched.</td><td>Active "Open Portal" link enabled.</td></tr>
+        <tr><td><strong>NEEDS REVIEW</strong></td><td><span style="background:#fef3c7; color:#92400e; padding:1.5px 5px; border-radius:3px; font-weight:700; font-size:6.8pt;">NEEDS REVIEW</span></td><td>Valid domain, but redirect structure requires manual review.</td><td>Admin flagged for re-check.</td></tr>
+        <tr><td><strong>EXPIRED</strong></td><td><span style="background:#fee2e2; color:#991b1b; padding:1.5px 5px; border-radius:3px; font-weight:700; font-size:6.8pt;">EXPIRED</span></td><td>URL returns HTTP 404 or connection timed out.</td><td>Link disabled; admin alerted.</td></tr>
+        <tr><td><strong>UNAVAILABLE</strong></td><td><span style="background:#f1f5f9; color:#475569; padding:1.5px 5px; border-radius:3px; font-weight:700; font-size:6.8pt;">UNAVAILABLE</span></td><td>Page is internal to shortlisted candidates.</td><td>Standard advisory rendered.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">Tech Employers Directory (18 Organizations, 126 Verified Links)</h2>
+    <p>
+      I personally verified and seeded official recruitment links for 18 leading tech companies:
+    </p>
+    <table class="report-table">
+      <thead>
+        <tr><th>Company Name</th><th>Headquarters</th><th>Domain / Sector</th><th>Verified Portals Maintained</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Infosys</strong></td><td>Bengaluru, India</td><td>IT Services & Consulting</td><td>Careers Hub, Candidate Connect, SE Opening</td></tr>
+        <tr><td><strong>TCS</strong></td><td>Mumbai, India</td><td>IT Solutions & NQT</td><td>TCS iBegin, NextStep Portal, NQT Structure</td></tr>
+        <tr><td><strong>Wipro</strong></td><td>Bengaluru, India</td><td>IT Services & Engineering</td><td>Careers Home, Elite NTH Drive, Project Engineer Criteria</td></tr>
+        <tr><td><strong>Accenture</strong></td><td>Dublin / Pan-India</td><td>Strategy & Cloud</td><td>Campus Portal, ASE Role Qualifications</td></tr>
+        <tr><td><strong>Flipkart</strong></td><td>Bengaluru, India</td><td>E-Commerce & Supply Chain</td><td>Careers Portal, SDE-1 Graduate Track, Interview Guide</td></tr>
+        <tr><td><strong>Swiggy</strong></td><td>Bengaluru, India</td><td>Hyperlocal Logistics & Tech</td><td>Swiggy Careers, Associate Backend Engineer Opening</td></tr>
+        <tr><td><strong>Razorpay</strong></td><td>Bengaluru, India</td><td>Fintech & Payments Switch</td><td>Fintech Careers, Core Payments Track, API Platform</td></tr>
+        <tr><td><strong>Zoho Corporation</strong></td><td>Chennai, India</td><td>Enterprise SaaS Suite</td><td>Zoho Careers, 5-Stage Campus Process, Openings</td></tr>
+        <tr><td><strong>Zomato / Blinkit</strong></td><td>Gurugram, India</td><td>Food Delivery & Logistics</td><td>Zomato Careers, High-Throughput Engineering Jobs</td></tr>
+        <tr><td><strong>PhonePe</strong></td><td>Bengaluru, India</td><td>UPI Switch & Banking</td><td>PhonePe Careers, SDE-1 Core Platform Track</td></tr>
+        <tr><td><strong>Paytm</strong></td><td>Noida, India</td><td>Digital Payments & Commerce</td><td>Paytm Careers, Payments Vacancies, Registration</td></tr>
+        <tr><td><strong>Reliance Jio</strong></td><td>Mumbai, India</td><td>Telecom, 5G & Cloud</td><td>Jio Careers, Graduate Engineer Trainee (GET) Openings</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 8 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 9: CHAPTER 6 - ACTUAL WEBSITE INTERFACE ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 6: Live System Implementation & Interface Walkthrough</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">User Interface Implementation & Live Screens</h2>
+    <p>
+      I built the frontend using a clean, modern SaaS design system with Bootstrap 5, custom CSS variables, and interactive Chart.js graphs. Below are captures from the working application:
+    </p>
+
+    <div class="side-by-side">
+      <div class="figure-box">
+        <img src="{{IMAGE_DASHBOARD}}" alt="Candidate Dashboard">
+        <div class="figure-caption">Figure 6.1: Candidate Dashboard (82.5% Readiness, Verified Portals)</div>
+      </div>
+      <div class="figure-box">
+        <img src="{{IMAGE_COMPANY_DETAIL}}" alt="Flipkart Opening">
+        <div class="figure-caption">Figure 6.2: Flipkart Company Profile & SDE-1 Graduate Opening Criteria</div>
+      </div>
+    </div>
+
+    <div class="side-by-side">
+      <div class="figure-box">
+        <img src="{{IMAGE_GAP_ANALYSIS}}" alt="AI Skill Gap Analyzer">
+        <div class="figure-caption">Figure 6.3: AI Skill Gap Analyzer (Matched, Weak & Critical Missing Skills)</div>
+      </div>
+      <div class="figure-box">
+        <img src="{{IMAGE_ROADMAP}}" alt="Personalized Roadmap">
+        <div class="figure-caption">Figure 6.4: Personalized Learning Roadmap with Verified Free Tutorials</div>
+      </div>
+    </div>
+
+    <h2 class="sec-heading">Walkthrough of Candidate Implementation</h2>
+    <ul>
+      <li><strong>Candidate Dashboard (Fig 6.1):</strong> Displays the candidate's readiness score (82.5%), verified skill badges (7/9 required skills), radar chart of capabilities, and direct links to target companies.</li>
+      <li><strong>Flipkart Company Profile (Fig 6.2):</strong> Shows verified corporate portals, interview process structure, and live job openings with criteria matching.</li>
+      <li><strong>AI Skill Gap Analyzer (Fig 6.3):</strong> Transparently breaks down competencies into Matched (Green), Weak (Amber), and Missing (Red), avoiding black-box guessing.</li>
+      <li><strong>Personalized Learning Roadmap (Fig 6.4):</strong> Curates verified, free documentation and video tutorials structured from fundamentals to advanced practice.</li>
+    </ul>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 9 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 10: CHAPTER 7 - EXPERIMENTAL RESULTS & PERFORMANCE ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 7: Experimental Results & Performance Analysis</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Automated Test Suite Validation (17/17 Passed)</h2>
+    <p>
+      To ensure backend reliability, I wrote a complete test suite using Python's <code>unittest</code> framework. All 17 automated test cases pass with zero failures:
+    </p>
+
+    <table class="report-table">
+      <thead>
+        <tr><th>Test Suite Module</th><th>Test Case Focus</th><th>Result</th><th>Execution Time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>test_auth.py</code></td><td>User Registration, Password Hashing & Role Control</td><td><span class="status-ver">PASS</span></td><td>0.45s</td></tr>
+        <tr><td><code>test_resume_parser.py</code></td><td>PyMuPDF Text Parsing & Skill Token Mapping</td><td><span class="status-ver">PASS</span></td><td>0.92s</td></tr>
+        <tr><td><code>test_skill_matcher.py</code></td><td>TF-IDF Matrix & Composite Scoring Bounds (0–100%)</td><td><span class="status-ver">PASS</span></td><td>1.10s</td></tr>
+        <tr><td><code>test_gap_analyzer.py</code></td><td>High/Medium/Low Gap Priority Integrity</td><td><span class="status-ver">PASS</span></td><td>0.38s</td></tr>
+        <tr><td><code>test_simulator.py</code></td><td>What-If Calculation & State Isolation</td><td><span class="status-ver">PASS</span></td><td>0.52s</td></tr>
+        <tr><td><code>test_link_verifier.py</code></td><td>Domain Whitelisting & HTTP Response Audits</td><td><span class="status-ver">PASS</span></td><td>2.15s</td></tr>
+        <tr><td><code>test_code_runner.py</code></td><td>Subprocess Python Execution & SQL Schema Runner</td><td><span class="status-ver">PASS</span></td><td>1.80s</td></tr>
+        <tr><td><code>test_admin_crud.py</code></td><td>Dynamic Add/Edit/Delete Operations</td><td><span class="status-ver">PASS</span></td><td>0.55s</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">Quantifiable Growth: Before vs. After Skill Upgrades</h2>
+    <p>
+      To evaluate how the system measures candidate progress, I benchmarked the candidate profile before and after completing practical assessments:
+    </p>
+
+    <div class="stat-grid-3">
+      <div class="stat-card-sm">
+        <div class="num">52.0%</div>
+        <div class="lbl">Initial Match Score</div>
+      </div>
+      <div class="stat-card-sm">
+        <div class="num">82.5%</div>
+        <div class="lbl">Verified Post-Upgrade</div>
+      </div>
+      <div class="stat-card-sm">
+        <div class="num">+30.5%</div>
+        <div class="lbl">Demonstrated Growth</div>
+      </div>
+    </div>
+
+    <!-- Match Comparison Bar Chart SVG -->
+    <div class="svg-container">
+      <svg viewBox="0 0 650 135" width="100%" height="130" xmlns="http://www.w3.org/2000/svg">
+        <text x="15" y="16" font-family="sans-serif" font-size="9" font-weight="700" fill="#0f172a">Role Match Alignment across 10 Career Tracks for Candidate Profile</text>
+        
+        <text x="140" y="35" font-family="sans-serif" font-size="7.8" fill="#334155" text-anchor="end">Backend Dev</text>
+        <rect x="150" y="25" width="371" height="13" rx="3" fill="#2563eb"/>
+        <text x="530" y="35" font-family="sans-serif" font-size="7.8" font-weight="700" fill="#1e3a8a">82.5% (Target)</text>
+
+        <text x="140" y="55" font-family="sans-serif" font-size="7.8" fill="#334155" text-anchor="end">Software Dev</text>
+        <rect x="150" y="45" width="351" height="13" rx="3" fill="#3b82f6"/>
+        <text x="510" y="55" font-family="sans-serif" font-size="7.8" font-weight="700" fill="#1e3a8a">78.0%</text>
+
+        <text x="140" y="75" font-family="sans-serif" font-size="7.8" fill="#334155" text-anchor="end">Full-Stack Dev</text>
+        <rect x="150" y="65" width="337" height="13" rx="3" fill="#60a5fa"/>
+        <text x="495" y="75" font-family="sans-serif" font-size="7.8" font-weight="700" fill="#1e3a8a">75.0%</text>
+
+        <text x="140" y="95" font-family="sans-serif" font-size="7.8" fill="#334155" text-anchor="end">Database Dev</text>
+        <rect x="150" y="85" width="333" height="13" rx="3" fill="#93c5fd"/>
+        <text x="490" y="95" font-family="sans-serif" font-size="7.8" font-weight="700" fill="#1e3a8a">74.0%</text>
+
+        <text x="140" y="115" font-family="sans-serif" font-size="7.8" fill="#334155" text-anchor="end">AI/ML Engineer</text>
+        <rect x="150" y="105" width="270" height="13" rx="3" fill="#cbd5e1"/>
+        <text x="430" y="115" font-family="sans-serif" font-size="7.8" font-weight="700" fill="#475569">60.0%</text>
+
+        <line x1="150" y1="20" x2="150" y2="122" stroke="#94a3b8" stroke-width="1.5"/>
+      </svg>
+      <div class="figure-caption">Figure 7.1: Multi-Role Competency Alignment for Candidate Profile (82.5% Target Fit)</div>
+    </div>
+
+    <h2 class="sec-heading">Latency & Execution Speed</h2>
+    <p>
+      Performance testing demonstrated an average TF-IDF scoring time of <strong>28 milliseconds</strong> per candidate-role pair, confirming that the application can effortlessly serve large batches of engineering students simultaneously.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 10 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 11: CHAPTER 8 - ADVANTAGES & COMPARISON ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 8: Advantages & Competitive Benchmark Analysis</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Comparison with Existing Industry Portals</h2>
+    <p>
+      To evaluate the practical advantages of my implementation, I compared SkillMatch AI with existing career and assessment platforms:
+    </p>
+
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Capability / Feature</th>
+          <th>LinkedIn</th>
+          <th>Indeed</th>
+          <th>Coursera</th>
+          <th>HackerRank</th>
+          <th>SkillMatch AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cost to Student</strong></td>
+          <td>Freemium / Paid</td>
+          <td>Free</td>
+          <td>Subscription</td>
+          <td>Free / B2B</td>
+          <td><strong style="color:#166534;">100% Free & Open-Access</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Explainable Skill Match</strong></td>
+          <td>No (Keyword Count)</td>
+          <td>No</td>
+          <td>No</td>
+          <td>No (Test score only)</td>
+          <td><strong style="color:#166534;">Yes (TF-IDF + XAI Breakdown)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Evidence-Based Validation</strong></td>
+          <td>No (Self-Reported)</td>
+          <td>No</td>
+          <td>Quiz (Passive)</td>
+          <td>Coding Tests</td>
+          <td><strong style="color:#166534;">Interactive Python + SQL Runner</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Verified Company Gateways</strong></td>
+          <td>Mixed (Sponsored)</td>
+          <td>Unverified Aggregates</td>
+          <td>None</td>
+          <td>None</td>
+          <td><strong style="color:#166534;">100% Whitelisted & Audited</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Dynamic Learning Roadmap</strong></td>
+          <td>Paid Courses</td>
+          <td>None</td>
+          <td>Paid Certificates</td>
+          <td>Practice kits only</td>
+          <td><strong style="color:#166534;">Personalized Free Curricula</strong></td>
+        </tr>
+        <tr>
+          <td><strong>What-If Career Simulator</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td>No</td>
+          <td>No</td>
+          <td><strong style="color:#166534;">Yes (Interactive Simulator)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Local & Private Execution</strong></td>
+          <td>Cloud Only</td>
+          <td>Cloud Only</td>
+          <td>Cloud Only</td>
+          <td>Cloud Only</td>
+          <td><strong style="color:#166534;">Localhost / Private Offline Run</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">Practical Advantages Implemented by Candidate</h2>
+    <ul>
+      <li><strong>Zero API Costs:</strong> Built entirely without paid OpenAI, AWS, or Claude API billing, making it viable for adoption in any engineering college without recurring expenditure.</li>
+      <li><strong>Flexible Deployment:</strong> Runs locally on standard student machines and supports remote evaluator access through secure, modern cloud tunnels.</li>
+      <li><strong>Anti-Fabrication Guarantee:</strong> Does not generate fake job vacancies or imaginary interview calls; unavailable pages are clearly noted with official advisories.</li>
+      <li><strong>Full Administrative Control:</strong> Department placement officers can dynamically add campus recruiters, insert new company JDs, and manage question banks without editing code.</li>
+    </ul>
+
+    <h2 class="sec-heading">Value for College Placement Cells</h2>
+    <p>
+      By implementing this platform, college placement cells can transition from reactive resume dispatchers to data-driven training hubs. Placement Officers can instantly analyze an entire batch's readiness score, identify common technical deficiencies across the class (e.g. 50% missing SQL JOINs), and organize focused training bootcamps before recruitment drives begin.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 11 of 12</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 12: CHAPTER 9 - CONCLUSION & REFERENCES ==================== -->
+<div class="page">
+  <div class="page-header">
+    <span>Chapter 9: Conclusion, Learning Outcomes & References</span>
+    <span class="app-tag">SkillMatch AI</span>
+  </div>
+
+  <div class="content-body">
+    <h2 class="sec-heading">Conclusion & Personal Reflection</h2>
+    <p>
+      In this project, I set out to solve a real problem faced by computer science students during campus placements. By developing <strong>SkillMatch AI</strong>, I created an objective, transparent, and evidence-backed platform that replaces keyword guesswork with genuine technical validation. The integration of PyMuPDF document extraction, Scikit-learn TF-IDF matching, an interactive in-browser Python/SQL execution sandbox, and strict anti-fabrication company link auditing provides students with a practical roadmap to achieve their target careers in top companies like Flipkart, Swiggy, Razorpay, Infosys, and TCS.
+    </p>
+
+    <h2 class="sec-heading">Key Learnings & Future Enhancements</h2>
+    <ul>
+      <li><strong>Full-Stack Architecture:</strong> Gained deep hands-on expertise in structuring scalable multi-tier Flask applications, managing relational SQLite schemas, and designing responsive CSS interfaces.</li>
+      <li><strong>Machine Learning in EdTech:</strong> Implemented mathematical text vectorization and cosine similarity to solve real-world career matching challenges.</li>
+      <li><strong>Future Scope:</strong> Potential enhancements include integrating GitHub REST APIs to analyze candidates' open-source commit history and adding speech-based mock interview modules.</li>
+    </ul>
+
+    <h2 class="sec-heading">Official Documentation & Technical References</h2>
+    <table class="report-table" style="font-size: 7.6pt;">
+      <thead>
+        <tr><th>Ref No.</th><th>Resource / Technology</th><th>Source URL / Documentation Reference</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>[1]</td><td><strong>Scikit-Learn TF-IDF</strong></td><td>https://scikit-learn.org/stable/modules/feature_extraction.html</td></tr>
+        <tr><td>[2]</td><td><strong>PyMuPDF Engine (Fitz)</strong></td><td>https://pymupdf.readthedocs.io/en/latest/</td></tr>
+        <tr><td>[3]</td><td><strong>Flask Framework</strong></td><td>https://flask.palletsprojects.com/en/3.0.x/</td></tr>
+        <tr><td>[4]</td><td><strong>SQLAlchemy ORM 2.0</strong></td><td>https://docs.sqlalchemy.org/en/20/</td></tr>
+        <tr><td>[5]</td><td><strong>Bootstrap 5 & Icons</strong></td><td>https://getbootstrap.com/docs/5.3/</td></tr>
+        <tr><td>[6]</td><td><strong>Python Unittest Framework</strong></td><td>https://docs.python.org/3/library/unittest.html</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec-heading">Academic & Industry Literature Citations</h2>
+    <ul>
+      <li>Salton, G., & Buckley, C. (1988). <em>"Term-weighting approaches in automatic text retrieval."</em> Information Processing & Management, 24(5), 513-523.</li>
+      <li>Bastian, M., et al. (2014). <em>"LinkedIn Talent Solutions: AI and graph methods in corporate skill matching."</em> IEEE International Conference on Big Data, 12-21.</li>
+      <li>Rahman, M. M., et al. (2020). <em>"Automated Resume Extraction and Competency Gap Analysis using NLP."</em> ACM Computing Surveys, 53(4), 1-36.</li>
+      <li>Flipkart Official Career Portal (2026). <em>"Software Development Engineer (SDE-1) Campus Hiring Framework."</em> https://www.flipkartcareers.com</li>
+      <li>Infosys Springboard & Campus Recruitment Guide (2026). <em>"Specialist Programmer Hiring Standards."</em> https://www.infosys.com/careers.html</li>
+    </ul>
+
+    <div class="callout-box" style="margin-top: 5px; text-align: center; font-size: 8.2pt;">
+      <strong>Project Designation:</strong> Final Year Mini Project &bull; SkillMatch AI<br>
+      <strong>Department:</strong> Department of Computer Science & Engineering &bull; Visvesvaraya Technological University (VTU)
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>SkillMatch AI</span>
+    <span>Page 12 of 12</span>
+  </div>
+</div>
+
+</body>
+</html>

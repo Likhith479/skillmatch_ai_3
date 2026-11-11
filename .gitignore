@@ -1,0 +1,25 @@
+# Environments
+venv/
+env/
+.env
+
+# Python Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs & Tunnels
+*.log
+public_url.txt
+ssh_public_url.txt

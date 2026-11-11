@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}10 CSE Career Paths & Role Explorer — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-1">Career Paths Architecture</span>
+      <h2 class="fw-bold mb-0">10 Core CSE Career Paths & Responsibilities</h2>
+      <p class="text-muted small mb-0">Explore skill prerequisites, industry salary bands, and your personalized qualification match</p>
+    </div>
+    <a href="{{ url_for('career_compare.compare') }}" class="btn btn-primary-custom">
+      <i class="bi bi-sliders"></i> Compare 3 Roles
+    </a>
+  </div>
+
+  <div class="row g-4">
+    {% for role in roles %}
+      <div class="col-lg-6">
+        <div class="card-modern h-100 p-4 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <div class="brand-icon-box bg-light text-primary border" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                  <i class="bi {{ role.icon }}"></i>
+                </div>
+                <div>
+                  <h5 class="fw-bold text-dark mb-0">{{ role.title }}</h5>
+                  <span class="text-muted small">{{ role.department }} &bull; {{ role.experience_level }}</span>
+                </div>
+              </div>
+
+              {% if role_matches and role.id in role_matches %}
+                {% set sc = role_matches[role.id] %}
+                <span class="badge {% if sc >= 75 %}bg-success{% elif sc >= 55 %}bg-primary{% else %}bg-warning text-dark{% endif %} fs-7 p-2">
+                  {{ sc }}% Match
+                </span>
+              {% endif %}
+            </div>
+
+            <p class="text-muted small mt-2 mb-3">
+              {{ role.description }}
+            </p>
+
+            <div class="p-2 bg-light rounded small mb-3 border d-flex justify-content-between">
+              <span><strong>Avg Salary:</strong> {{ role.avg_salary_lpa }}</span>
+              <span><strong>Skills:</strong> {{ role.role_skills|length }} competencies</span>
+            </div>
+
+            <!-- Role Skills Pills -->
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              {% for rs in role.role_skills[:5] %}
+                <span class="badge {% if rs.importance == 'critical' %}bg-danger-subtle text-danger border border-danger-subtle{% else %}bg-light text-dark border{% endif %}">
+                  {{ rs.skill.name }} (L{{ rs.required_proficiency }})
+                </span>
+              {% endfor %}
+              {% if role.role_skills|length > 5 %}
+                <span class="badge bg-light text-muted border">+{{ role.role_skills|length - 5 }} more</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+            <a href="{{ url_for('companies.role_detail', role_id=role.id) }}" class="btn btn-sm btn-outline-custom">
+              View Detailed Profile &rarr;
+            </a>
+            <a href="{{ url_for('gap_analysis.index', role_id=role.id) }}" class="btn btn-sm btn-light border">
+              Analyze Gap
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

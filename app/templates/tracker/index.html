@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Company Requirement Tracker — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-1">Live Requirement Intelligence</span>
+      <h2 class="fw-bold mb-0">Company Requirement Tracker</h2>
+      <p class="text-muted small mb-0">Track active company job descriptions, extract prerequisite skills, and test your candidate compliance</p>
+    </div>
+    <a href="{{ url_for('tracker.add') }}" class="btn btn-primary-custom">
+      <i class="bi bi-plus-lg"></i> Import / Add Job Description
+    </a>
+  </div>
+
+  {% for item in jd_analysis %}
+    {% set jd = item.jd %}
+    <div class="card-modern p-4 mb-4">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-primary">{{ jd.company.name }}</span>
+            <h5 class="fw-bold mb-0 text-dark">{{ jd.title }}</h5>
+            <span class="badge bg-light text-muted border">{{ jd.job_type }}</span>
+          </div>
+
+          <div class="text-muted small mb-3">
+            <i class="bi bi-geo-alt"></i> {{ jd.location }} &bull;
+            <i class="bi bi-calendar-event"></i> Verified: {{ jd.verified_date|datetimeformat }} &bull;
+            <i class="bi bi-link-45deg"></i> Source: <a href="{{ jd.source_url }}" target="_blank" class="text-decoration-none">{{ jd.source_url }}</a>
+          </div>
+
+          <p class="small text-muted mb-3 bg-light p-3 rounded border">
+            {{ jd.raw_text }}
+          </p>
+
+          <h6 class="fw-bold small text-muted text-uppercase mb-2">Required Skills Breakdown vs Your Proficiency:</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-custom">
+              <thead>
+                <tr>
+                  <th>Required Skill</th>
+                  <th>Mandatory</th>
+                  <th>Required Level</th>
+                  <th>Your Current Level</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in item.breakdown %}
+                  <tr>
+                    <td><strong>{{ b.skill }}</strong></td>
+                    <td>
+                      {% if b.mandatory %}
+                        <span class="badge bg-danger">Mandatory</span>
+                      {% else %}
+                        <span class="badge bg-light text-dark border">Optional</span>
+                      {% endif %}
+                    </td>
+                    <td>Level {{ b.required }}/5</td>
+                    <td>Level {{ b.current }}/5</td>
+                    <td>
+                      {% if b.status == 'MET' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Qualified</span>
+                      {% elif b.status == 'WEAK' %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-circle-fill"></i> Proficiency Deficit</span>
+                      {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-x-circle-fill"></i> Missing</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-lg-4 text-center border-start ps-lg-4">
+          <div class="stat-label">Your Compliance Match</div>
+          <div class="fs-1 fw-bold {% if item.compliance_pct >= 70 %}text-success{% elif item.compliance_pct >= 50 %}text-primary{% else %}text-warning{% endif %} mb-1">
+            {{ item.compliance_pct }}%
+          </div>
+          <div class="progress-custom mb-3">
+            <div class="progress-bar-custom" style="width: {{ item.compliance_pct }}%;"></div>
+          </div>
+          <div class="p-2 bg-light rounded text-muted small mb-3 border text-start">
+            <div><i class="bi bi-check2 text-success"></i> <strong>{{ item.met_count }}</strong> Skills Fully Met</div>
+            <div><i class="bi bi-exclamation text-warning"></i> <strong>{{ item.weak_count }}</strong> Need Proficiency Upgrade</div>
+            <div><i class="bi bi-x text-danger"></i> <strong>{{ item.missing_count }}</strong> Skills Missing</div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('roadmap.index') }}" class="btn btn-sm btn-primary-custom justify-content-center">
+              <i class="bi bi-signpost"></i> Add Missing to Roadmap
+            </a>
+            <a href="{{ url_for('companies.detail', company_id=jd.company_id) }}" class="btn btn-sm btn-outline-custom">
+              <i class="bi bi-box-arrow-up-right"></i> Official Recruitment Links
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="card-modern text-center py-5">
+      <i class="bi bi-card-checklist fs-1 text-muted mb-2 d-block"></i>
+      <h5 class="fw-bold">No Job Descriptions Tracked Yet</h5>
+      <p class="text-muted small">Import an official job posting or add one manually to analyze skill prerequisites.</p>
+      <a href="{{ url_for('tracker.add') }}" class="btn btn-primary-custom mx-auto">
+        <i class="bi bi-plus-lg"></i> Add Job Description
+      </a>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

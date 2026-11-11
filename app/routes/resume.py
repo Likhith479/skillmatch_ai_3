@@ -1,0 +1,169 @@
+import os
+import json
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, g
+from werkzeug.utils import secure_filename
+from app.routes.auth import login_required
+from app.models import db, Skill, StudentSkill, JobRole, MatchHistory
+from app.ai.resume_parser import ResumeParser
+from app.ai.skill_matcher import SkillMatcher
+
+resume_bp = Blueprint('resume', __name__)
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+
+@resume_bp.route('/')
+@login_required
+def index():
+    student = g.student
+    parsed_data = None
+    if student and student.resume_parsed_data:
+        try:
+            parsed_data = json.loads(student.resume_parsed_data)
+        except Exception:
+            parsed_data = None
+    return render_template('resume/upload.html', student=student, parsed_data=parsed_data)
+
+@resume_bp.route('/upload', methods=['POST'])
+@login_required
+def upload():
+    student = g.student
+    if not student:
+        flash('Student profile not found.', 'danger')
+        return redirect(url_for('dashboard.index'))
+
+    # Check for text paste or file upload
+    resume_text_input = request.form.get('resume_text', '').strip()
+    file = request.files.get('resume_file')
+
+    extracted_text = ""
+    saved_filename = None
+
+    if file and file.filename != '':
+        if not allowed_file(file.filename):
+            flash('Invalid file format. Please upload a .pdf or .txt resume.', 'danger')
+            return redirect(url_for('resume.index'))
+
+        filename = secure_filename(f"resume_{student.id}_{file.filename}")
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
+        file.save(file_path)
+        saved_filename = filename
+
+        try:
+            extracted_text = ResumeParser.extract_text_from_file(file_path)
+        except Exception as e:
+            flash(f'Error extracting text from resume: {str(e)}', 'danger')
+            return redirect(url_for('resume.index'))
+
+    elif resume_text_input:
+        extracted_text = resume_text_input
+        saved_filename = f"manual_paste_{student.id}.txt"
+        file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], saved_filename)
+        with open(file_path, 'w', encoding='utf-8') as f:
+            f.write(extracted_text)
+    else:
+        flash('Please select a resume file or paste your resume text.', 'warning')
+        return redirect(url_for('resume.index'))
+
+    if len(extracted_text.strip()) < 50:
+        flash('Extracted resume text is too short. Please provide a complete resume document.', 'warning')
+        return redirect(url_for('resume.index'))
+
+    # Run AI Resume Parser
+    parsed_result = ResumeParser.parse_resume(extracted_text)
+
+    # Update Student Profile with extracted data
+    student.resume_filename = saved_filename
+    student.resume_extracted_text = extracted_text
+    student.resume_parsed_data = json.dumps(parsed_result)
+
+    # Sync Education details if extracted
+    edu = parsed_result.get('education', {})
+    if edu.get('institution') and student.college == 'Engineering College':
+        student.college = edu['institution']
+    if edu.get('graduation_year'):
+        student.graduation_year = edu['graduation_year']
+    if edu.get('cgpa'):
+        student.cgpa = edu['cgpa']
+
+    # Sync extracted skills into student_skills table
+    all_extracted_skills = parsed_result.get('all_skills', [])
+    skills_in_db = Skill.query.all()
+    skills_lookup = {s.name.lower().strip(): s for s in skills_in_db}
+
+    new_skills_added = 0
+    for sk_name in all_extracted_skills:
+        sk_key = sk_name.lower().strip()
+        matched_sk = skills_lookup.get(sk_key)
+
+        # Fallback fuzzy substring matching for skills
+        if not matched_sk:
+            for db_k, db_obj in skills_lookup.items():
+                if db_k in sk_key or sk_key in db_k:
+                    matched_sk = db_obj
+                    break
+
+        if matched_sk:
+            existing_ss = StudentSkill.query.filter_by(student_id=student.id, skill_id=matched_sk.id).first()
+            if not existing_ss:
+                new_ss = StudentSkill(
+                    student_id=student.id,
+                    skill_id=matched_sk.id,
+                    self_rating=3,
+                    validated_rating=0,
+                    is_validated=False,
+                    source='resume'
+                )
+                db.session.add(new_ss)
+                new_skills_added += 1
+
+    db.session.commit()
+
+    flash(f'Resume analyzed successfully! Identified {len(parsed_result.get("technical_skills", []))} technical skills and added {new_skills_added} new skills to your profile.', 'success')
+    return redirect(url_for('resume.results'))
+
+@resume_bp.route('/results')
+@login_required
+def results():
+    student = g.student
+    if not student or not student.resume_parsed_data:
+        flash('No resume has been analyzed yet. Please upload your resume first.', 'info')
+        return redirect(url_for('resume.index'))
+
+    parsed_data = json.loads(student.resume_parsed_data)
+    target_role = student.target_role or JobRole.query.first()
+
+    # Calculate match with explainable AI
+    student_skills = StudentSkill.query.filter_by(student_id=student.id).all()
+    skills_map = {ss.skill.name: {
+        'self_rating': ss.self_rating,
+        'validated_rating': ss.validated_rating,
+        'is_validated': ss.is_validated
+    } for ss in student_skills}
+
+    role_skills_list = []
+    if target_role:
+        for rs in target_role.role_skills:
+            role_skills_list.append({
+                'name': rs.skill.name,
+                'importance': rs.importance,
+                'required_proficiency': rs.required_proficiency,
+                'weight': rs.weight
+            })
+
+    matcher = SkillMatcher()
+    match_result = matcher.compute_match(
+        candidate_text=f"{student.bio or ''} {student.resume_extracted_text or ''}",
+        student_skills_map=skills_map,
+        role_title=target_role.title if target_role else "",
+        role_description=target_role.description if target_role else "",
+        role_skills_list=role_skills_list
+    )
+
+    return render_template(
+        'resume/results.html',
+        student=student,
+        parsed_data=parsed_data,
+        target_role=target_role,
+        match_result=match_result
+    )

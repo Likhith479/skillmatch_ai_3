@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Taking: {{ assessment.title }} — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Top Bar with Countdown Timer -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 p-3 bg-white border rounded-3 shadow-sm gap-3">
+    <div>
+      <span class="badge bg-primary mb-1">{{ assessment.category }} Assessment</span>
+      <h4 class="fw-bold mb-0 text-dark">{{ assessment.title }}</h4>
+      <span class="text-muted small">Passing Threshold: {{ assessment.passing_percentage }}% &bull; Upgrades to Level {{ assessment.target_proficiency }}/5</span>
+    </div>
+
+    <!-- Timer Box -->
+    <div class="d-flex align-items-center gap-2 bg-light px-3 py-2 rounded-3 border">
+      <i class="bi bi-stopwatch text-danger fs-4"></i>
+      <div>
+        <div class="text-muted small" style="font-size: 0.75rem;">TIME REMAINING</div>
+        <div id="assessment-timer" class="fs-4 fw-bold text-dark font-monospace" data-duration-minutes="{{ assessment.duration_minutes }}">
+          {{ assessment.duration_minutes }}:00
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form id="assessment-form" method="POST" action="{{ url_for('validation.submit_assessment', assessment_id=assessment.id) }}">
+    <input type="hidden" name="time_taken" id="time_taken_input" value="0">
+
+    <div class="row g-4 mb-4">
+      {% for q in questions %}
+        <div class="col-12">
+          <div class="card-modern p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge bg-light text-primary border fw-semibold">Question {{ loop.index }} of {{ questions|length }}</span>
+              <span class="badge bg-light text-muted border">{{ q.marks }} Mark{% if q.marks > 1 %}s{% endif %}</span>
+            </div>
+
+            <h5 class="fw-bold text-dark mb-4">{{ q.question_text }}</h5>
+
+            <div class="row g-3">
+              {% if q.option_a %}
+                <div class="col-md-6">
+                  <div class="p-3 border rounded-3 bg-light hover-bg-white">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_a" value="A" required>
+                      <label class="form-check-label w-100 text-dark" for="q{{ q.id }}_a">
+                        <strong>A.</strong> {{ q.option_a }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if q.option_b %}
+                <div class="col-md-6">
+                  <div class="p-3 border rounded-3 bg-light hover-bg-white">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_b" value="B">
+                      <label class="form-check-label w-100 text-dark" for="q{{ q.id }}_b">
+                        <strong>B.</strong> {{ q.option_b }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if q.option_c %}
+                <div class="col-md-6">
+                  <div class="p-3 border rounded-3 bg-light hover-bg-white">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_c" value="C">
+                      <label class="form-check-label w-100 text-dark" for="q{{ q.id }}_c">
+                        <strong>C.</strong> {{ q.option_c }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if q.option_d %}
+                <div class="col-md-6">
+                  <div class="p-3 border rounded-3 bg-light hover-bg-white">
+                    <div class="form-check">
+                      <input class="form-check-input" type="radio" name="question_{{ q.id }}" id="q{{ q.id }}_d" value="D">
+                      <label class="form-check-label w-100 text-dark" for="q{{ q.id }}_d">
+                        <strong>D.</strong> {{ q.option_d }}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Submit Action Bar -->
+    <div class="d-flex justify-content-between align-items-center p-3 bg-white rounded-3 border shadow-sm">
+      <span class="text-muted small"><i class="bi bi-info-circle"></i> Once submitted, your score and proficiency upgrade will be evaluated instantly.</span>
+      <button type="submit" class="btn btn-primary-custom py-2 px-4 fs-6">
+        <i class="bi bi-send-check"></i> Submit Assessment For Grading
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

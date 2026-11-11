@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}{{ role.title }} Profile — Responsibilities & Skill Standards — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <span class="badge bg-primary">{{ role.department }}</span>
+        <span class="badge bg-light text-dark border">{{ role.experience_level }}</span>
+      </div>
+      <h2 class="fw-bold mb-0 text-dark">{{ role.title }}</h2>
+      <p class="text-muted small mb-0">Expected Compensation: <strong>{{ role.avg_salary_lpa }}</strong></p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('companies.roles') }}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-left"></i> All Roles
+      </a>
+      <a href="{{ url_for('gap_analysis.index', role_id=role.id) }}" class="btn btn-primary-custom">
+        <i class="bi bi-pie-chart"></i> Gap Analysis for this Role
+      </a>
+    </div>
+  </div>
+
+  {% if match_result %}
+    <!-- Match Score Summary -->
+    <div class="card-modern p-4 mb-4 border-primary border-opacity-25">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <span class="badge bg-primary">Your Match Calculation</span>
+            <h5 class="fw-bold mb-0 text-dark">Compatibility: {{ match_result.match_score }}%</h5>
+          </div>
+          <p class="text-muted small mb-2">{{ match_result.explanation }}</p>
+          <div class="d-flex gap-3 text-muted small">
+            <span><strong>{{ match_result.matched_count }}</strong> Qualified Skills</span> &bull;
+            <span><strong>{{ match_result.partial_count }}</strong> Partial Deficits</span> &bull;
+            <span><strong>{{ match_result.missing_count }}</strong> Missing Prerequisites</span>
+          </div>
+        </div>
+        <div class="col-lg-4 text-center border-start ps-lg-4">
+          <div class="fs-1 fw-bold text-primary">{{ match_result.match_score }}%</div>
+          <div class="text-muted small">Composite Readiness</div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="row g-4 mb-4">
+    <!-- Role Responsibilities -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-list-check text-primary me-2"></i>Primary Job Responsibilities</h5>
+        <div class="list-group list-group-flush small">
+          {% for resp in role.responsibilities %}
+            <div class="list-group-item px-0 py-3 d-flex gap-3 align-items-start">
+              <span class="badge bg-light text-primary border rounded-circle p-2" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
+                {{ resp.order_num }}
+              </span>
+              <div class="text-dark">{{ resp.responsibility_text }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Required Skills Matrix -->
+    <div class="col-lg-6">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-cpu text-indigo me-2"></i>Required Skills & Proficiency Standards</h5>
+        <div class="table-responsive">
+          <table class="table table-custom table-sm">
+            <thead>
+              <tr>
+                <th>Skill Name</th>
+                <th>Importance</th>
+                <th>Required Level</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rs in role.role_skills %}
+                <tr>
+                  <td>
+                    <i class="bi {{ rs.skill.icon }} text-primary me-2"></i>
+                    <strong>{{ rs.skill.name }}</strong>
+                  </td>
+                  <td>
+                    <span class="badge {% if rs.importance == 'critical' %}bg-danger-subtle text-danger border border-danger-subtle{% elif rs.importance == 'core' %}bg-primary-subtle text-primary border border-primary-subtle{% else %}bg-light text-dark border{% endif %}">
+                      {{ rs.importance|title }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="text-warning">
+                      {% for i in range(rs.required_proficiency) %}★{% endfor %}
+                    </span>
+                    <span class="small text-muted">({{ rs.required_proficiency }}/5)</span>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

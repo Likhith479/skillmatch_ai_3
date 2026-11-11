@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block title %}SkillMatch AI 3.0 — AI Career Readiness & Company Matching Platform{% endblock %}
+
+{% block content %}
+<!-- Section 3 & 4: Professional Hero Section -->
+<section class="hero-wrapper">
+  <div class="container max-w-7xl">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-pill-badge">
+          <i class="bi bi-patch-check-fill text-primary"></i>
+          <span>Official 2026 Batch Placement Edition</span>
+        </div>
+        <h1 class="hero-headline">
+          Bridge Your CSE Career Gap with <span class="hero-gradient-text">Explainable AI</span>
+        </h1>
+        <p class="hero-subtext">
+          An end-to-end, evidence-based career readiness platform for CSE students. Upload your resume, uncover company skill gaps, follow personalized roadmaps with verified free resources, validate competencies through interactive coding & SQL assessments, and access verified recruitment portals.
+        </p>
+
+        <!-- Section 5: Primary Get Started Actions -->
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          {% if current_user %}
+            <a href="{{ url_for('dashboard.index') }}" class="btn-primary-custom py-3 px-4 fs-6">
+              <i class="bi bi-speedometer2"></i> Launch My Dashboard
+            </a>
+            <a href="{{ url_for('resume.index') }}" class="btn-outline-custom py-3 px-4 fs-6">
+              <i class="bi bi-file-earmark-arrow-up"></i> Upload Resume
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn-primary-custom py-3 px-4 fs-6">
+              <i class="bi bi-rocket-takeoff"></i> Get Started Free
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn-outline-custom py-3 px-4 fs-6">
+              <i class="bi bi-box-arrow-in-right"></i> Sign In to Account
+            </a>
+          {% endif %}
+        </div>
+
+        <!-- Trust Badges -->
+        <div class="d-flex flex-wrap gap-4 text-muted small pt-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success"></i> <span>Scikit-Learn TF-IDF AI Engine</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success"></i> <span>PyMuPDF Resume Parsing</span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill text-success"></i> <span>Verified Official Links</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual Interactive Card -->
+      <div class="col-lg-5">
+        <div class="card-modern shadow-lg p-4 border-primary border-opacity-25">
+          <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <span class="fw-bold text-dark"><i class="bi bi-cpu text-primary me-2"></i>Live AI Career Engine</span>
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">Active</span>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mb-3">
+            <div class="d-flex justify-content-between text-muted small mb-1">
+              <span>Target Role: <strong>Backend Developer</strong></span>
+              <span class="text-primary fw-bold">78.5% Match</span>
+            </div>
+            <div class="progress-custom mb-2">
+              <div class="progress-bar-custom" style="width: 78.5%;"></div>
+            </div>
+            <div class="d-flex justify-content-between text-muted" style="font-size: 0.75rem;">
+              <span>TF-IDF Vector Sim: 82%</span>
+              <span>Validated Skills: 6/8</span>
+            </div>
+          </div>
+
+          <div class="list-group list-group-flush small mb-3">
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check2-circle text-success me-2"></i>Python (Level 4/4)</span>
+              <span class="badge bg-success">Validated</span>
+            </div>
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-check2-circle text-success me-2"></i>SQL & RDBMS (Level 4/4)</span>
+              <span class="badge bg-success">Validated</span>
+            </div>
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-exclamation-circle text-warning me-2"></i>Flask Microframework (Level 2/3)</span>
+              <span class="badge bg-warning text-dark">Proficiency Gap</span>
+            </div>
+            <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-x-circle text-danger me-2"></i>Docker Containerization (Level 0/2)</span>
+              <span class="badge bg-danger">Missing Skill</span>
+            </div>
+          </div>
+
+          <div class="d-grid">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-sm btn-primary-custom justify-content-center">
+              Simulate Your Career Profile <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- System Metrics Bar -->
+<section class="py-4 bg-white border-top border-bottom">
+  <div class="container max-w-7xl">
+    <div class="row g-4 text-center">
+      <div class="col-md-3 col-6">
+        <div class="stat-value text-primary">10</div>
+        <div class="stat-label">Verified Tech Giants</div>
+        <div class="stat-meta">Infosys, TCS, Wipro, IBM, Microsoft</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-value text-success">10</div>
+        <div class="stat-label">CSE Career Paths</div>
+        <div class="stat-meta">Software, Full-Stack, AI/ML, Cloud</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-value text-indigo">50+</div>
+        <div class="stat-label">Verified Free Resources</div>
+        <div class="stat-meta">Official Docs, YouTube, GeeksforGeeks</div>
+      </div>
+      <div class="col-md-3 col-6">
+        <div class="stat-value text-danger">100%</div>
+        <div class="stat-label">Evidence-Based</div>
+        <div class="stat-meta">Interactive Python & SQL Code Runners</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 6: Career Matching Feature Section -->
+<section id="features" class="py-5">
+  <div class="container max-w-7xl">
+    <div class="text-center max-w-3xl mx-auto mb-5">
+      <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">Explainable AI Core</span>
+      <h2 class="fw-bold">How SkillMatch AI 3.0 Accelerates Placement</h2>
+      <p class="text-muted">Built from the ground up to solve campus recruitment ambiguity with transparent scoring models.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-indigo">
+            <i class="bi bi-file-earmark-text"></i>
+          </div>
+          <h4>1. AI Resume Parser</h4>
+          <p class="small text-muted mb-0">
+            PyMuPDF extracts education, branch, CGPA, projects, internships, and technical/non-technical competencies automatically without manual data entry.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-emerald">
+            <i class="bi bi-cpu"></i>
+          </div>
+          <h4>2. TF-IDF & Skill Matching</h4>
+          <p class="small text-muted mb-0">
+            Calculates multi-tier cosine similarity combined with weighted skill coverage (Critical 2.0x, Core 1.5x, Preferred 1.0x) and proficiency alignment.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-sky">
+            <i class="bi bi-pie-chart"></i>
+          </div>
+          <h4>3. Skill Gap Analyzer</h4>
+          <p class="small text-muted mb-0">
+            Classifies deficits into High, Medium, and Low priorities based on target-role criticality and computes exact learning hours required.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-amber">
+            <i class="bi bi-signpost-2"></i>
+          </div>
+          <h4>4. Personalized Roadmaps</h4>
+          <p class="small text-muted mb-0">
+            Sequenced learning paths linked directly to official documentation, free YouTube lectures, mini-projects, and practical exercises.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-purple">
+            <i class="bi bi-patch-check"></i>
+          </div>
+          <h4>5. Evidence Skill Validation</h4>
+          <p class="small text-muted mb-0">
+            No fake badges. Upgrades proficiency levels 1 to 5 only upon passing timed MCQs, in-memory SQLite challenges, and sandbox Python code tests.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-4 col-md-6">
+        <div class="card-modern h-100">
+          <div class="feature-icon-badge badge-rose">
+            <i class="bi bi-sliders"></i>
+          </div>
+          <h4>6. Career Path Simulator</h4>
+          <p class="small text-muted mb-0">
+            "What If I Learn This Skill?" Hypothesize learning new competencies and observe projected score lifts before investing study time.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 9: Verified Company Recruitment Links Section -->
+<section class="py-5 bg-white border-top border-bottom">
+  <div class="container max-w-7xl">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+      <div>
+        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill fw-semibold mb-2">Zero Fabrication Policy</span>
+        <h2 class="fw-bold mb-1">Verified Official Company Recruitment Portals</h2>
+        <p class="text-muted mb-0">Every link is audited for corporate domain ownership, HTTP status, and authentic recruitment purpose.</p>
+      </div>
+      <a href="{{ url_for('companies.index') }}" class="btn btn-outline-custom">View All 10 Companies <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    <div class="row g-4">
+      {% for company in featured_companies %}
+        <div class="col-lg-3 col-md-6">
+          <div class="card-modern p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-dark fs-5">{{ company.name }}</span>
+                <span class="status-pill verified"><i class="bi bi-check-circle-fill"></i> VERIFIED</span>
+              </div>
+              <div class="text-muted small mb-2"><i class="bi bi-geo-alt"></i> {{ company.headquarters }}</div>
+              <div class="text-muted small mb-3"><i class="bi bi-people"></i> {{ company.size }}</div>
+              <p class="text-muted small mb-3 line-clamp-2" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                {{ company.description }}
+              </p>
+            </div>
+            <div>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="badge bg-light text-dark border">{{ company.links|length }} Verified Links</span>
+                <a href="{{ url_for('companies.detail', company_id=company.id) }}" class="btn btn-sm btn-outline-custom py-1 px-2">
+                  Explore Portals <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Section 10 & 11: Skill Validation & Career Comparison Section -->
+<section class="py-5 bg-light">
+  <div class="container max-w-7xl">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill fw-semibold mb-2">Rigorous Quality Gate</span>
+        <h2 class="fw-bold mb-3">Evidence-Based Validation: Quizzes, Python & SQL Tests</h2>
+        <p class="text-muted mb-4">
+          In SkillMatch AI 3.0, students never receive unearned proficiency upgrades just by marking a video watched. Our system tests real comprehension:
+        </p>
+        <div class="d-flex gap-3 mb-3">
+          <div class="brand-icon-box bg-primary flex-shrink-0"><i class="bi bi-file-code"></i></div>
+          <div>
+            <h6 class="fw-bold mb-1">Interactive Python Sandbox</h6>
+            <p class="text-muted small mb-0">Runs your Python algorithm against automated test assertions in an isolated in-memory execution scope.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3 mb-3">
+          <div class="brand-icon-box bg-secondary flex-shrink-0"><i class="bi bi-database"></i></div>
+          <div>
+            <h6 class="fw-bold mb-1">SQLite In-Memory Query Evaluator</h6>
+            <p class="text-muted small mb-0">Executes student SQL SELECT queries against populated database schemas and compares records with solution sets.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-3 mb-4">
+          <div class="brand-icon-box bg-success flex-shrink-0"><i class="bi bi-patch-check"></i></div>
+          <div>
+            <h6 class="fw-bold mb-1">5-Level Proficiency Progression</h6>
+            <p class="text-muted small mb-0">Evolves your profile from Level 1 (Novice) to Level 5 (Distinguished Expert) with persistent audit logs.</p>
+          </div>
+        </div>
+        <a href="{{ url_for('auth.register') }}" class="btn-primary-custom py-2 px-4">
+          Take a Validation Challenge <i class="bi bi-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card-modern shadow-lg p-4">
+          <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-diagram-3-fill text-primary"></i> Multi-Role Comparison Preview
+          </h5>
+          <p class="text-muted small mb-3">Compare your profile against 3 distinct career tracks simultaneously:</p>
+
+          <div class="table-responsive">
+            <table class="table table-sm table-custom">
+              <thead>
+                <tr>
+                  <th>Career Track</th>
+                  <th>Match</th>
+                  <th>Top Prerequisite</th>
+                  <th>Avg LPA</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong class="text-dark">Backend Developer</strong></td>
+                  <td><span class="badge bg-success">78.5%</span></td>
+                  <td>Python, SQL, REST APIs</td>
+                  <td>7.0 - 18.0</td>
+                </tr>
+                <tr>
+                  <td><strong class="text-dark">Software Developer</strong></td>
+                  <td><span class="badge bg-primary">72.0%</span></td>
+                  <td>DSA, Java, OOPS</td>
+                  <td>6.0 - 16.0</td>
+                </tr>
+                <tr>
+                  <td><strong class="text-dark">AI/ML Engineer</strong></td>
+                  <td><span class="badge bg-warning text-dark">54.0%</span></td>
+                  <td>Scikit-Learn, Pandas</td>
+                  <td>8.0 - 22.0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-3 bg-light rounded-3 mt-3 small text-muted border">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            <strong>Simulator Insight:</strong> Upgrading <em>Docker</em> and <em>Flask</em> to Level 3 boosts your Backend match by <strong>+14.2%</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Call to Action Banner -->
+<section class="py-5" style="background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);">
+  <div class="container max-w-7xl text-center text-white py-4">
+    <h2 class="text-white fw-bold mb-3">Ready to Prepare for 2026 Campus Placements?</h2>
+    <p class="text-white-50 max-w-2xl mx-auto mb-4 fs-6">
+      Join fellow Computer Science & Engineering students analyzing their resumes, eliminating skill gaps, and preparing for top tech companies.
+    </p>
+    <div class="d-flex justify-content-center gap-3">
+      {% if current_user %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-light text-primary fw-bold py-3 px-4 rounded-3 shadow">
+          Open Student Dashboard <i class="bi bi-arrow-right"></i>
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light text-primary fw-bold py-3 px-4 rounded-3 shadow">
+          Create Free Student Account <i class="bi bi-arrow-right"></i>
+        </a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light py-3 px-4 rounded-3">
+          Sign In
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

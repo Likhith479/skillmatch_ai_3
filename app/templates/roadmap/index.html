@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Personalized Learning Roadmap — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Top Roadmap Summary -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <div>
+      <span class="badge bg-indigo text-white px-3 py-1 rounded-pill fw-semibold mb-1" style="background: var(--primary);">Curated Educational Paths</span>
+      <h2 class="fw-bold mb-0">Personalized Learning Roadmap</h2>
+      <p class="text-muted small mb-0">
+        Tailored study plan for <strong class="text-primary">{{ target_role.title }}</strong> &bull; Verified documentation, free YouTube lectures, mini-projects & assessments
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="text-end">
+        <div class="text-muted small">Roadmap Progress</div>
+        <strong id="overall-roadmap-pct" class="fs-5 text-primary">{{ roadmap.overall_progress_percentage|round|int }}%</strong>
+      </div>
+      <div style="width: 120px;">
+        <div class="progress-custom">
+          <div id="roadmap-progress-bar" class="progress-bar-custom" style="width: {{ roadmap.overall_progress_percentage }}%;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Educational Integrity Notice -->
+  <div class="alert alert-info py-2 px-3 small mb-4 d-flex align-items-center gap-2">
+    <i class="bi bi-info-circle-fill text-primary fs-5"></i>
+    <div>
+      <strong>Evidence-Based Policy:</strong> Marking tutorials completed updates your roadmap progress tracker. To upgrade your official <strong>validated proficiency rating</strong>, take the corresponding skill assessment challenge.
+    </div>
+  </div>
+
+  <!-- Sequenced Roadmap Items -->
+  <div class="row g-4">
+    {% for item in roadmap_data %}
+      <div class="col-12">
+        <div class="card-modern p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <span class="badge bg-primary rounded-circle" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;">
+                {{ item.sequence_num }}
+              </span>
+              <div>
+                <h5 class="fw-bold mb-0 text-dark">
+                  <i class="bi {{ item.skill.icon }} text-primary me-1"></i> {{ item.skill.name }}
+                </h5>
+                <span class="text-muted small">
+                  {{ item.skill.category }} &bull; Target Proficiency: Level {{ item.target_proficiency }}/5 &bull; Est. Duration: ~{{ item.est_hours }} hrs
+                </span>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+              <span id="status-badge-{{ item.progress_id }}" class="badge {% if item.status == 'completed' %}bg-success{% elif item.status == 'in_progress' %}bg-primary{% else %}bg-secondary{% endif %}">
+                {% if item.status == 'completed' %}Learning Completed{% elif item.status == 'in_progress' %}In Progress{% else %}Not Started{% endif %}
+              </span>
+
+              <!-- Interactive Checkbox -->
+              <div class="form-check form-switch mb-0">
+                <input class="form-check-input roadmap-status-toggle" type="checkbox" role="switch" data-progress-id="{{ item.progress_id }}" {% if item.status == 'completed' %}checked{% endif %}>
+                <label class="form-check-label small text-muted">Mark Completed</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <!-- Learning Resources (Official Docs, YouTube, Free Courses) -->
+            <div class="col-lg-7">
+              <h6 class="fw-bold small text-muted text-uppercase mb-2">
+                <i class="bi bi-book-half text-primary me-1"></i> Verified Free Learning Resources:
+              </h6>
+              <div class="list-group list-group-flush small">
+                {% for res in item.resources %}
+                  <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                    <div>
+                      <strong class="text-dark d-block">{{ res.title }}</strong>
+                      <span class="text-muted">
+                        <i class="bi bi-shield-check text-success"></i> {{ res.provider }} &bull; {{ res.difficulty }} &bull; ~{{ res.estimated_hours }} hrs
+                      </span>
+                    </div>
+                    <a href="{{ res.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-custom py-1 px-2">
+                      {% if res.resource_type == 'video' %}<i class="bi bi-youtube text-danger"></i> Watch{% else %}<i class="bi bi-box-arrow-up-right text-primary"></i> Read{% endif %}
+                    </a>
+                  </div>
+                {% else %}
+                  <div class="text-muted small">Official documentation and video resources available upon admin indexing.</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <!-- Practical Exercise & Assessment Challenge -->
+            <div class="col-lg-5 border-start ps-lg-4">
+              <div class="p-3 bg-light rounded-3 mb-3 border">
+                <h6 class="fw-bold small text-dark mb-1"><i class="bi bi-tools text-warning me-1"></i>Hands-On Practical Exercise:</h6>
+                <p class="text-muted small mb-0">{{ item.project_suggestion }}</p>
+              </div>
+
+              <div>
+                <h6 class="fw-bold small text-dark mb-2"><i class="bi bi-patch-check text-success me-1"></i>Validate Proficiency:</h6>
+                {% if item.assessments %}
+                  {% for ass in item.assessments %}
+                    <a href="{{ url_for('validation.take_assessment', assessment_id=ass.id) }}" class="btn btn-sm btn-primary-custom w-100 justify-content-center mb-1">
+                      <i class="bi bi-pencil-square"></i> Take {{ ass.title }}
+                    </a>
+                  {% endfor %}
+                {% else %}
+                  <a href="{{ url_for('validation.index') }}" class="btn btn-sm btn-outline-custom w-100 justify-content-center">
+                    Browse Assessment Hub
+                  </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

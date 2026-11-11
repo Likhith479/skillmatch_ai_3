@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Explainable AI Methodology — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-5 max-w-7xl">
+  <div class="text-center max-w-3xl mx-auto mb-5">
+    <span class="badge bg-primary-subtle text-primary px-3 py-1 rounded-pill fw-semibold mb-2">Technical Whitepaper & Architecture</span>
+    <h2 class="fw-bold">Explainable AI & Mathematical Formulations</h2>
+    <p class="text-muted">Transparency, mathematical rigor, and anti-hallucination policies powering SkillMatch AI 3.0.</p>
+  </div>
+
+  <div class="row g-4 justify-content-center">
+    <div class="col-lg-9">
+      <div class="card-modern p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-cpu-fill text-primary me-2"></i>Composite Skill Match Scoring Equation</h4>
+        <p class="text-muted">
+          Unlike opaque deep neural black-boxes, SkillMatch AI 3.0 employs a multi-tiered, explainable mathematical formulation combining Vector Space Information Retrieval, Weighted Multi-Tier Skill Overlap, and Evidence-Validated Proficiency Ratios:
+        </p>
+
+        <div class="p-3 bg-light rounded-3 border text-center my-4 font-monospace fs-6">
+          Score = (0.30 &times; TFIDF_Similarity) + (0.45 &times; Weighted_Skill_Overlap) + (0.25 &times; Proficiency_Alignment)
+        </div>
+
+        <h6 class="fw-bold text-dark mb-2">1. TF-IDF & Cosine Similarity (30% Weight):</h6>
+        <p class="text-muted small">
+          Converts the candidate's resume text, extracted coursework, and student skills into an n-gram TF-IDF vector space, computing the cosine angle between candidate profile \(\vec{C}\) and target job role specification \(\vec{R}\):
+          \[
+          \text{Cosine Similarity} = \frac{\vec{C} \cdot \vec{R}}{\|\vec{C}\| \|\vec{R}\|}
+          \]
+        </p>
+
+        <h6 class="fw-bold text-dark mb-2">2. Multi-Tier Weighted Skill Overlap (45% Weight):</h6>
+        <p class="text-muted small">
+          Assigns differential weights based on role criticality:
+          <strong>Critical Skills:</strong> 2.0x weight &bull;
+          <strong>Core Skills:</strong> 1.5x weight &bull;
+          <strong>Preferred Skills:</strong> 1.0x weight.
+        </p>
+
+        <h6 class="fw-bold text-dark mb-2">3. Evidence-Validated Proficiency Alignment (25% Weight):</h6>
+        <p class="text-muted small mb-0">
+          Evaluates the ratio of candidate's verified proficiency level (1 to 5) versus the job role's required benchmark. Self-ratings without passing test scores receive discounted confidence weights.
+        </p>
+      </div>
+
+      <div class="card-modern p-4 p-md-5 mb-4">
+        <h4 class="fw-bold text-dark mb-3"><i class="bi bi-shield-check text-success me-2"></i>Anti-Fabrication & Link Verification Policy</h4>
+        <p class="text-muted small">
+          Every external link undergoes automated domain ownership validation against whitelisted corporate domains (e.g. <code>*.infosys.com</code>, <code>*.tcs.com</code>, <code>*.microsoft.com</code>).
+          HTTP 200 responses alone are never treated as sufficient proof of authenticity; heuristic checks ensure the target page serves recruitment or educational purposes.
+          When an interview schedule page is private or restricted to registered portal candidates, the platform explicitly displays:
+          <em>"Interview information is provided to shortlisted candidates through official recruitment communication."</em>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

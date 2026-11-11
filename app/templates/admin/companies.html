@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Companies — Admin Console — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item"><a href="{{ url_for('admin.index') }}">Admin Hub</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Companies</li>
+        </ol>
+      </nav>
+      <h2 class="fw-bold mb-0 text-dark">Company & Recruitment Partner Directory</h2>
+      <p class="text-muted small mb-0">Manage corporate partners, local tech unicorns, verified recruitment portals, and hiring criteria</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addCompanyModal">
+        <i class="bi bi-plus-circle me-1"></i> Add New Company
+      </button>
+      <a href="{{ url_for('admin.links') }}" class="btn btn-outline-custom">
+        <i class="bi bi-link-45deg me-1"></i> Audit All Links
+      </a>
+    </div>
+  </div>
+
+  <!-- Companies Table Card -->
+  <div class="card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold text-dark mb-0">Registered Organizations ({{ companies|length }})</h5>
+      <span class="badge bg-light text-dark border">
+        <i class="bi bi-shield-check text-success me-1"></i> Anti-Fabrication Whitelist Active
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover table-custom align-middle">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Industry & HQ</th>
+            <th>Hiring Status</th>
+            <th>Rating</th>
+            <th>Verified Links</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for comp in companies %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="company-logo-avatar bg-primary-subtle text-primary fw-bold rounded-circle d-flex align-items-center justify-content-center" style="width: 38px; height: 38px; font-size: 0.95rem;">
+                    {{ comp.name[:2]|upper }}
+                  </div>
+                  <div>
+                    <a href="{{ url_for('companies.detail', company_id=comp.id) }}" class="fw-bold text-dark text-decoration-none">
+                      {{ comp.name }}
+                    </a>
+                    <div class="small text-muted">{{ comp.size }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="fw-medium text-dark">{{ comp.industry }}</div>
+                <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ comp.headquarters }}</div>
+              </td>
+              <td>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                  <i class="bi bi-broadcast me-1"></i>{{ comp.hiring_status }}
+                </span>
+              </td>
+              <td>
+                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                  <i class="bi bi-star-fill text-warning me-1"></i>{{ comp.rating }}
+                </span>
+              </td>
+              <td>
+                {% set v_links = comp.links|selectattr('status', 'equalto', 'VERIFIED')|list %}
+                <span class="badge {% if v_links|length > 0 %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ v_links|length }} / {{ comp.links|length }} Verified
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm">
+                  <a href="{{ url_for('companies.detail', company_id=comp.id) }}" class="btn btn-outline-secondary" title="View Public Page">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editCompanyModal{{ comp.id }}" title="Edit Details">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCompanyModal{{ comp.id }}" title="Delete Company">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+
+                <!-- EDIT COMPANY MODAL -->
+                <div class="modal fade text-start" id="editCompanyModal{{ comp.id }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title fw-bold">Edit Company: {{ comp.name }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <form method="POST" action="{{ url_for('admin.edit_company', company_id=comp.id) }}">
+                        <div class="modal-body">
+                          <div class="row g-3">
+                            <div class="col-md-6">
+                              <label class="form-label fw-bold">Company Name</label>
+                              <input type="text" name="name" class="form-control" value="{{ comp.name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label fw-bold">Industry</label>
+                              <input type="text" name="industry" class="form-control" value="{{ comp.industry }}" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label fw-bold">Headquarters</label>
+                              <input type="text" name="headquarters" class="form-control" value="{{ comp.headquarters }}" required>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label fw-bold">Company Size</label>
+                              <input type="text" name="size" class="form-control" value="{{ comp.size }}" required>
+                            </div>
+                            <div class="col-md-8">
+                              <label class="form-label fw-bold">Current Campus Hiring Status</label>
+                              <input type="text" name="hiring_status" class="form-control" value="{{ comp.hiring_status }}" required>
+                            </div>
+                            <div class="col-md-4">
+                              <label class="form-label fw-bold">Employee Rating (out of 5)</label>
+                              <input type="number" step="0.1" min="1.0" max="5.0" name="rating" class="form-control" value="{{ comp.rating }}" required>
+                            </div>
+                            <div class="col-12">
+                              <label class="form-label fw-bold">Overview & Profile</label>
+                              <textarea name="description" rows="3" class="form-control" required>{{ comp.description }}</textarea>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                          <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- DELETE MODAL -->
+                <div class="modal fade text-start" id="deleteCompanyModal{{ comp.id }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog">
+                    <div class="modal-content">
+                      <div class="modal-header">
+                        <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Company</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      </div>
+                      <div class="modal-body">
+                        Are you sure you want to delete <strong>{{ comp.name }}</strong>? This will remove all associated recruitment links and posted job descriptions.
+                      </div>
+                      <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form method="POST" action="{{ url_for('admin.delete_company', company_id=comp.id) }}">
+                          <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ADD COMPANY MODAL -->
+<div class="modal fade" id="addCompanyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold"><i class="bi bi-building-add text-primary me-2"></i>Add New Tech Company</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin.add_company') }}">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Company Name <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control" placeholder="e.g. Flipkart / Swiggy / Zoho" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Industry Sector</label>
+              <input type="text" name="industry" class="form-control" placeholder="e.g. E-Commerce Logistics / Enterprise SaaS" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Headquarters Location</label>
+              <input type="text" name="headquarters" class="form-control" placeholder="e.g. Bengaluru, Karnataka, India" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Company Size / Workforce</label>
+              <input type="text" name="size" class="form-control" placeholder="e.g. 15,000+ employees" required>
+            </div>
+            <div class="col-md-8">
+              <label class="form-label fw-bold">Campus Hiring Status</label>
+              <input type="text" name="hiring_status" class="form-control" placeholder="e.g. Actively Recruiting 2026 Batch" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-bold">Employee Rating (1-5)</label>
+              <input type="number" step="0.1" min="1.0" max="5.0" name="rating" class="form-control" value="4.3" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Official Corporate Website URL</label>
+              <input type="url" name="website_url" class="form-control" placeholder="https://www.company.com">
+              <div class="form-text">Will be automatically validated against official corporate domains.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold">Official Careers Portal URL</label>
+              <input type="url" name="career_url" class="form-control" placeholder="https://careers.company.com">
+              <div class="form-text">Direct gateway for candidate applications.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-bold">Description & Placement Overview</label>
+              <textarea name="description" rows="3" class="form-control" placeholder="Overview of company focus areas, software engineering stacks, and graduate hiring track..."></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary-custom">Add Company & Initialize Links</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

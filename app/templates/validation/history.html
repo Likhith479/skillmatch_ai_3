@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment History & Validated Badges — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">Assessment & Validation History</h2>
+      <p class="text-muted small mb-0">Persistent audit trail of test attempts, scored percentages, and skill upgrades</p>
+    </div>
+    <a href="{{ url_for('validation.index') }}" class="btn btn-primary-custom">
+      <i class="bi bi-pencil-square"></i> Take New Assessment
+    </a>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Attempts Table -->
+    <div class="col-lg-8">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-card-checklist text-primary me-2"></i>Assessment Attempts Log</h5>
+        <div class="table-responsive">
+          <table class="table table-custom table-sm">
+            <thead>
+              <tr>
+                <th>Assessment Title</th>
+                <th>Skill</th>
+                <th>Score</th>
+                <th>Result</th>
+                <th>Completed Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for att in attempts %}
+                <tr>
+                  <td><strong>{{ att.assessment.title }}</strong></td>
+                  <td>{{ att.assessment.skill.name }}</td>
+                  <td><strong>{{ att.score_percentage }}%</strong></td>
+                  <td>
+                    {% if att.passed %}
+                      <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> PASSED</span>
+                    {% else %}
+                      <span class="badge bg-danger"><i class="bi bi-x-circle-fill"></i> FAILED</span>
+                    {% endif %}
+                  </td>
+                  <td><span class="text-muted small">{{ att.completed_at|datetimeformat }}</span></td>
+                </tr>
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-center text-muted py-3">No assessment attempts recorded yet.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade Logs -->
+    <div class="col-lg-4">
+      <div class="card-modern h-100 p-4">
+        <h5 class="fw-bold text-dark mb-3"><i class="bi bi-award text-success me-2"></i>Skill Upgrades Recorded</h5>
+        <div class="list-group list-group-flush small">
+          {% for uh in upgrades %}
+            <div class="list-group-item px-0 py-2">
+              <div class="d-flex justify-content-between align-items-center">
+                <strong>{{ uh.skill.name }}</strong>
+                <span class="badge bg-success">L{{ uh.old_proficiency }} &rarr; L{{ uh.new_proficiency }}</span>
+              </div>
+              <div class="text-muted" style="font-size: 0.75rem;">{{ uh.reason }}</div>
+              <div class="text-muted" style="font-size: 0.7rem;">{{ uh.upgraded_at|datetimeformat }}</div>
+            </div>
+          {% else %}
+            <div class="text-center text-muted py-3">No upgrades recorded yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
