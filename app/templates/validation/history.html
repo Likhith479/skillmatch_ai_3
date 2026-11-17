@@ -28,6 +28,7 @@
                 <th>Score</th>
                 <th>Result</th>
                 <th>Completed Date</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
@@ -44,10 +45,19 @@
                     {% endif %}
                   </td>
                   <td><span class="text-muted small">{{ att.completed_at|datetimeformat }}</span></td>
+                  <td>
+                    {% if att.passed %}
+                      <a href="{{ url_for('validation.view_certificate', attempt_id=att.id) }}" class="btn btn-sm btn-outline-success py-0 px-2">
+                        <i class="bi bi-award-fill"></i> Certificate
+                      </a>
+                    {% else %}
+                      <span class="text-muted small">—</span>
+                    {% endif %}
+                  </td>
                 </tr>
               {% else %}
                 <tr>
-                  <td colspan="5" class="text-center text-muted py-3">No assessment attempts recorded yet.</td>
+                  <td colspan="6" class="text-center text-muted py-3">No assessment attempts recorded yet.</td>
                 </tr>
               {% endfor %}
             </tbody>

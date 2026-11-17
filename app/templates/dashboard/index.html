@@ -108,6 +108,58 @@
     </div>
   </div>
 
+  <!-- High-Impact Project Recommended for Target Company -->
+  {% if target_company_intelligence and target_company_intelligence.recommended_projects %}
+    {% set feat_proj = target_company_intelligence.recommended_projects[0] %}
+    <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+        <div>
+          <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+            <i class="bi bi-rocket-takeoff-fill me-1"></i> Project That Gets You Hired
+          </span>
+          <h5 class="fw-bold text-dark mb-0">Recommended Portfolio Capstone for {{ target_company.name }}</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+            <i class="bi bi-cash-stack me-1"></i> {{ target_company_intelligence.ctc_breakdown.range }}
+          </span>
+          <a href="{{ url_for('companies.projects') }}" class="btn btn-sm btn-outline-custom">
+            Browse All Projects &rarr;
+          </a>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white rounded-3 border mt-2">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">{{ feat_proj.target_domain }}</span>
+            <strong class="text-dark fs-6">{{ feat_proj.title }}</strong>
+          </div>
+          <code class="text-primary small">{{ feat_proj.tech_stack }}</code>
+        </div>
+        <p class="text-muted small mb-2"><strong class="text-dark">Why Recruiters Value This:</strong> {{ feat_proj.recruiter_appeal }}</p>
+        <div class="row g-2 small">
+          <div class="col-md-7">
+            <div class="p-2 bg-light rounded border">
+              <strong class="text-dark d-block mb-1"><i class="bi bi-diagram-3 text-primary me-1"></i> Key Architecture:</strong>
+              <div class="text-muted">
+                {% for pat in feat_proj.key_architectural_patterns[:3] %}
+                  &bull; {{ pat }} {% if not loop.last %}<br>{% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-5">
+            <div class="p-2 bg-light rounded border">
+              <strong class="text-dark d-block mb-1"><i class="bi bi-question-circle text-warning me-1"></i> Anticipated Interview Question:</strong>
+              <div class="text-muted fst-italic">"{{ feat_proj.interview_questions[0] }}"</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <!-- Charts Row -->
   <div class="row g-4 mb-4">
     <!-- Radar Chart: Current vs Required Proficiency -->

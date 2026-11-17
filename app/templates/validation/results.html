@@ -52,7 +52,12 @@
           </div>
         {% endif %}
 
-        <div class="d-flex justify-content-center gap-3">
+        <div class="d-flex justify-content-center flex-wrap gap-3">
+          {% if passed %}
+            <a href="{{ url_for('validation.view_certificate', attempt_id=attempt.id) }}" class="btn btn-success px-4">
+              <i class="bi bi-award-fill me-1"></i> View Verifiable Certificate (with QR)
+            </a>
+          {% endif %}
           <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-custom">
             <i class="bi bi-speedometer2"></i> Return to Dashboard
           </a>

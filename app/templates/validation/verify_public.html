@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Public Credential Verification — {{ cert.cert_id }} — SkillMatch AI{% endblock %}
+
+{% block content %}
+<div class="container py-5 max-w-4xl">
+  {% if valid %}
+    <!-- Verification Pass Card -->
+    <div class="card-modern p-5 mb-4 border-success border-2 shadow-sm text-center">
+      <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 80px; height: 80px;">
+        <i class="bi bi-shield-fill-check fs-1"></i>
+      </div>
+
+      <span class="badge bg-success-subtle text-success border border-success px-3 py-1 rounded-pill fw-semibold mb-2">
+        <i class="bi bi-patch-check-fill me-1"></i> Official Verifiable Credential — Active & Authentic
+      </span>
+
+      <h2 class="fw-bold text-dark mb-1">Authenticity Confirmed</h2>
+      <p class="text-muted small mb-4">This digital certificate was cryptographically validated against the SkillMatch AI Immutable Registry.</p>
+
+      <div class="row g-4 text-start bg-light p-4 rounded-4 mb-4 border">
+        <div class="col-md-6">
+          <div class="stat-label">Candidate Name</div>
+          <div class="fs-5 fw-bold text-dark">{{ cert.recipient_name }}</div>
+          <div class="text-muted small">{{ cert.college }} &bull; {{ cert.branch }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="stat-label">Validated Skill Domain</div>
+          <div class="fs-5 fw-bold text-primary">{{ cert.skill_name }}</div>
+          <div class="text-muted small">{{ cert.assessment_title }}</div>
+        </div>
+
+        <div class="col-md-6 border-top pt-3">
+          <div class="stat-label">Proficiency Level Awarded</div>
+          <span class="badge bg-primary px-3 py-2 fs-7">{{ cert.proficiency_title }}</span>
+        </div>
+
+        <div class="col-md-6 border-top pt-3">
+          <div class="stat-label">Verified Examination Score</div>
+          <span class="badge bg-success px-3 py-2 fs-7">{{ cert.score_percentage }}% (Passed Threshold)</span>
+        </div>
+
+        <div class="col-md-6 border-top pt-3">
+          <div class="stat-label">Certificate ID</div>
+          <code class="fw-bold text-dark">{{ cert.cert_id }}</code>
+        </div>
+
+        <div class="col-md-6 border-top pt-3">
+          <div class="stat-label">Issue Date</div>
+          <div class="text-dark fw-semibold">{{ cert.issue_date }}</div>
+        </div>
+      </div>
+
+      <div class="p-3 bg-white border rounded-3 text-start small mb-4">
+        <div class="fw-semibold text-dark mb-1"><i class="bi bi-lock-fill text-secondary me-1"></i> Cryptographic Audit Trail:</div>
+        <code class="text-muted" style="word-break: break-all;">SHA256: {{ cert.sha_proof }}</code>
+        <div class="text-muted mt-1" style="font-size: 0.75rem;">Issuing Body: {{ cert.issuer }}</div>
+      </div>
+
+      <div class="d-flex justify-content-center gap-2">
+        <a href="{{ url_for('validation.view_certificate', attempt_id=attempt.id) }}" class="btn btn-primary-custom">
+          <i class="bi bi-file-earmark-pdf"></i> View Printable Certificate
+        </a>
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-custom">
+          <i class="bi bi-house"></i> Home
+        </a>
+      </div>
+    </div>
+  {% else %}
+    <!-- Verification Fail Card -->
+    <div class="card-modern p-5 text-center border-danger border-2 shadow-sm">
+      <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3" style="width: 80px; height: 80px;">
+        <i class="bi bi-exclamation-octagon fs-1"></i>
+      </div>
+      <h3 class="fw-bold text-danger mb-2">Certificate Not Found or Invalid</h3>
+      <p class="text-muted max-w-lg mx-auto mb-4">
+        The certificate ID <code>{{ cert_id }}</code> could not be verified against the credential registry.
+        Please ensure the identifier was entered accurately or contact the institution's placement office.
+      </p>
+      <a href="{{ url_for('main.index') }}" class="btn btn-primary-custom">
+        <i class="bi bi-arrow-left"></i> Return to Safety
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

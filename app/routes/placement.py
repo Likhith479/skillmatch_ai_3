@@ -1,6 +1,7 @@
-from flask import Blueprint, render_template, request, g
+from flask import Blueprint, render_template, request, jsonify, g
 from app.routes.auth import login_required
 from app.models import SkillAssessment, AssessmentQuestion, JobRole
+from app.ai.interview_simulator import InterviewSimulator
 
 placement_bp = Blueprint('placement', __name__)
 
@@ -112,5 +113,16 @@ Avoidance: Use Banker's algorithm to ensure the system remains in a safe state, 
         target_role=target_role,
         assessments=assessments,
         mock_interviews=mock_interviews,
-        aptitude_questions=aptitude_questions
+        aptitude_questions=aptitude_questions,
+        simulator_questions=InterviewSimulator.QUESTIONS
     )
+
+@placement_bp.route('/simulator/evaluate', methods=['POST'])
+@login_required
+def evaluate_interview_response():
+    data = request.get_json() or {}
+    q_key = data.get('question_key', 'dsa_cycle')
+    answer = data.get('answer', '')
+
+    result = InterviewSimulator.evaluate_response(q_key, answer)
+    return jsonify(result)

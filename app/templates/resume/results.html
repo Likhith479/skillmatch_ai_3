@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Resume Extraction Analysis — SkillMatch AI 3.0{% endblock %}
+{% block title %}Resume Extraction Analysis & ATS Audit — SkillMatch AI 3.0{% endblock %}
 
 {% block content %}
 <div class="container py-4 max-w-7xl">
   <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold mb-1">Analysis Complete</span>
-      <h2 class="fw-bold mb-0">AI Resume Extraction Report</h2>
+      <span class="badge bg-success-subtle text-success px-3 py-1 rounded-pill fw-semibold mb-1">
+        <i class="bi bi-shield-check me-1"></i> Comprehensive ATS & Skill Audit Complete
+      </span>
+      <h2 class="fw-bold mb-0">AI Resume Extraction & ATS Benchmark Report</h2>
     </div>
     <div class="d-flex gap-2">
       <a href="{{ url_for('resume.index') }}" class="btn btn-outline-custom">
@@ -65,6 +67,304 @@
     </div>
   </div>
 
+  <!-- HIGHLIGHT FEATURE 1: ATS (Applicant Tracking System) Score & Audit Card -->
+  <div class="card-modern p-4 mb-4 border-2 border-indigo border-opacity-50" style="background: linear-gradient(180deg, #FDFEFE 0%, #F8FAFC 100%);">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <span class="badge bg-indigo text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+          <i class="bi bi-cpu me-1"></i> Enterprise ATS Screener Simulation
+        </span>
+        <h4 class="fw-bold mb-0 text-dark">ATS Resume Screener Score (0-100%)</h4>
+        <p class="text-muted small mb-0">Simulates filtering algorithms used by Workday, Greenhouse, Lever, and Taleo.</p>
+      </div>
+      <div class="text-end">
+        <span class="badge bg-{{ ats_audit.tier_color }} px-3 py-2 fs-7">{{ ats_audit.tier_badge }}</span>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-center mb-4">
+      <div class="col-lg-4 text-center border-end pe-lg-4">
+        <div class="p-3 bg-white rounded-4 border shadow-sm">
+          <div class="stat-label">ATS Composite Pass Score</div>
+          <div class="display-4 fw-bold text-{{ ats_audit.tier_color }} mb-1">{{ ats_audit.overall_score }}%</div>
+          <div class="text-muted small">Evaluated over {{ ats_audit.word_count }} words</div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <h6 class="fw-bold text-dark small text-uppercase mb-3">ATS Dimension Breakdown:</h6>
+        <div class="row g-2">
+          {% for key, cat in ats_audit.categories.items() %}
+            <div class="col-md-6">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-dark fw-semibold">{{ cat.label }} ({{ cat.weight }})</span>
+                <span class="fw-bold {% if cat.score >= 80 %}text-success{% elif cat.score >= 60 %}text-primary{% else %}text-warning{% endif %}">
+                  {{ cat.score }}%
+                </span>
+              </div>
+              <div class="progress mb-2" style="height: 7px;">
+                <div class="progress-bar {% if cat.score >= 80 %}bg-success{% elif cat.score >= 60 %}bg-primary{% else %}bg-warning{% endif %}" style="width: {{ cat.score }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Verbs & Quantifiable Metrics Evidence -->
+    <div class="row g-3 mb-3">
+      <div class="col-lg-6">
+        <div class="p-3 bg-light rounded-3 border h-100">
+          <h6 class="fw-bold text-dark small text-uppercase mb-2">
+            <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Engineering Action Verbs Detected ({{ ats_audit.verbs_found|length }})
+          </h6>
+          <div class="d-flex flex-wrap gap-1">
+            {% for v in ats_audit.verbs_found %}
+              <span class="badge bg-white text-dark border p-2" style="font-size: 0.75rem;">
+                <i class="bi bi-check text-success"></i> {{ v }}
+              </span>
+            {% else %}
+              <span class="text-muted small">No strong engineering action verbs detected yet.</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="p-3 bg-light rounded-3 border h-100">
+          <h6 class="fw-bold text-dark small text-uppercase mb-2">
+            <i class="bi bi-graph-up-arrow text-success me-1"></i> Quantifiable Metrics & Business Impact ({{ ats_audit.metrics_found|length }})
+          </h6>
+          <div class="d-flex flex-wrap gap-1">
+            {% for m in ats_audit.metrics_found %}
+              <span class="badge bg-white text-success border p-2" style="font-size: 0.75rem;">
+                <i class="bi bi-check-circle-fill me-1"></i> {{ m }}
+              </span>
+            {% else %}
+              <span class="text-muted small">Add percentage improvements, latency reductions, or scale numbers.</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actionable Improvement Checklist -->
+    {% if ats_audit.improvements %}
+      <div class="p-3 bg-white rounded-3 border border-warning border-opacity-50">
+        <h6 class="fw-bold text-dark small text-uppercase mb-2">
+          <i class="bi bi-tools text-warning me-1"></i> High-Yield Checklist to Reach 95%+ ATS Score:
+        </h6>
+        <ul class="list-unstyled mb-0 small">
+          {% for imp in ats_audit.improvements %}
+            <li class="mb-1 text-muted">
+              <i class="bi bi-arrow-right-circle text-primary me-2"></i> {{ imp }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- HIGHLIGHT FEATURE 2: Live GitHub & LeetCode Profile Integration -->
+  <div class="card-modern p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <span class="badge bg-dark text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+          <i class="bi bi-code-square me-1"></i> Live Developer Telemetry
+        </span>
+        <h4 class="fw-bold mb-0 text-dark">GitHub & LeetCode Profile Activity</h4>
+        <p class="text-muted small mb-0">Empirical validation of real-world commit consistency and algorithmic problem-solving capacity.</p>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-3">
+      <!-- GitHub Card -->
+      <div class="col-lg-6">
+        <div class="p-4 bg-light rounded-3 border h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-github fs-3 text-dark"></i>
+              <div>
+                <h6 class="fw-bold text-dark mb-0">GitHub (@{{ github_stats.username }})</h6>
+                <span class="text-muted small">Open-Source Activity</span>
+              </div>
+            </div>
+            <span class="badge bg-success-subtle text-success border border-success-subtle">
+              <i class="bi bi-patch-check-fill"></i> Synced
+            </span>
+          </div>
+
+          <div class="row g-2 mb-3 text-center">
+            <div class="col-4">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-dark fs-5">{{ github_stats.public_repos }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Public Repos</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-dark fs-5">{{ github_stats.total_contributions_year }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Commits / Year</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-dark fs-5">{{ github_stats.stars_earned }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Stars Earned</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="text-muted small mb-1 fw-semibold">Primary Languages Detected:</div>
+            <div class="d-flex flex-wrap gap-1">
+              {% for lang in github_stats.primary_languages %}
+                <span class="badge bg-white text-dark border" style="font-size: 0.75rem;">{{ lang }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LeetCode Card -->
+      <div class="col-lg-6">
+        <div class="p-4 bg-light rounded-3 border h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <div class="bg-warning bg-opacity-25 p-2 rounded text-warning">
+                <i class="bi bi-code-slash fs-4 text-dark"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold text-dark mb-0">LeetCode (@{{ leetcode_stats.username }})</h6>
+                <span class="text-muted small">Algorithmic Problem Solving</span>
+              </div>
+            </div>
+            <span class="badge bg-warning text-dark border border-warning">
+              <i class="bi bi-trophy-fill me-1"></i> Contest Rating: {{ leetcode_stats.contest_rating }}
+            </span>
+          </div>
+
+          <div class="row g-2 mb-3 text-center">
+            <div class="col-3">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-dark fs-6">{{ leetcode_stats.total_solved }}</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Total Solved</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-success fs-6">{{ leetcode_stats.easy_solved }}</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Easy</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-warning fs-6">{{ leetcode_stats.medium_solved }}</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Medium</div>
+              </div>
+            </div>
+            <div class="col-3">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-danger fs-6">{{ leetcode_stats.hard_solved }}</div>
+                <div class="text-muted" style="font-size: 0.7rem;">Hard</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between small text-muted">
+            <span>Global Percentile: <strong class="text-dark">{{ leetcode_stats.global_ranking_percentile }}</strong></span>
+            <span>Acceptance Rate: <strong class="text-dark">{{ leetcode_stats.acceptance_rate }}</strong></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Skill Endorsements Derived from Coding Activity -->
+    {% if endorsements %}
+      <div class="p-3 bg-white rounded-3 border">
+        <h6 class="fw-bold text-dark small text-uppercase mb-2">
+          <i class="bi bi-patch-check-fill text-primary me-1"></i> Automated Skill Endorsements Earned from Profile Activity:
+        </h6>
+        <div class="row g-2">
+          {% for end in endorsements %}
+            <div class="col-md-6">
+              <div class="p-2 bg-light rounded border d-flex align-items-center justify-content-between small">
+                <div>
+                  <strong class="text-dark">{{ end.skill_name }}</strong> &rarr; <span class="badge bg-primary">Level {{ end.endorsed_level }}</span>
+                  <div class="text-muted" style="font-size: 0.75rem;">{{ end.evidence }}</div>
+                </div>
+                <i class="bi bi-award-fill text-warning fs-4"></i>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- HIGHLIGHT FEATURE: High-Impact Project Recommendation to Close Gaps & Get Hired -->
+  {% if target_company_intelligence and target_company_intelligence.recommended_projects %}
+    {% set rec_proj = target_company_intelligence.recommended_projects[0] %}
+    {% set comp_name = target_company.name if target_company else "Tier-1 Tech Companies" %}
+    <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+            <i class="bi bi-rocket-takeoff-fill me-1"></i> Recruiter-Endorsed Portfolio Blueprint
+          </span>
+          <h4 class="fw-bold text-dark mb-0">Project Recommended to Get Hired at {{ comp_name }}</h4>
+          <p class="text-muted small mb-0">Adding this exact capstone project directly resolves missing skill gaps and positions your resume in the top 5% of applicants.</p>
+        </div>
+        <a href="{{ url_for('companies.projects') }}" class="btn btn-outline-custom btn-sm">
+          <i class="bi bi-grid-fill me-1"></i> Explore All Projects Catalog
+        </a>
+      </div>
+
+      <div class="p-4 bg-white rounded-3 border shadow-sm">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 mb-1">
+              {{ rec_proj.target_domain }}
+            </span>
+            <h5 class="fw-bold text-dark mb-0">{{ rec_proj.title }}</h5>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+            <i class="bi bi-cash-stack me-1"></i> CTC: {{ target_company_intelligence.ctc_breakdown.range }}
+          </span>
+        </div>
+
+        <div class="alert alert-primary bg-primary bg-opacity-10 border-0 p-3 my-2">
+          <strong class="text-primary d-block mb-1"><i class="bi bi-bullseye me-1"></i> Why Recruiters Hire for This:</strong>
+          <span class="text-dark small">{{ rec_proj.recruiter_appeal }}</span>
+        </div>
+
+        <div class="row g-3 mt-1">
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark small text-uppercase mb-2"><i class="bi bi-diagram-3-fill text-primary me-1"></i> Architectural Patterns:</h6>
+              <ul class="list-unstyled small mb-0">
+                {% for pat in rec_proj.key_architectural_patterns %}
+                  <li class="mb-1 text-muted"><i class="bi bi-check-circle text-success me-2"></i>{{ pat }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="p-3 bg-light rounded-3 border h-100">
+              <h6 class="fw-bold text-dark small text-uppercase mb-2"><i class="bi bi-stack text-indigo me-1"></i> Recommended Tech Stack:</h6>
+              <code class="d-block p-2 bg-white rounded border text-primary small mb-3">{{ rec_proj.tech_stack }}</code>
+              <h6 class="fw-bold text-dark small text-uppercase mb-1"><i class="bi bi-question-circle text-warning me-1"></i> Anticipated Interview Question:</h6>
+              <div class="text-muted small fst-italic p-2 bg-white rounded border border-start border-warning border-3">
+                "{{ rec_proj.interview_questions[0] }}"
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Technical Skills & Soft Skills -->
   <div class="row g-4 mb-4">
     <!-- Technical Skills Identified -->
     <div class="col-lg-6">

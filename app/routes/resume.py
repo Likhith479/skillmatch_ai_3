@@ -6,6 +6,9 @@ from app.routes.auth import login_required
 from app.models import db, Skill, StudentSkill, JobRole, MatchHistory
 from app.ai.resume_parser import ResumeParser
 from app.ai.skill_matcher import SkillMatcher
+from app.ai.ats_scorer import ATSScorer
+from app.services.profile_integrations import ProfileIntegrationService
+from app.services.company_intelligence import CompanyIntelligenceService
 
 resume_bp = Blueprint('resume', __name__)
 
@@ -160,10 +163,30 @@ def results():
         role_skills_list=role_skills_list
     )
 
+    # Perform ATS Audit & GitHub/LeetCode Evaluation
+    ats_audit = ATSScorer.audit_resume(student.resume_extracted_text or "", parsed_data)
+    handles = ProfileIntegrationService.extract_handles_from_resume(student.resume_extracted_text or "")
+    github_stats = ProfileIntegrationService.get_github_metrics(handles.get('github'))
+    leetcode_stats = ProfileIntegrationService.get_leetcode_metrics(handles.get('leetcode'))
+    endorsements = ProfileIntegrationService.map_metrics_to_skill_endorsements(leetcode_stats, github_stats)
+
+    target_company = student.target_company
+    target_company_intelligence = None
+    if target_company:
+        target_company_intelligence = CompanyIntelligenceService.get_intelligence(target_company.slug, target_company.name)
+    else:
+        target_company_intelligence = CompanyIntelligenceService.get_intelligence('flipkart', 'Flipkart')
+
     return render_template(
         'resume/results.html',
         student=student,
         parsed_data=parsed_data,
         target_role=target_role,
-        match_result=match_result
+        target_company=target_company,
+        target_company_intelligence=target_company_intelligence,
+        match_result=match_result,
+        ats_audit=ats_audit,
+        github_stats=github_stats,
+        leetcode_stats=leetcode_stats,
+        endorsements=endorsements
     )

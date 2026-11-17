@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Placement Preparation Hub — SkillMatch AI 3.0{% endblock %}
+{% block title %}Placement Preparation Hub & AI Mock Interview Simulator — SkillMatch AI 3.0{% endblock %}
 
 {% block content %}
 <div class="container py-4 max-w-7xl">
@@ -8,7 +8,7 @@
     <div>
       <span class="badge bg-indigo text-white px-3 py-1 rounded-pill fw-semibold mb-1" style="background: var(--primary);">2026 Campus Drive Readiness</span>
       <h2 class="fw-bold mb-0">Placement Preparation & Interview Mastery</h2>
-      <p class="text-muted small mb-0">Aptitude problem solving, core CSE technical quizzes, DSA coding practice, and mock interview banks</p>
+      <p class="text-muted small mb-0">Aptitude problem solving, core CSE technical quizzes, DSA practice, and interactive AI Mock Technical Interview Simulator</p>
     </div>
     <a href="{{ url_for('validation.index') }}" class="btn btn-outline-custom">
       <i class="bi bi-patch-check"></i> Skill Validation Hub
@@ -18,8 +18,13 @@
   <!-- Interactive Preparation Tabs -->
   <ul class="nav nav-pills mb-4 gap-2" id="placementTabs" role="tablist">
     <li class="nav-item" role="presentation">
-      <button class="nav-link active fw-semibold" id="mock-tab" data-bs-toggle="pill" data-bs-target="#mock" type="button" role="tab">
-        <i class="bi bi-chat-quote-fill me-1"></i> Mock Interview Question Bank
+      <button class="nav-link active fw-semibold" id="simulator-tab" data-bs-toggle="pill" data-bs-target="#simulator" type="button" role="tab">
+        <i class="bi bi-cpu-fill me-1 text-danger"></i> AI Mock Interview Simulator
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-semibold" id="mock-tab" data-bs-toggle="pill" data-bs-target="#mock" type="button" role="tab">
+        <i class="bi bi-chat-quote-fill me-1"></i> Mock Question Bank
       </button>
     </li>
     <li class="nav-item" role="presentation">
@@ -35,8 +40,97 @@
   </ul>
 
   <div class="tab-content" id="placementTabsContent">
-    <!-- TAB 1: Mock Interview Question Bank -->
-    <div class="tab-pane fade show active" id="mock" role="tabpanel">
+    <!-- TAB 1: AI Mock Technical Interview Simulator -->
+    <div class="tab-pane fade show active" id="simulator" role="tabpanel">
+      <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <div>
+            <span class="badge bg-danger text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+              <i class="bi bi-broadcast me-1"></i> Interactive Practice
+            </span>
+            <h4 class="fw-bold mb-0 text-dark">AI Technical Interview Simulator</h4>
+            <p class="text-muted small mb-0">Type your live technical explanation. Our evaluation engine assesses terminology, algorithmic depth, and trade-off analysis.</p>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <label class="form-label fw-bold text-dark small text-uppercase">1. Select Interview Question / Scenario:</label>
+            <select id="simQuestionSelect" class="form-select form-select-lg mb-3">
+              <option value="dsa_cycle">Data Structures: Linked List Cycle Detection & Removal</option>
+              <option value="dbms_acid">DBMS: ACID Properties & Index Write Throughput</option>
+              <option value="os_deadlock">Operating Systems: 4 Coffman Deadlock Conditions & Banker's Algorithm</option>
+              <option value="net_browser">Computer Networks: Deep Dive into URL Navigation Pipeline</option>
+              <option value="sys_scaling">System Design: Horizontal vs Vertical Scaling & Reverse Proxy</option>
+            </select>
+
+            <div class="p-3 bg-light rounded-3 border mb-3">
+              <h6 class="fw-bold text-dark small text-uppercase mb-2"><i class="bi bi-bullseye text-primary me-1"></i> What The Panel Evaluates:</h6>
+              <ul class="list-unstyled small mb-0 text-muted" id="simRubricList">
+                <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Step-by-step algorithmic formulation</li>
+                <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Accurate time and auxiliary space complexity</li>
+                <li class="mb-1"><i class="bi bi-check-circle text-success me-1"></i> Engineering trade-offs and edge-case handling</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <label class="form-label fw-bold text-dark small text-uppercase">2. Your Live Response (Explain as you would to an interviewer):</label>
+            <textarea id="simAnswerInput" rows="7" class="form-control mb-3" placeholder="Explain the concept clearly. State the core algorithm/principle, step-by-step logic, complexity trade-offs, and why this design was chosen..."></textarea>
+
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="text-muted small" id="simWordCounter">0 words entered</span>
+              <button id="btnEvaluateSim" class="btn btn-primary-custom px-4 py-2">
+                <i class="bi bi-send-check-fill me-1"></i> Submit for Panel Evaluation
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evaluation Results Display (Dynamic) -->
+        <div id="simResultBox" class="mt-4 pt-4 border-top d-none">
+          <div class="p-4 bg-white rounded-3 border shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-3">
+                <div id="simScoreBadge" class="display-6 fw-bold text-primary">85%</div>
+                <div>
+                  <h5 class="fw-bold mb-0 text-dark">Panel Evaluation Scorecard</h5>
+                  <span id="simVerdictBadge" class="badge bg-success px-3 py-1">Strong Hire</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert alert-light border p-3 mb-3">
+              <strong class="text-dark d-block mb-1"><i class="bi bi-chat-quote-fill text-primary me-1"></i> Panel Feedback:</strong>
+              <p id="simFeedbackText" class="text-muted small mb-0"></p>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded border h-100 small">
+                  <strong class="text-success d-block mb-1"><i class="bi bi-check-circle-fill me-1"></i> Technical Keywords Captured:</strong>
+                  <div id="simKeywordsMatched" class="d-flex flex-wrap gap-1"></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded border h-100 small">
+                  <strong class="text-warning text-dark d-block mb-1"><i class="bi bi-exclamation-triangle-fill text-warning me-1"></i> Concepts to Add for 95%+:</strong>
+                  <div id="simKeywordsMissing" class="d-flex flex-wrap gap-1"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 bg-light rounded border">
+              <strong class="text-primary d-block mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i> Benchmark Industry Model Answer:</strong>
+              <div id="simModelAnswer" class="small text-muted" style="white-space: pre-line;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Mock Interview Question Bank -->
+    <div class="tab-pane fade" id="mock" role="tabpanel">
       <div class="row g-4">
         {% for item in mock_interviews %}
           <div class="col-12">
@@ -75,7 +169,7 @@
       </div>
     </div>
 
-    <!-- TAB 2: Aptitude Practice -->
+    <!-- TAB 3: Aptitude Practice -->
     <div class="tab-pane fade" id="aptitude" role="tabpanel">
       <div class="row g-4">
         {% for apt in aptitude_questions %}
@@ -108,7 +202,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: Technical Placement Tests -->
+    <!-- TAB 4: Technical Placement Tests -->
     <div class="tab-pane fade" id="tests" role="tabpanel">
       <div class="row g-4">
         {% for ass in assessments %}
@@ -134,4 +228,89 @@
     </div>
   </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const answerInput = document.getElementById('simAnswerInput');
+  const wordCounter = document.getElementById('simWordCounter');
+  const btnEvaluate = document.getElementById('btnEvaluateSim');
+  const resultBox = document.getElementById('simResultBox');
+  const questionSelect = document.getElementById('simQuestionSelect');
+
+  if (answerInput) {
+    answerInput.addEventListener('input', function() {
+      const words = this.value.trim().split(/\s+/).filter(w => w.length > 0);
+      wordCounter.textContent = `${words.length} words entered`;
+    });
+  }
+
+  if (btnEvaluate) {
+    btnEvaluate.addEventListener('click', async function() {
+      const qKey = questionSelect.value;
+      const text = answerInput.value.trim();
+
+      if (text.length < 15) {
+        alert('Please write at least a few sentences explaining your technical thought process before evaluating.');
+        return;
+      }
+
+      btnEvaluate.disabled = true;
+      btnEvaluate.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Evaluating...';
+
+      try {
+        const resp = await fetch('{{ url_for("placement.evaluate_interview_response") }}', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question_key: qKey, answer: text})
+        });
+
+        const data = await resp.json();
+        resultBox.classList.remove('d-none');
+
+        document.getElementById('simScoreBadge').textContent = data.score + '%';
+        const verdictEl = document.getElementById('simVerdictBadge');
+        verdictEl.textContent = data.verdict;
+        verdictEl.className = 'badge px-3 py-1 bg-' + data.verdict_badge;
+
+        document.getElementById('simFeedbackText').textContent = data.feedback;
+
+        const matchedBox = document.getElementById('simKeywordsMatched');
+        matchedBox.innerHTML = '';
+        if (data.matched_keywords && data.matched_keywords.length > 0) {
+          data.matched_keywords.forEach(kw => {
+            const span = document.createElement('span');
+            span.className = 'badge bg-success-subtle text-success border border-success-subtle p-1';
+            span.textContent = kw;
+            matchedBox.appendChild(span);
+          });
+        } else {
+          matchedBox.innerHTML = '<span class="text-muted">None detected</span>';
+        }
+
+        const missingBox = document.getElementById('simKeywordsMissing');
+        missingBox.innerHTML = '';
+        if (data.missing_keywords && data.missing_keywords.length > 0) {
+          data.missing_keywords.forEach(kw => {
+            const span = document.createElement('span');
+            span.className = 'badge bg-warning-subtle text-dark border border-warning-subtle p-1';
+            span.textContent = kw;
+            missingBox.appendChild(span);
+          });
+        } else {
+          missingBox.innerHTML = '<span class="text-success small"><i class="bi bi-check-all"></i> All core concepts captured!</span>';
+        }
+
+        document.getElementById('simModelAnswer').textContent = data.model_answer;
+        resultBox.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+
+      } catch (err) {
+        alert('Evaluation service error: ' + err.message);
+      } finally {
+        btnEvaluate.disabled = false;
+        btnEvaluate.innerHTML = '<i class="bi bi-send-check-fill me-1"></i> Submit for Panel Evaluation';
+      }
+    });
+  }
+});
+</script>
 {% endblock %}

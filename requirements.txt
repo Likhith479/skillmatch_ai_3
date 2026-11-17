@@ -12,3 +12,4 @@ Flask>=3.1.0
 Flask-SQLAlchemy>=3.1.1
 Werkzeug>=3.1.0
 dulwich>=1.2.0
+qrcode>=7.4.2

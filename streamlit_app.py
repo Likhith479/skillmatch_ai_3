@@ -17,6 +17,12 @@ st.set_page_config(
 
 # Project paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
+from app.services.company_intelligence import CompanyIntelligenceService
+from app.ai.ats_scorer import ATSScorer
+
 DB_PATH = os.path.join(BASE_DIR, "skillmatch_ai.db")
 PDF_REPORT_PATH = os.path.join(BASE_DIR, "SkillMatch_AI_Project_Synopsis.pdf")
 
@@ -181,6 +187,7 @@ with st.sidebar:
             "🏠 Student Dashboard",
             "📄 AI Resume Analyzer",
             "🏢 Verified Company Gateways",
+            "🚀 Projects That Get You Hired",
             "🔍 AI Skill Gap Matrix",
             "🔮 What-If Simulator",
             "🧭 Learning Roadmap",
@@ -302,6 +309,24 @@ elif menu == "📄 AI Resume Analyzer":
             st.markdown(f"**Matched Competencies ({len(matched)}):** {', '.join(matched) if matched else 'None'}")
             st.markdown(f"**Missing Competencies ({len(missing)}):** {', '.join(missing) if missing else 'None'}")
 
+            # ATS Audit Engine
+            ats = ATSScorer.audit_resume(resume_input, parsed)
+            st.markdown("---")
+            st.markdown(f"### 🛡️ Enterprise ATS Screener Score: **{ats['overall_score']}%**")
+            st.progress(ats['overall_score'] / 100.0)
+            st.info(f"**ATS Tier:** {ats['tier_badge']} (Evaluated across {ats['word_count']} words)")
+
+            cat_cols = st.columns(5)
+            cats = list(ats['categories'].values())
+            for idx, cat in enumerate(cats):
+                with cat_cols[idx]:
+                    st.metric(cat['label'], f"{cat['score']}%")
+
+            if ats['improvements']:
+                st.markdown("**High-Yield ATS Checklist to Reach 95%+:**")
+                for imp in ats['improvements']:
+                    st.write(f"- 🛠️ {imp}")
+
 # ----------------- SCREEN 3: VERIFIED COMPANIES ----------------- #
 elif menu == "🏢 Verified Company Gateways":
     st.markdown("## 🏢 Verified Corporate Gateways & Anti-Fabrication Engine")
@@ -338,6 +363,109 @@ elif menu == "🏢 Verified Company Gateways":
                 st.link_button("Open Official Portal ↗", link['url'])
 
         st.info("ℹ️ **Recruitment Notice:** Public interview dates are published exclusively on official career portals. Interview calls to shortlisted candidates are delivered through verified official company communications.")
+
+        intel = CompanyIntelligenceService.get_intelligence(comp_row['slug'], comp_row['name'])
+
+        st.markdown("---")
+        st.markdown("#### 💰 CTC Package & Cadre Breakdown")
+        ctc_col1, ctc_col2, ctc_col3 = st.columns(3)
+        with ctc_col1:
+            st.metric("Annual CTC Range", intel['ctc_breakdown']['range'])
+            st.caption(f"Base: {intel['ctc_breakdown']['base_pay']}")
+        with ctc_col2:
+            st.metric("Variable / Bonus", intel['ctc_breakdown']['variable_bonus'])
+            st.caption(f"Stocks/ESOPs: {intel['ctc_breakdown']['esops_stocks']}")
+        with ctc_col3:
+            st.metric("Internship Stipend", intel['ctc_breakdown']['internship_stipend'])
+            st.caption(f"Cadres: {', '.join(intel['ctc_breakdown']['tiers'][:2])}")
+
+        st.markdown("---")
+        st.markdown(f"#### 🚀 Recommended Portfolio Projects to Get Hired at {comp_row['name']}")
+        st.caption("High-impact, architecturally aligned resume projects that target this company's interview bar.")
+
+        for proj in intel['recommended_projects']:
+            with st.expander(f"⭐ **{proj['title']}** — ({proj['target_domain']})", expanded=True):
+                st.success(f"**Why Recruiters Value This:** {proj['recruiter_appeal']}")
+                st.markdown(f"**Recommended Tech Stack:** `{proj['tech_stack']}`")
+                st.markdown("**Key Architectural Patterns:**")
+                for pat in proj['key_architectural_patterns']:
+                    st.write(f"- ✅ {pat}")
+                st.markdown("**Sample Interview Questions Asked on This Project:**")
+                for q in proj['interview_questions']:
+                    st.info(f"💬 {q}")
+
+        st.markdown("---")
+        st.markdown(f"#### 📋 Multi-Round Hiring Process & Timeline ({len(intel['hiring_rounds'])} Rounds)")
+        r_cols = st.columns(min(4, len(intel['hiring_rounds'])))
+        for i, rnd in enumerate(intel['hiring_rounds'][:4]):
+            with r_cols[i]:
+                st.markdown(f"**Round {rnd['round_number']}: {rnd['title']}**")
+                st.caption(f"⏱️ {rnd['format']}")
+                st.write(f"*{rnd['focus'][:90]}...*")
+                st.warning(f"💡 {rnd['evaluator_tip']}")
+
+# ----------------- SCREEN: PROJECTS THAT GET YOU HIRED ----------------- #
+elif menu == "🚀 Projects That Get You Hired":
+    st.markdown("## 🚀 Projects That Get You Hired: The Recruiter-Proven Portfolio Blueprint")
+    st.write("Stop building generic to-do apps and weather widgets. Stand out to technical recruiters and interviewers with production-grade engineering capstones mapped to what tier-1 tech employers actually test.")
+
+    all_projs = CompanyIntelligenceService.get_all_projects()
+
+    # Filter Controls
+    f_col1, f_col2, f_col3 = st.columns([2, 1, 1])
+    with f_col1:
+        search_kw = st.text_input("🔍 Search by Architecture or Technology (e.g., Redis, Kafka, Raft, Distributed Lock):", "")
+    with f_col2:
+        all_comp_names = sorted(list(set(p['company_name'] for p in all_projs)))
+        sel_comp_filter = st.selectbox("Filter by Employer:", ["All Employers"] + all_comp_names)
+    with f_col3:
+        all_domains = sorted(list(set(p['target_domain'] for p in all_projs)))
+        sel_dom_filter = st.selectbox("Filter by Domain:", ["All Domains"] + all_domains)
+
+    filtered = []
+    for p in all_projs:
+        if sel_comp_filter != "All Employers" and p['company_name'] != sel_comp_filter:
+            continue
+        if sel_dom_filter != "All Domains" and p['target_domain'] != sel_dom_filter:
+            continue
+        if search_kw:
+            corpus = f"{p['title']} {p['target_domain']} {p['tech_stack']} {p['recruiter_appeal']}".lower()
+            if search_kw.lower() not in corpus:
+                continue
+        filtered.append(p)
+
+    st.markdown(f"**Showing {len(filtered)} of {len(all_projs)} Recruiter-Targeted Capstone Blueprints**")
+    st.markdown("---")
+
+    for proj in filtered:
+        with st.container():
+            hdr_col1, hdr_col2 = st.columns([3, 1])
+            with hdr_col1:
+                st.markdown(f"### 🎯 {proj['title']}")
+                st.caption(f"🏢 **Target Employer:** {proj['company_name']} &nbsp;|&nbsp; 🌐 **Domain:** {proj['target_domain']}")
+            with hdr_col2:
+                st.markdown(f"<span class='badge-ver'>CTC: {proj['ctc_range']}</span>", unsafe_allow_html=True)
+                if proj.get('internship_stipend') != 'N/A':
+                    st.caption(f"Stipend: {proj['internship_stipend']}")
+
+            st.success(f"**💡 Why Recruiters Hire for This:** {proj['recruiter_appeal']}")
+
+            col_a, col_b = st.columns(2)
+            with col_a:
+                st.markdown("**Core Architectural Patterns Tested:**")
+                for pat in proj['key_architectural_patterns']:
+                    st.write(f"- ✅ {pat}")
+            with col_b:
+                st.markdown(f"**Recommended Tech Stack:** `{proj['tech_stack']}`")
+                st.markdown("**Suggested Modules to Build:**")
+                for mod in proj['core_modules']:
+                    st.write(f"- 📦 **{mod['name']}**: {mod['desc']}")
+
+            with st.expander("💬 Anticipated Technical Interview Questions on this Project"):
+                for q in proj['interview_questions']:
+                    st.info(f"❓ {q}")
+
+            st.markdown("---")
 
 # ----------------- SCREEN 4: SKILL GAP MATRIX ----------------- #
 elif menu == "🔍 AI Skill Gap Matrix":

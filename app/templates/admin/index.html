@@ -54,6 +54,80 @@
     </div>
   </div>
 
+  <!-- TPO Placement Analytics & Batch Export Card -->
+  <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <div>
+        <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+          <i class="bi bi-mortarboard-fill me-1"></i> TPO Placement Office Hub
+        </span>
+        <h4 class="fw-bold mb-0 text-dark">Batch 2026 Readiness Distribution & Export</h4>
+        <p class="text-muted small mb-0">Cohort talent analytics, department skill deficit monitoring, and automated eligibility roster generation.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin.export_eligible_students') }}" class="btn btn-success px-4 py-2 shadow-sm">
+          <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> 1-Click Export Eligible Batch (CSV)
+        </a>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-center mb-4">
+      <!-- Cohort Readiness Gauge -->
+      <div class="col-lg-6">
+        <h6 class="fw-bold text-dark small text-uppercase mb-2">Cohort Readiness Breakdown:</h6>
+        <div class="p-3 bg-white rounded-3 border">
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold text-success"><i class="bi bi-check-circle-fill me-1"></i> Super-Ready (Score >= 75%)</span>
+            <strong>{{ super_ready }} Students ({{ super_ready_pct }}%)</strong>
+          </div>
+          <div class="progress mb-3" style="height: 10px;">
+            <div class="progress-bar bg-success" style="width: {{ super_ready_pct }}%;"></div>
+          </div>
+
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold text-primary"><i class="bi bi-dash-circle-fill me-1"></i> Moderate Readiness (50-74%)</span>
+            <strong>{{ moderate_ready }} Students ({{ moderate_ready_pct }}%)</strong>
+          </div>
+          <div class="progress mb-3" style="height: 10px;">
+            <div class="progress-bar bg-primary" style="width: {{ moderate_ready_pct }}%;"></div>
+          </div>
+
+          <div class="d-flex justify-content-between small mb-1">
+            <span class="fw-semibold text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i> Skill Deficit Alert (&lt; 50%)</span>
+            <strong>{{ skill_deficit }} Students ({{ skill_deficit_pct }}%)</strong>
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-danger" style="width: {{ skill_deficit_pct }}%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Department Skill Deficit Alerts -->
+      <div class="col-lg-6">
+        <h6 class="fw-bold text-dark small text-uppercase mb-2">Department Skill Deficit Alerts (Placement Drives):</h6>
+        <div class="p-3 bg-white rounded-3 border">
+          {% for def in skill_deficits %}
+            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+              <div>
+                <strong class="text-dark small d-block">{{ def.domain }}</strong>
+                <span class="badge bg-{{ def.severity }}-subtle text-{{ def.severity }} border border-{{ def.severity }}-subtle" style="font-size: 0.7rem;">
+                  {{ def.status }}
+                </span>
+              </div>
+              <div class="text-end">
+                <span class="fs-6 fw-bold text-{{ def.severity }}">{{ def.deficit_pct }}%</span>
+                <div class="text-muted" style="font-size: 0.7rem;">Cohort Deficit</div>
+              </div>
+            </div>
+          {% endfor %}
+          <div class="text-muted small mt-2" style="font-size: 0.75rem;">
+            <i class="bi bi-info-circle me-1 text-primary"></i> Alert thresholds trigger automated remediation roadmaps for enrolled students.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="row g-4 mb-4">
     <!-- Quick Admin Actions -->
     <div class="col-lg-4">

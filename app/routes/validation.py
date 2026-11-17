@@ -9,6 +9,7 @@ from app.models import (
 )
 from app.ai.evaluator import AssessmentEvaluator
 from app.ai.skill_matcher import SkillMatcher
+from app.services.certificate_service import CertificateService
 
 validation_bp = Blueprint('validation', __name__)
 
@@ -239,3 +240,27 @@ def history():
     attempts = AssessmentAttempt.query.filter_by(student_id=student.id).order_by(AssessmentAttempt.started_at.desc()).all()
     upgrades = SkillUpgradeHistory.query.filter_by(student_id=student.id).order_by(SkillUpgradeHistory.upgraded_at.desc()).all()
     return render_template('validation/history.html', attempts=attempts, upgrades=upgrades)
+
+@validation_bp.route('/certificate/<int:attempt_id>')
+@login_required
+def view_certificate(attempt_id):
+    attempt = AssessmentAttempt.query.get_or_404(attempt_id)
+    if not attempt.passed:
+        flash('Certificates are only issued for successfully passed assessments (score >= passing threshold).', 'warning')
+        return redirect(url_for('validation.history'))
+
+    host_url = request.host_url
+    cert_data = CertificateService.get_certificate_data(attempt, host_url)
+    return render_template('certificate.html', cert=cert_data, attempt=attempt)
+
+@validation_bp.route('/verify/<cert_id>')
+def verify_certificate(cert_id):
+    attempt_id = CertificateService.parse_cert_id(cert_id)
+    attempt = AssessmentAttempt.query.get(attempt_id) if attempt_id else None
+
+    if not attempt or not attempt.passed:
+        return render_template('validation/verify_public.html', valid=False, cert_id=cert_id), 404
+
+    host_url = request.host_url
+    cert_data = CertificateService.get_certificate_data(attempt, host_url)
+    return render_template('validation/verify_public.html', valid=True, cert=cert_data, attempt=attempt)

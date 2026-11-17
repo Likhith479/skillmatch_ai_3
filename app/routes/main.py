@@ -62,6 +62,10 @@ def explore():
 def methodology():
     return render_template('methodology.html')
 
+@main_bp.route('/verify/<cert_id>')
+def verify_root(cert_id):
+    return redirect(url_for('validation.verify_certificate', cert_id=cert_id))
+
 @main_bp.route('/api/health')
 def health_check():
     return jsonify({

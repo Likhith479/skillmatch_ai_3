@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Projects That Get You Hired — Recruiter-Proven Portfolio Blueprint — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <!-- Hero Section -->
+  <div class="card-modern p-4 p-md-5 mb-4 text-white position-relative overflow-hidden" 
+       style="background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #2563EB 100%); border: none;">
+    <div class="position-relative z-1" style="max-width: 820px;">
+      <span class="badge bg-primary bg-opacity-75 text-white px-3 py-1 rounded-pill fw-semibold mb-2">
+        <i class="bi bi-rocket-takeoff-fill me-1"></i> High-Impact Capstone Blueprint
+      </span>
+      <h2 class="display-6 fw-bold mb-2">Projects That Get You Hired</h2>
+      <p class="lead fs-6 text-light opacity-90 mb-3">
+        Move beyond generic tutorial clones (To-Do lists, basic blogs). Build architecturally rigorous, 
+        production-grade engineering systems tailored specifically to what top recruiters at Flipkart, 
+        Swiggy, Razorpay, Zoho, Google, Microsoft, TCS, and CRED test in technical and machine-coding rounds.
+      </p>
+      <div class="d-flex flex-wrap gap-2 text-white small">
+        <span class="badge bg-white bg-opacity-20 border border-white border-opacity-25 px-3 py-2">
+          <i class="bi bi-cpu-fill text-warning me-1"></i> Real-World Architectural Patterns
+        </span>
+        <span class="badge bg-white bg-opacity-20 border border-white border-opacity-25 px-3 py-2">
+          <i class="bi bi-chat-quote-fill text-info me-1"></i> Anticipated Interview Q&As
+        </span>
+        <span class="badge bg-white bg-opacity-20 border border-white border-opacity-25 px-3 py-2">
+          <i class="bi bi-cash-stack text-success me-1"></i> Mapped to 6.5 - 55 LPA Cadres
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="card-modern p-3 mb-4 bg-light border">
+    <form method="GET" action="{{ url_for('companies.projects') }}" class="row g-2 align-items-center">
+      <div class="col-md-5">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0" 
+                 placeholder="Search by tech, pattern (e.g. Redis, Kafka, Raft, Idempotency)...">
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select name="company" class="form-select">
+          <option value="">All Tech Employers ({{ companies|length }})</option>
+          {% for comp in companies %}
+            <option value="{{ comp }}" {% if selected_company and selected_company in comp.lower() %}selected{% endif %}>{{ comp }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="domain" class="form-select">
+          <option value="">All Technical Domains</option>
+          {% for dom in domains %}
+            <option value="{{ dom }}" {% if selected_domain and selected_domain in dom.lower() %}selected{% endif %}>{{ dom }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button type="submit" class="btn btn-primary-custom px-2"><i class="bi bi-funnel"></i> Filter</button>
+      </div>
+    </form>
+    {% if search_query or selected_company or selected_domain %}
+      <div class="d-flex align-items-center gap-2 mt-2 pt-2 border-top small">
+        <span class="text-muted">Active Filters:</span>
+        {% if search_query %}<span class="badge bg-primary">Query: {{ search_query }}</span>{% endif %}
+        {% if selected_company %}<span class="badge bg-secondary">Company: {{ selected_company }}</span>{% endif %}
+        {% if selected_domain %}<span class="badge bg-info text-dark">Domain: {{ selected_domain }}</span>{% endif %}
+        <a href="{{ url_for('companies.projects') }}" class="text-danger small ms-auto text-decoration-none">
+          <i class="bi bi-x-circle"></i> Clear Filters
+        </a>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Projects Count Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0 text-dark">
+      Showing {{ projects|length }} Recruiter-Curated Project Blueprints
+    </h5>
+    <span class="badge bg-light text-dark border px-3 py-1">
+      Total Repository: {{ all_projects_count }} Blueprints
+    </span>
+  </div>
+
+  <!-- Projects Grid / Cards -->
+  <div class="row g-4">
+    {% for proj in projects %}
+      <div class="col-12">
+        <div class="card-modern p-4 border-2 border-primary border-opacity-25 shadow-sm">
+          <!-- Card Header -->
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-dark text-white px-2 py-1">
+                  <i class="bi bi-building me-1"></i> {{ proj.company_name }}
+                </span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1">
+                  {{ proj.target_domain }}
+                </span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                  <i class="bi bi-cash-stack me-1"></i> CTC: {{ proj.ctc_range }}
+                </span>
+              </div>
+              <h4 class="fw-bold text-dark mb-0">{{ proj.title }}</h4>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-success px-3 py-2">
+                <i class="bi bi-star-fill me-1"></i> Recruiter Endorsed
+              </span>
+              {% if proj.internship_stipend != 'N/A' %}
+                <div class="small text-muted mt-1">Stipend: <strong class="text-primary">{{ proj.internship_stipend }}</strong></div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Why This Gets You Hired Callout -->
+          <div class="alert alert-primary bg-primary bg-opacity-10 border-0 p-3 mb-3">
+            <strong class="text-primary d-block mb-1">
+              <i class="bi bi-bullseye me-1"></i> Why This Project Gets You Hired at {{ proj.company_name }}:
+            </strong>
+            <p class="text-dark small mb-0">{{ proj.recruiter_appeal }}</p>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <!-- Architectural Patterns Column -->
+            <div class="col-lg-6">
+              <div class="p-3 bg-light rounded-3 border h-100">
+                <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                  <i class="bi bi-diagram-3-fill text-primary me-1"></i> Key Architectural Patterns Recruiter Tests:
+                </h6>
+                <ul class="list-unstyled small mb-0">
+                  {% for pat in proj.key_architectural_patterns %}
+                    <li class="mb-1 text-muted">
+                      <i class="bi bi-check-circle-fill text-success me-2"></i>{{ pat }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Tech Stack & Modules Column -->
+            <div class="col-lg-6">
+              <div class="p-3 bg-light rounded-3 border h-100">
+                <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                  <i class="bi bi-stack text-indigo me-1"></i> Recommended Tech Stack:
+                </h6>
+                <code class="d-block p-2 bg-white rounded border text-primary small mb-3">{{ proj.tech_stack }}</code>
+
+                <h6 class="fw-bold text-dark small text-uppercase mb-2">
+                  <i class="bi bi-boxes text-secondary me-1"></i> Suggested Engineering Modules:
+                </h6>
+                {% for mod in proj.core_modules %}
+                  <div class="mb-2 small">
+                    <strong class="text-dark d-block">&bull; {{ mod.name }}</strong>
+                    <span class="text-muted" style="font-size: 0.8rem;">{{ mod.desc }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <!-- Interview Questions Accordion / Box -->
+          <div class="p-3 bg-white rounded border">
+            <h6 class="fw-bold text-dark small text-uppercase mb-2">
+              <i class="bi bi-question-circle-fill text-warning me-1"></i> Anticipated Technical Interview Questions on This Project:
+            </h6>
+            <div class="row g-2">
+              {% for q in proj.interview_questions %}
+                <div class="col-12">
+                  <div class="p-2 bg-light rounded text-dark small border-start border-warning border-3">
+                    <i class="bi bi-chat-left-quote text-muted me-1"></i> <strong>Q:</strong> {{ q }}
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Card Footer Actions -->
+          <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+            <div class="text-muted small">
+              <i class="bi bi-people text-primary me-1"></i> Target Cadres:
+              {% for tier in proj.tiers %}
+                <span class="badge bg-light text-dark border me-1" style="font-size: 0.72rem;">{{ tier }}</span>
+              {% endfor %}
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('companies.index') }}?q={{ proj.company_name }}" class="btn btn-sm btn-outline-custom">
+                <i class="bi bi-building"></i> View Company Portals
+              </a>
+              <a href="{{ url_for('placement.index') }}" class="btn btn-sm btn-primary-custom">
+                <i class="bi bi-mortarboard"></i> Practice Placement Questions
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-search fs-1 text-muted d-block mb-3"></i>
+        <h5 class="fw-bold text-dark">No projects match the selected filters</h5>
+        <p class="text-muted small">Try broadening your search term or clearing the company and domain filters.</p>
+        <a href="{{ url_for('companies.projects') }}" class="btn btn-outline-custom btn-sm">Reset All Filters</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

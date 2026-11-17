@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Verified Digital Certificate — {{ cert.cert_id }} — SkillMatch AI{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-5xl">
+  <!-- Action toolbar -->
+  <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+    <a href="{{ url_for('validation.history') }}" class="btn btn-outline-custom">
+      <i class="bi bi-arrow-left"></i> Assessment History
+    </a>
+    <div class="d-flex gap-2">
+      <button onclick="window.print()" class="btn btn-primary-custom">
+        <i class="bi bi-printer"></i> Print / Save as PDF
+      </button>
+      <a href="{{ cert.verify_url }}" target="_blank" class="btn btn-outline-secondary">
+        <i class="bi bi-box-arrow-up-right"></i> Test Public Verification Link
+      </a>
+    </div>
+  </div>
+
+  <!-- Official Certificate Document -->
+  <div class="certificate-frame p-5 bg-white shadow-lg rounded-4 position-relative border" style="border: 12px double #1E3A8A !important; min-height: 640px;">
+    <!-- Watermark Background -->
+    <div class="position-absolute top-50 start-50 translate-middle opacity-10 pointer-events-none" style="z-index: 0;">
+      <i class="bi bi-award text-primary" style="font-size: 22rem;"></i>
+    </div>
+
+    <div class="position-relative" style="z-index: 1;">
+      <!-- Header Seal & Insignia -->
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-2" style="width: 72px; height: 72px;">
+          <i class="bi bi-shield-fill-check fs-1"></i>
+        </div>
+        <h6 class="text-uppercase tracking-widest text-primary fw-bold mb-1" style="letter-spacing: 0.25em;">SkillMatch AI Academic & Corporate Assessment Authority</h6>
+        <h1 class="display-6 fw-bold text-dark font-serif" style="font-family: Georgia, serif;">Certificate of Competency</h1>
+        <p class="text-muted small">Issued under the Standardized Technical Skill Validation Framework (STSVF-2026)</p>
+      </div>
+
+      <!-- Certificate Body -->
+      <div class="text-center my-4 py-2">
+        <p class="text-muted fs-6 mb-1">This is to officially certify that</p>
+        <h2 class="fw-bold text-primary display-6 mb-2" style="font-family: Georgia, serif;">{{ cert.recipient_name }}</h2>
+        <p class="text-muted small mb-3">{{ cert.college }} &bull; {{ cert.branch }}</p>
+
+        <p class="text-dark fs-6 max-w-2xl mx-auto mb-3">
+          has successfully demonstrated industry-grade technical mastery and passed the rigorous competency examination in
+        </p>
+
+        <div class="d-inline-block bg-light border border-primary px-4 py-2 rounded-pill shadow-sm mb-3">
+          <span class="fs-4 fw-bold text-dark"><i class="bi bi-code-slash text-primary me-2"></i>{{ cert.skill_name }}</span>
+        </div>
+
+        <div class="d-flex justify-content-center gap-3 mb-4">
+          <span class="badge bg-success px-3 py-2 fs-7"><i class="bi bi-check-circle-fill me-1"></i> Verified Score: {{ cert.score_percentage }}%</span>
+          <span class="badge bg-primary px-3 py-2 fs-7"><i class="bi bi-stars me-1"></i> Credential: {{ cert.proficiency_title }}</span>
+        </div>
+      </div>
+
+      <!-- Footer: Signatures & QR Code -->
+      <div class="row align-items-end pt-4 border-top mt-4">
+        <div class="col-sm-4 text-center text-sm-start">
+          <div class="text-muted small mb-1">Credential ID:</div>
+          <code class="fw-bold text-primary fs-7">{{ cert.cert_id }}</code>
+          <div class="text-muted small mt-2">Issued On: {{ cert.issue_date }}</div>
+          <div class="text-muted small" style="font-size: 0.72rem;">SHA-256: {{ cert.sha_proof[:16] }}...</div>
+        </div>
+
+        <div class="col-sm-4 text-center my-3 my-sm-0">
+          <img src="{{ cert.qr_code_data_uri }}" alt="Verification QR Code" class="img-fluid rounded border p-1 shadow-sm" style="width: 110px; height: 110px;">
+          <div class="text-muted" style="font-size: 0.68rem; margin-top: 4px;">Scan with mobile to verify authenticity</div>
+        </div>
+
+        <div class="col-sm-4 text-center text-sm-end">
+          <div class="font-serif fw-bold text-dark fs-5" style="font-family: 'Brush Script MT', cursive, Georgia; font-size: 1.8rem !important;">
+            Evaluation Council
+          </div>
+          <div class="border-top border-dark d-inline-block pt-1" style="width: 170px;">
+            <div class="fw-bold small text-dark">SkillMatch AI Director</div>
+            <div class="text-muted" style="font-size: 0.72rem;">Placement & Assessment Board</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+@media print {
+  .no-print, nav, footer, .btn {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    padding: 0 !important;
+  }
+  .certificate-frame {
+    box-shadow: none !important;
+    border-width: 8px !important;
+  }
+}
+</style>
+{% endblock %}

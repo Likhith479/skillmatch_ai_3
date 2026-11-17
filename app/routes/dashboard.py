@@ -6,6 +6,7 @@ from app.models import (
     RoadmapProgress, SkillUpgradeHistory, CompanyLink, RoleSkill
 )
 from app.ai.skill_matcher import SkillMatcher
+from app.services.company_intelligence import CompanyIntelligenceService
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
@@ -37,10 +38,12 @@ def index():
     # Recent upgrades
     upgrades = SkillUpgradeHistory.query.filter_by(student_id=student.id).order_by(SkillUpgradeHistory.upgraded_at.desc()).limit(5).all()
 
-    # Verified Links for Target Company
+    # Verified Links & Intelligence for Target Company
     verified_links = []
+    target_company_intelligence = None
     if target_company:
         verified_links = CompanyLink.query.filter_by(company_id=target_company.id).all()
+        target_company_intelligence = CompanyIntelligenceService.get_intelligence(target_company.slug, target_company.name)
 
     # Dynamic Match Calculation
     skills_map = {ss.skill.name: {
@@ -85,6 +88,7 @@ def index():
         passed_attempts=passed_attempts,
         upgrades=upgrades,
         verified_links=verified_links,
+        target_company_intelligence=target_company_intelligence,
         match_result=match_result
     )
 
