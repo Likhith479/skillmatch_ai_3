@@ -27,7 +27,7 @@ class ResumeParser:
         # Frameworks & Libraries
         'react', 'react.js', 'node.js', 'nodejs', 'express', 'express.js', 'django', 'flask',
         'spring boot', 'spring', 'angular', 'vue', 'vue.js', 'fastapi', 'next.js', 'bootstrap',
-        'tailwind', 'tailwindcss', 'jquery', 'redux', 'asp.net',
+        'tailwind', 'tailwindcss', 'jquery', 'redux', 'asp.net', 'vite', 'rest api', 'rest apis',
         # Databases & Storage
         'sql', 'mysql', 'postgresql', 'postgres', 'sqlite', 'mongodb', 'redis', 'cassandra',
         'oracle', 'firebase', 'dynamodb', 'elasticsearch', 'neo4j',
@@ -69,32 +69,42 @@ class ResumeParser:
                 doc = pymupdf.open(file_path)
                 text_parts = []
                 for page in doc:
-                    text_parts.append(page.get_text())
+                    text_parts.append(page.get_text("text"))
                 doc.close()
-                return "\n".join(text_parts).strip()
+                raw = "\n".join(text_parts)
+                return cls._normalize_pdf_text(raw).strip()
             else:
                 raise ImportError("PyMuPDF (pymupdf) is required for PDF parsing.")
         elif ext in ('.txt', '.text'):
             with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
-                return f.read().strip()
+                return cls._normalize_pdf_text(f.read()).strip()
         else:
             raise ValueError(f"Unsupported file format: {ext}. Please upload a .pdf or .txt resume.")
+
+    @staticmethod
+    def _normalize_pdf_text(text: str) -> str:
+        """Normalizes weird PDF whitespace, zero-width chars, and dashes while preserving newlines."""
+        if not text:
+            return ""
+        text = text.replace('\xa0', ' ').replace('\u200b', '').replace('\ufeff', '')
+        text = text.replace('\u2013', '-').replace('\u2014', '-').replace('\u2212', '-')
+        text = re.sub(r'\r\n|\r', '\n', text)
+        lines = [re.sub(r'[ \t]{2,}', ' ', ln).strip() for ln in text.split('\n')]
+        return "\n".join(lines)
 
     @classmethod
     def parse_resume(cls, text: str) -> Dict[str, Any]:
         """
         Parses resume text into a structured dictionary of skills, education,
-        projects, experience, and contact data.
+        projects, experience, and contact data without fabricating missing fields.
         """
-        cleaned_text = re.sub(r'\r\n|\r', '\n', text)
+        cleaned_text = cls._normalize_pdf_text(text or "")
         lines = [line.strip() for line in cleaned_text.split('\n') if line.strip()]
 
         # 1. Contact Extraction
         email = cls._extract_email(cleaned_text)
         phone = cls._extract_phone(cleaned_text)
-        name = lines[0] if lines else "Candidate"
-        if len(name) > 50 or re.search(r'resume|curriculum|cv|profile', name, re.I):
-            name = "CSE Candidate"
+        name = cls._extract_name(lines)
 
         # 2. Education Extraction
         education = cls._extract_education(cleaned_text)
@@ -127,45 +137,145 @@ class ResumeParser:
         }
 
     @staticmethod
+    def _extract_name(lines: List[str]) -> str:
+        for line in lines[:5]:
+            if re.search(r'^(resume|curriculum\s*vitae|cv|profile|summary|contact)\b', line, re.I):
+                continue
+            # Strip pipe/bullet contact info if combined on line 1 (e.g. "Alex Kumar | alex@test.dev")
+            candidate = re.split(r'\s*[|•]\s*|\s+(?=https?://)|(?=\S+@\S+)', line)[0].strip(' -|:,•')
+            if candidate and 2 <= len(candidate) <= 50 and not re.search(r'\d{5,}|@', candidate):
+                return candidate
+        return "Candidate"
+
+    @staticmethod
     def _extract_email(text: str) -> str:
         match = re.search(r'[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+', text)
-        return match.group(0) if match else "candidate@domain.edu"
+        return match.group(0) if match else "Not detected"
 
     @staticmethod
     def _extract_phone(text: str) -> str:
-        match = re.search(r'(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', text)
-        return match.group(0) if match else "Not specified"
+        match = re.search(r'(?:\+?\d{1,3}[-.\s]?)?(?:\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}|\d{5}[-.\s]?\d{5})', text)
+        return match.group(0).strip() if match else "Not specified"
+
+    @classmethod
+    def _extract_cgpa(cls, text: str):
+        """
+        Extracts degree CGPA/GPA cleanly across real resume formats without falling back to a fake number.
+        Returns (numeric_cgpa, display_label) where numeric_cgpa is float 0..10 (or None) and display_label
+        preserves qualifiers like '9+ / 10'.
+        """
+        cgpa_patterns = [
+            # Label + optional parenthetical note + separator + value (supports 9+, 9.25, 10/10, multiline)
+            r'\b(?:C\.?G\.?P\.?A\.?|S\.?G\.?P\.?A\.?|G\.?P\.?A\.?|Cumulative\s+GPA|Grade\s+Point(?:\s+Average)?)(?:\s*\([^)]{1,35}\))?(?:\s+(?:of|is))?[\s:=\-|]*?(10(?:\.0{1,2})?|[0-9](?:\.[0-9]{1,2})?)\s*(\+?)(?:\s*/\s*(?:10(?:\.0+)?|4(?:\.0+)?))?(?!\.\d)(?!\d)',
+            # Explicit 'Grade: 9.25' (decimal required so 'Grade 10' high-school label never falsely matches)
+            r'\bGrade\s*[:\-]\s*(10\.0{1,2}|[0-9]\.[0-9]{1,2})\s*(\+?)(?:\s*/\s*10(?:\.0+)?)?(?!\.\d)(?!\d)',
+            # Value immediately followed by optional '+' and /10 or 'out of 10'
+            r'(?<![\d.])(10(?:\.0{1,2})?|[4-9](?:\.[0-9]{1,2})?)\s*(\+?)\s*(?:/\s*10(?:\.0+)?|out\s+of\s+10(?:\.0+)?)\b(?!\.\d)',
+            # Value immediately followed by optional '+' and CGPA/GPA/SGPA (e.g. "9.35 CGPA" or "9+ CGPA")
+            r'(?<![\d.])(10(?:\.0{1,2})?|[0-9](?:\.[0-9]{1,2})?)\s*(\+?)\s*(?:C\.?G\.?P\.?A\.?|S\.?G\.?P\.?A\.?|G\.?P\.?A\.?)\b',
+        ]
+        school_marker = re.compile(r'\b(?:class\s*(?:x|10|xii|12)|10th|12th|sslc|hsc|matric|secondary\s+school|high\s+school|cbse|icse)\b', re.I)
+        college_marker = re.compile(r'\b(?:b\.?\s*tech|b\.e\.?|m\.?\s*tech|bachelor|master|engineering|university|institute|college|semester|sem)\b', re.I)
+
+        candidates = []
+        for pat in cgpa_patterns:
+            for m in re.finditer(pat, text, re.I):
+                try:
+                    val = float(m.group(1))
+                    if not (0.0 < val <= 10.0):
+                        continue
+                    plus = m.group(2) if m.lastindex and m.lastindex >= 2 else ''
+                    ctx_start = max(0, m.start() - 80)
+                    ctx_end = min(len(text), m.end() + 40)
+                    ctx = text[ctx_start:ctx_end]
+                    line_ctx = text[text.rfind('\n', 0, m.start()) + 1 : (text.find('\n', m.end()) if text.find('\n', m.end()) != -1 else len(text))]
+
+                    priority = 1
+                    if college_marker.search(ctx):
+                        priority = 2
+                    if school_marker.search(line_ctx) and not college_marker.search(line_ctx):
+                        priority = 0
+                    num_val = round(val, 2)
+                    disp = f"{m.group(1)}{plus}"
+                    candidates.append((priority, m.start(), num_val, disp))
+                except (ValueError, TypeError):
+                    continue
+
+        if candidates:
+            candidates.sort(key=lambda item: (-item[0], item[1]))
+            return candidates[0][2], candidates[0][3]
+
+        # Proximity fallback for detached PDF table columns when 'CGPA'/'GPA' header appears nearby
+        for lbl in re.finditer(r'\b(?:C\.?G\.?P\.?A\.?|S\.?G\.?P\.?A\.?|G\.?P\.?A\.?)\b', text, re.I):
+            window = text[max(0, lbl.start() - 40):min(len(text), lbl.end() + 160)]
+            for num_m in re.finditer(r'(?<![\d.])(10\.0{1,2}|[5-9](?:\.[0-9]{1,2})?)(\+?)(?!\.\d)(?!\d)', window):
+                try:
+                    val = float(num_m.group(1))
+                    if 5.0 <= val <= 10.0:
+                        return round(val, 2), f"{num_m.group(1)}{num_m.group(2)}"
+                except (ValueError, TypeError):
+                    continue
+
+        return None, None
 
     @classmethod
     def _extract_education(cls, text: str) -> Dict[str, Any]:
         degree_patterns = [
-            r'B\.?Tech|Bachelor of Technology',
-            r'B\.?E\.?|Bachelor of Engineering',
-            r'M\.?Tech|Master of Technology',
-            r'B\.?Sc|BCA|MCA'
+            r'\bB\.?\s*Tech(?:\s+in\s+[A-Za-z &]+)?|\bBachelor\s+of\s+Technology(?:\s+in\s+[A-Za-z &]+)?',
+            r'\bB\.E\.?(?:\s+in\s+[A-Za-z &]+)?|\bBachelor\s+of\s+Engineering(?:\s+in\s+[A-Za-z &]+)?',
+            r'\bM\.?\s*Tech(?:\s+in\s+[A-Za-z &]+)?|\bMaster\s+of\s+Technology(?:\s+in\s+[A-Za-z &]+)?',
+            r'\bB\.?\s*Sc\.?(?:\s+in\s+[A-Za-z &]+)?|\bM\.?\s*Sc\.?(?:\s+in\s+[A-Za-z &]+)?|\bB\.?C\.?A\.?\b|\bM\.?C\.?A\.?\b',
         ]
-        degree = "B.Tech in Computer Science"
-        for pat in degree_patterns:
-            m = re.search(pat, text, re.I)
+        degree = "Not detected"
+        for idx, pat in enumerate(degree_patterns):
+            # Case-sensitive only for bare "BE" avoidance; allow case-insensitive except bare short tokens
+            flags = 0 if idx == 1 and not re.search(r'Bachelor', pat) else re.I
+            if idx == 1:
+                # Strict check for B.E. / B.E / Bachelor of Engineering so 'backend' or 'between' never matches
+                m = re.search(r'(?<![A-Za-z])(?:B\.E\.?|Bachelor\s+of\s+Engineering)(?:\s+in\s+[A-Za-z &]+)?\b', text)
+                if not m:
+                    m = re.search(r'\bBachelor\s+of\s+Engineering(?:\s+in\s+[A-Za-z &]+)?\b', text, re.I)
+            else:
+                m = re.search(pat, text, re.I)
             if m:
-                degree = m.group(0)
+                degree = m.group(0).strip().split('\n')[0][:65]
                 break
 
-        # CGPA or Percentage
-        cgpa_match = re.search(r'(?:CGPA|GPA|Grade)[\s:]*([0-9]\.[0-9]{1,2}|10(?:\.0)?)', text, re.I)
-        cgpa = float(cgpa_match.group(1)) if cgpa_match else 8.2
+        cgpa, cgpa_display = cls._extract_cgpa(text)
 
-        # Grad year
-        year_match = re.search(r'\b(202[4-8])\b', text)
-        grad_year = int(year_match.group(1)) if year_match else 2026
+        # Graduation year: prefer end year of academic range or graduation context over arbitrary years
+        grad_year = None
+        grad_ctx = re.search(
+            r'(?:Expected\s*Graduation|Graduation|Graduating|Batch|Class\s+of|20[12][0-9]\s*[-to]+\s*)(20[23][0-9])\b',
+            text, re.I
+        )
+        if grad_ctx:
+            grad_year = int(grad_ctx.group(1))
+        else:
+            range_m = re.search(r'\b20[12][0-9]\s*[-/]\s*(20[23][0-9])\b', text)
+            if range_m:
+                grad_year = int(range_m.group(1))
+            else:
+                year_m = re.search(r'\b(202[2-9]|203[0-2])\b', text)
+                if year_m:
+                    grad_year = int(year_m.group(1))
 
-        # College / Institution heuristic
-        college_match = re.search(r'(?:Institute of Technology|University|College of Engineering|[A-Z]{3,5}\s(?:Institute|College))', text, re.I)
-        college = college_match.group(0) if college_match else "National Institute of Technology"
+        # College / Institution extraction
+        college = "Not detected"
+        for line in text.split('\n'):
+            clean_ln = line.strip()
+            if len(clean_ln) > 120:
+                continue
+            if re.search(r'\b(?:Institute\s+of\s+Technology|University|College\s+of\s+Engineering|School\s+of\s+Engineering|IIT\s+\w+|NIT\s+\w+|IIIT\s+\w+|BITS\s+\w+|VIT\b|SRM\b|RVCE\b|PES\b|BMS\b|MIT\b)', clean_ln, re.I):
+                inst_part = re.split(r'\s*\|\s*|\bCGPA\b|\bGPA\b|\b20\d{2}\b', clean_ln, flags=re.I)[0].strip(' ,|-')
+                if len(inst_part) >= 4:
+                    college = inst_part[:90]
+                    break
 
         return {
             'degree': degree,
             'cgpa': cgpa,
+            'cgpa_display': cgpa_display,
             'graduation_year': grad_year,
             'institution': college
         }
@@ -195,62 +305,98 @@ class ResumeParser:
             'sql': 'SQL', 'dbms': 'DBMS', 'dsa': 'DSA', 'os': 'Operating Systems',
             'html': 'HTML5', 'html5': 'HTML5', 'css': 'CSS3', 'css3': 'CSS3',
             'aws': 'AWS', 'gcp': 'GCP', 'ci/cd': 'CI/CD', 'api testing': 'API Testing',
+            'rest api': 'REST API', 'rest apis': 'REST API',
             'nlp': 'NLP', 'llm': 'LLM', 'oops': 'OOPs', 'k8s': 'Kubernetes',
-            'ai': 'AI', 'c++': 'C++', 'c#': 'C#', 'ui/ux': 'UI/UX'
+            'ai': 'AI', 'c++': 'C++', 'c#': 'C#', 'ui/ux': 'UI/UX',
+            'react': 'React.js', 'react.js': 'React.js',
+            'node.js': 'Node.js', 'nodejs': 'Node.js',
+            'next.js': 'Next.js', 'express.js': 'Express.js', 'vue.js': 'Vue.js',
+            'postgres': 'PostgreSQL', 'postgresql': 'PostgreSQL',
+            'javascript': 'JavaScript', 'typescript': 'TypeScript',
+            'github': 'GitHub', 'scikit-learn': 'Scikit-Learn', 'power bi': 'Power BI'
         }
         if skill.lower() in special_caps:
             return special_caps[skill.lower()]
         return skill.title()
 
+    @staticmethod
+    def _is_placeholder(line: str) -> bool:
+        """Detects unfilled template bracket text such as '[Add certifications, if any]'."""
+        cleaned = line.strip()
+        return bool(re.match(r'^\[.*\]$', cleaned) or re.search(r'\[add\s+[^\]]+\]', cleaned, re.I))
+
+    @staticmethod
+    def _extract_section_lines(text: str, start_header_regex: str) -> List[str]:
+        """
+        Extracts content lines inside a named resume section until the next recognized
+        section heading on its own line (avoiding mid-sentence truncation).
+        """
+        stop_headers = (
+            r'TECHNICAL\s+SKILLS|CORE\s+SKILLS|SKILLS|PROJECTS|ACADEMIC\s+PROJECTS|PERSONAL\s+PROJECTS|'
+            r'WORK\s+EXPERIENCE|INTERNSHIPS?|EXPERIENCE|EDUCATION|ACADEMIC\s+DETAILS|'
+            r'ACADEMIC\s*/?\s*RESEARCH\s+INTERESTS|RESEARCH\s+INTERESTS|OTHER\s+INTERESTS|'
+            r'EXTRACURRICULAR(?:\s*/\s*ACTIVITIES)?|ACTIVITIES|LANGUAGES|HOBBIES|'
+            r'CERTIFICATIONS?|ACHIEVEMENTS?|COURSES|PUBLICATIONS|SUMMARY|OBJECTIVE|DECLARATION'
+        )
+        pattern = rf'(?:^|\n)\s*(?:{start_header_regex})\s*[:\-]?\s*(.*?)(?=\n\s*(?:{stop_headers})\s*(?:[:\-]|\n|$)|\Z)'
+        match = re.search(pattern, text, re.I | re.S)
+        if not match:
+            return []
+        raw_body = match.group(1) or ""
+        return [ln.strip() for ln in raw_body.split('\n') if ln.strip() and not ResumeParser._is_placeholder(ln)]
+
     @classmethod
     def _extract_projects(cls, text: str) -> List[Dict[str, str]]:
-        projects = []
-        project_section = re.search(r'(?:PROJECTS|ACADEMIC PROJECTS|PERSONAL PROJECTS)[\s\S]*?(?=(?:EXPERIENCE|EDUCATION|CERTIFICATIONS|SKILLS|ACHIEVEMENTS|$))', text, re.I)
-        if project_section:
-            raw_proj = project_section.group(0)
-            lines = [l.strip() for l in raw_proj.split('\n') if l.strip() and not re.match(r'projects', l, re.I)]
-            current_title = ""
-            current_desc = []
-            for line in lines[:10]:
-                if len(line) < 60 and not line.startswith(('-', '•', '*')):
-                    if current_title:
-                        projects.append({'title': current_title, 'description': " ".join(current_desc)})
-                        current_desc = []
-                    current_title = line
-                else:
-                    current_desc.append(line.lstrip('-•* '))
-            if current_title:
-                projects.append({'title': current_title, 'description': " ".join(current_desc)})
+        lines = cls._extract_section_lines(text, r'(?:ACADEMIC\s+|PERSONAL\s+)?PROJECTS?')
+        projects: List[Dict[str, str]] = []
+        current_title = ""
+        current_desc: List[str] = []
 
-        if not projects:
-            projects = [
-                {'title': 'Full-Stack E-Commerce Portal', 'description': 'Developed with React, Flask, and SQLite with secure authentication and payment checkout.'},
-                {'title': 'Algorithm Visualizer', 'description': 'Interactive sorting and graph pathfinding visualizer built in JavaScript.'}
-            ]
+        for line in lines[:24]:
+            is_bullet = line.startswith(('-', '•', '*'))
+            is_numbered_heading = bool(re.match(r'^\d+[.)]\s+', line)) and len(line) <= 110
+            looks_like_new_heading = (
+                not is_bullet
+                and len(line) <= 110
+                and not line.endswith('.')
+                and bool(re.match(r'^[A-Z0-9]', line))
+            )
+            if is_numbered_heading or (looks_like_new_heading and (not current_title or current_desc)):
+                if current_title:
+                    projects.append({'title': current_title, 'description': " ".join(current_desc) or current_title})
+                    current_desc = []
+                current_title = re.sub(r'^\d+[.)]\s*', '', line).strip(' :-')
+            else:
+                cleaned_line = line.lstrip('-•* ').strip()
+                if cls._is_placeholder(cleaned_line):
+                    continue
+                if not current_title:
+                    title_part = cleaned_line.split(':', 1)[0][:60] if ':' in cleaned_line else cleaned_line[:55]
+                    projects.append({'title': title_part.strip(), 'description': cleaned_line})
+                else:
+                    current_desc.append(cleaned_line)
+
+        if current_title:
+            projects.append({'title': current_title, 'description': " ".join(current_desc) or current_title})
         return projects
 
     @classmethod
     def _extract_experience(cls, text: str) -> List[Dict[str, str]]:
-        exp_list = []
-        exp_section = re.search(r'(?:WORK EXPERIENCE|INTERNSHIPS|EXPERIENCE)[\s\S]*?(?=(?:PROJECTS|EDUCATION|CERTIFICATIONS|SKILLS|$))', text, re.I)
-        if exp_section:
-            lines = [l.strip() for l in exp_section.group(0).split('\n') if l.strip() and not re.match(r'experience|internships', l, re.I)]
-            for line in lines[:6]:
-                if len(line) > 10:
-                    exp_list.append({'role': line[:40], 'details': line})
-        if not exp_list:
-            exp_list = [{'role': 'Software Engineering Intern', 'details': 'Built RESTful backend APIs and automated test suites.'}]
+        lines = cls._extract_section_lines(text, r'WORK\s+EXPERIENCE(?:\s*(?:&|AND)\s*INTERNSHIPS?)?|INTERNSHIPS?|EXPERIENCE')
+        exp_list: List[Dict[str, str]] = []
+        for line in lines[:8]:
+            cleaned = line.lstrip('-•* ').strip()
+            if len(cleaned) > 4 and not cls._is_placeholder(cleaned):
+                role_label = cleaned.split('|', 1)[0].split(':', 1)[0].strip()[:55]
+                exp_list.append({'role': role_label or cleaned[:40], 'details': cleaned})
         return exp_list
 
     @classmethod
     def _extract_certifications(cls, text: str) -> List[str]:
-        certs = []
-        cert_section = re.search(r'(?:CERTIFICATIONS|ACHIEVEMENTS|COURSES)[\s\S]*?(?=(?:PROJECTS|EDUCATION|EXPERIENCE|SKILLS|$))', text, re.I)
-        if cert_section:
-            lines = [l.strip() for l in cert_section.group(0).split('\n') if l.strip()]
-            for l in lines[1:5]:
-                if len(l) > 5 and not re.match(r'certifications', l, re.I):
-                    certs.append(l.lstrip('-•* '))
-        if not certs:
-            certs = ['AWS Certified Cloud Practitioner (Foundational)', 'HackerRank Problem Solving (Intermediate)']
+        lines = cls._extract_section_lines(text, r'CERTIFICATIONS?|ACHIEVEMENTS?|COURSES')
+        certs: List[str] = []
+        for line in lines[:8]:
+            cleaned = line.lstrip('-•* ').strip()
+            if len(cleaned) > 3 and not cls._is_placeholder(cleaned):
+                certs.append(cleaned)
         return certs

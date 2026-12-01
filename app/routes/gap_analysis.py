@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, g
 from app.routes.auth import login_required
-from app.models import JobRole, StudentSkill
+from app.models import db, JobRole, StudentSkill
 from app.ai.skill_matcher import SkillMatcher
 from app.ai.gap_analyzer import SkillGapAnalyzer
 from app.services.company_intelligence import CompanyIntelligenceService
@@ -17,7 +17,7 @@ def index():
     selected_role = None
 
     if target_role_id:
-        selected_role = JobRole.query.get(target_role_id)
+        selected_role = db.session.get(JobRole, target_role_id)
     if not selected_role and student and student.target_role:
         selected_role = student.target_role
     if not selected_role:

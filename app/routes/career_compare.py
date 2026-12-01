@@ -20,9 +20,9 @@ def compare():
     role2_id = request.values.get('role2_id', type=int) or (all_roles[1].id if len(all_roles) > 1 else 2)
     role3_id = request.values.get('role3_id', type=int) or (all_roles[5].id if len(all_roles) > 5 else 3)
 
-    r1 = JobRole.query.get(role1_id)
-    r2 = JobRole.query.get(role2_id)
-    r3 = JobRole.query.get(role3_id)
+    r1 = db.session.get(JobRole, role1_id)
+    r2 = db.session.get(JobRole, role2_id)
+    r3 = db.session.get(JobRole, role3_id)
 
     selected_roles = [r1, r2, r3]
 
@@ -112,7 +112,7 @@ def run_simulation():
     data = request.get_json() or {}
 
     role_id = data.get('role_id')
-    selected_role = JobRole.query.get(role_id) if role_id else (student.target_role or JobRole.query.first())
+    selected_role = db.session.get(JobRole, role_id) if role_id else (student.target_role or JobRole.query.first())
     simulated_skills = data.get('simulated_skills', {}) # {skill_name: target_level}
 
     if not simulated_skills:

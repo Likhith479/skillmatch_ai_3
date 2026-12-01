@@ -23,3 +23,7 @@ Desktop.ini
 *.log
 public_url.txt
 ssh_public_url.txt
+
+# Runtime Resume Uploads
+app/static/uploads/*
+!app/static/uploads/.gitkeep

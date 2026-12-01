@@ -71,8 +71,14 @@ def register():
         confirm_password = request.form.get('confirm_password', '')
         college = request.form.get('college', '').strip()
         branch = request.form.get('branch', '').strip()
-        graduation_year = int(request.form.get('graduation_year', 2026))
-        cgpa = float(request.form.get('cgpa', 8.0))
+        try:
+            graduation_year = int(request.form.get('graduation_year') or 2026)
+        except ValueError:
+            graduation_year = 2026
+        try:
+            cgpa = max(0.0, min(10.0, float(request.form.get('cgpa') or 8.0)))
+        except ValueError:
+            cgpa = 8.0
         target_role_id = request.form.get('target_role_id')
         target_company_id = request.form.get('target_company_id')
 
@@ -159,8 +165,14 @@ def profile():
         full_name = request.form.get('full_name', '').strip()
         college = request.form.get('college', '').strip()
         branch = request.form.get('branch', '').strip()
-        graduation_year = int(request.form.get('graduation_year', 2026))
-        cgpa = float(request.form.get('cgpa', 8.0))
+        try:
+            graduation_year = int(request.form.get('graduation_year') or 2026)
+        except ValueError:
+            graduation_year = 2026
+        try:
+            cgpa = max(0.0, min(10.0, float(request.form.get('cgpa') or 8.0)))
+        except ValueError:
+            cgpa = 8.0
         target_role_id = request.form.get('target_role_id')
         target_company_id = request.form.get('target_company_id')
         preferred_location = request.form.get('preferred_location', '').strip()

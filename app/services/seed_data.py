@@ -940,13 +940,17 @@ def seed_database():
             db.session.add(prof)
             db.session.flush()
         else:
-            prof.cgpa = s_info['cgpa']
-            prof.career_readiness_score = s_info['readiness_score']
-            if tgt_role_obj:
+            # Preserve user-updated/resume-extracted values on subsequent server startups
+            if prof.cgpa is None:
+                prof.cgpa = s_info['cgpa']
+            if prof.career_readiness_score is None:
+                prof.career_readiness_score = s_info['readiness_score']
+            if not prof.target_role_id and tgt_role_obj:
                 prof.target_role_id = tgt_role_obj.id
-            if tgt_comp_obj:
+            if not prof.target_company_id and tgt_comp_obj:
                 prof.target_company_id = tgt_comp_obj.id
-            prof.bio = s_info['bio']
+            if not prof.bio:
+                prof.bio = s_info['bio']
 
         # Skills & Validated Skills
         for s_name, prof_lvl, is_val, proof in s_info['skills']:
@@ -968,9 +972,9 @@ def seed_database():
                 )
                 db.session.add(ss)
             else:
-                ss.self_rating = prof_lvl
+                ss.self_rating = max(ss.self_rating or 0, prof_lvl)
                 if is_val:
-                    ss.validated_rating = prof_lvl
+                    ss.validated_rating = max(ss.validated_rating or 0, prof_lvl)
                     ss.is_validated = True
 
             # ValidatedSkill

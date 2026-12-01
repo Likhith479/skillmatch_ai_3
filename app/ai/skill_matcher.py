@@ -38,12 +38,14 @@ class SkillMatcher:
 
         tfidf_sim = 0.0
         try:
-            tfidf_matrix = self.vectorizer.fit_transform([full_candidate_text, full_role_text])
-            sim_matrix = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
-            tfidf_sim = float(sim_matrix[0][0])
+            if not (full_candidate_text.strip() and full_role_text.strip()):
+                tfidf_sim = 0.0
+            else:
+                tfidf_matrix = self.vectorizer.fit_transform([full_candidate_text, full_role_text])
+                sim_matrix = cosine_similarity(tfidf_matrix[0:1], tfidf_matrix[1:2])
+                tfidf_sim = float(sim_matrix[0][0])
         except Exception:
-            # Fallback text similarity if vocabulary is sparse
-            tfidf_sim = 0.5
+            tfidf_sim = 0.0
 
         # 2. Weighted Role Skill Alignment
         total_weight = 0.0

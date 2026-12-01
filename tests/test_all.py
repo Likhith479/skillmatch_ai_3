@@ -543,24 +543,96 @@ class SkillMatchAITestSuite(unittest.TestCase):
         self.assertEqual(res_csv_out.status_code, 200)
         self.assertNotIn(b'Test Student', res_csv_out.data)
 
-    def test_resume_upload_and_results_rendering(self):
+    def test_resume_cgpa_variants_and_no_fabricated_defaults(self):
+        cgpa_samples = [
+            ("B.Tech CSE, CGPA: 9.2", 9.2),
+            ("Bachelor of Technology — CGPA - 9.45", 9.45),
+            ("B.Tech Information Science | 9.35 / 10", 9.35),
+            ("B.Tech Computer Science, 9.6 CGPA", 9.6),
+            ("B.Tech CSE (2022 - 2026) | CGPA (Overall): 9.18", 9.18),
+            ("B.Tech CSE\nCGPA\n9.5", 9.5),
+            ("Class 10 CBSE 9.9 CGPA\nB.Tech Computer Science Engineering 2022 - 2026, CGPA: 9.12", 9.12),
+            ("Year | Degree | Institute | CGPA\n2026 | B.Tech CSE | RVCE | 9.4", 9.4),
+            ("B.Tech CSE | CGPA: 9", 9.0),
+            ("B.E./B.Tech in Computer Science\nMIT Mysore | CGPA: 9+ / 10", 9.0),
+            ("Computer Science student with 9+ CGPA.", 9.0),
+        ]
+        for txt, expected_cgpa in cgpa_samples:
+            parsed = ResumeParser.parse_resume(txt)
+            self.assertEqual(parsed['education']['cgpa'], expected_cgpa, f"Failed on sample: {txt!r}")
+
+        # Resume WITHOUT projects, experience, certifications, or CGPA must NOT fabricate 8.2/defaults,
+        # and 'Backend' must NOT falsely match 'B.E.' degree
+        minimal = ResumeParser.parse_resume("Ravi Rao\nBackend Developer learning Python and SQL.\nGrade 10 Science Student.")
+        self.assertIsNone(minimal['education']['cgpa'])
+        self.assertEqual(minimal['education']['degree'], 'Not detected')
+        self.assertEqual(minimal['education']['institution'], 'Not detected')
+        self.assertEqual(minimal['projects'], [])
+        self.assertEqual(minimal['experience'], [])
+        self.assertEqual(minimal['certifications'], [])
+
+    def test_resume_upload_pdf_and_results_rendering(self):
+        import io
+        import pymupdf
+
         tmp_uploads = tempfile.mkdtemp()
         self.app.config['UPLOAD_FOLDER'] = tmp_uploads
         try:
+            # Add 'C' and 'JavaScript' skills in DB to verify alias matching never maps 'c' -> 'javascript'
+            sk_c = Skill(name='C', slug='c-lang', category='Languages')
+            sk_js = Skill(name='JavaScript', slug='javascript', category='Languages')
+            db.session.add_all([sk_c, sk_js])
+            db.session.commit()
+
             self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
-            sample_resume = (
-                "Alex Kumar | alex@test.dev | +91-9876543210\n"
-                "GitHub: https://github.com/alexdemo | LinkedIn: https://linkedin.com/in/alexdemo\n"
-                "EDUCATION: B.Tech CSE 2026, CGPA 8.9\n"
-                "TECHNICAL SKILLS: Python, SQL, Flask, Git\n"
-                "PROJECTS: Built REST API handling 5k req/s and reduced p95 latency by 35%.\n"
-                "EXPERIENCE: Backend Intern\n"
+
+            # Build real PDF binary via PyMuPDF with 9.45 CGPA and C skill
+            doc = pymupdf.open()
+            page = doc.new_page()
+            pdf_lines = (
+                "Ananya Sharma | ananya9@test.dev | +91-9876543210\n"
+                "GitHub: https://github.com/ananyademo | LinkedIn: https://linkedin.com/in/ananyademo\n"
+                "EDUCATION\n"
+                "B.Tech in Computer Science and Engineering | RV College of Engineering\n"
+                "2022 - 2026 | CGPA - 9.45 / 10\n"
+                "TECHNICAL SKILLS\n"
+                "Python, C, SQL, Flask, Git\n"
+                "PROJECTS\n"
+                "1. Order Ledger Service\n"
+                "- Built REST API handling 5k req/s and reduced p95 latency by 35%.\n"
+                "EXPERIENCE\n"
+                "Backend Engineering Intern | CloudPay Systems (Summer 2025)\n"
+                "CERTIFICATIONS\n"
+                "- OCI Foundations Associate\n"
             )
-            res = self.client.post('/resume/upload', data={'resume_text': sample_resume}, follow_redirects=True)
+            page.insert_text((50, 50), pdf_lines, fontsize=11)
+            pdf_bytes = doc.tobytes()
+            doc.close()
+
+            res = self.client.post(
+                '/resume/upload',
+                data={'resume_file': (io.BytesIO(pdf_bytes), 'candidate_9_45.pdf')},
+                content_type='multipart/form-data',
+                follow_redirects=True
+            )
             self.assertEqual(res.status_code, 200)
             self.assertIn(b'ATS Resume Screener Score', res.data)
-            self.assertIn(b'Project &amp; Area Recommended to Get Hired', res.data)
+            self.assertIn(b'9.45', res.data)
+            self.assertNotIn(b'8.2', res.data)
+            self.assertIn(b'Order Ledger Service', res.data)
+            self.assertNotIn(b'Full-Stack E-Commerce Portal', res.data)
             self.assertIn(b'+ Add "Docker"', res.data)
+
+            db.session.refresh(self.student)
+            self.assertEqual(self.student.cgpa, 9.45)
+            # Confirm 'C' matched cleanly while 'JavaScript' was NOT spuriously added from substring 'c'
+            st_skill_names = {ss.skill.name for ss in StudentSkill.query.filter_by(student_id=self.student.id).all()}
+            self.assertIn('C', st_skill_names)
+            self.assertNotIn('JavaScript', st_skill_names)
+            # Confirm profile & admin export reflect updated 9.45 CGPA
+            prof_res = self.client.get('/auth/profile')
+            self.assertEqual(prof_res.status_code, 200)
+            self.assertIn(b'9.45', prof_res.data)
         finally:
             shutil.rmtree(tmp_uploads, ignore_errors=True)
 

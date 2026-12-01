@@ -30,35 +30,47 @@
             <i class="bi bi-person-check-fill"></i>
           </div>
           <div>
-            <h4 class="fw-bold mb-0 text-dark">{{ parsed_data.candidate_name }}</h4>
+            <h4 class="fw-bold mb-0 text-dark">{{ parsed_data.candidate_name or student.user.full_name }}</h4>
             <div class="text-muted small">
-              <i class="bi bi-envelope"></i> {{ parsed_data.email }} &bull;
-              <i class="bi bi-telephone"></i> {{ parsed_data.phone }}
+              <i class="bi bi-envelope"></i> {{ parsed_data.email or 'Not detected' }} &bull;
+              <i class="bi bi-telephone"></i> {{ parsed_data.phone or 'Not specified' }}
             </div>
           </div>
         </div>
 
         <div class="row g-2 mt-2">
-          <div class="col-sm-6">
+          <div class="col-sm-4">
             <div class="p-2 bg-light rounded text-muted small">
-              <span class="text-dark fw-semibold">Degree:</span> {{ parsed_data.education.degree }}
+              <span class="text-dark fw-semibold">Degree:</span> {{ parsed_data.education.degree or 'Not detected' }}
             </div>
           </div>
           <div class="col-sm-3">
             <div class="p-2 bg-light rounded text-muted small">
-              <span class="text-dark fw-semibold">CGPA:</span> {{ parsed_data.education.cgpa }}
+              <span class="text-dark fw-semibold">CGPA:</span>
+              {% if parsed_data.education.cgpa is not none %}
+                <span class="fw-bold text-primary">{{ parsed_data.education.cgpa_display or parsed_data.education.cgpa }}</span>
+              {% elif student.cgpa %}
+                <span>{{ student.cgpa }} <span class="text-muted">(Profile)</span></span>
+              {% else %}
+                Not detected
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-sm-2">
+            <div class="p-2 bg-light rounded text-muted small">
+              <span class="text-dark fw-semibold">Batch:</span> {{ parsed_data.education.graduation_year or student.graduation_year or 'N/A' }}
             </div>
           </div>
           <div class="col-sm-3">
-            <div class="p-2 bg-light rounded text-muted small">
-              <span class="text-dark fw-semibold">Batch:</span> {{ parsed_data.education.graduation_year }}
+            <div class="p-2 bg-light rounded text-muted small text-truncate" title="{{ parsed_data.education.institution }}">
+              <span class="text-dark fw-semibold">College:</span> {{ parsed_data.education.institution if parsed_data.education.institution and parsed_data.education.institution != 'Not detected' else student.college }}
             </div>
           </div>
         </div>
       </div>
 
       <div class="col-lg-4 text-center border-start ps-lg-4">
-        <div class="stat-label">Role Readiness ({{ target_role.title }})</div>
+        <div class="stat-label">Role Readiness ({{ target_role.title if target_role else 'General CSE' }})</div>
         <div class="fs-1 fw-bold text-primary mb-1">{{ match_result.match_score }}%</div>
         <div class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1">
           {{ match_result.matched_count }} Skills Met &bull; {{ match_result.missing_count }} Gaps
@@ -459,7 +471,7 @@
               <i class="bi bi-star-fill text-warning me-1"></i> {{ skill }}
             </span>
           {% else %}
-            <span class="text-muted small">Communication, Problem Solving, Agile Collaboration</span>
+            <span class="text-muted small">No soft-skill keywords explicitly detected in resume text.</span>
           {% endfor %}
         </div>
       </div>
@@ -470,13 +482,15 @@
   <div class="row g-4">
     <div class="col-lg-6">
       <div class="card-modern h-100 p-4">
-        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-folder-check text-indigo me-2"></i>Academic Projects Parsed</h5>
+        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-folder-check text-indigo me-2"></i>Academic Projects Parsed ({{ parsed_data.projects|length }})</h5>
         <div class="list-group list-group-flush small">
           {% for p in parsed_data.projects %}
             <div class="list-group-item px-0 py-2">
               <strong class="text-dark d-block mb-1">{{ p.title }}</strong>
               <p class="text-muted mb-0">{{ p.description }}</p>
             </div>
+          {% else %}
+            <p class="text-muted mb-0">No dedicated Projects section detected in this resume. Adding a "PROJECTS:" section with 2-3 builds significantly improves ATS ranking.</p>
           {% endfor %}
         </div>
       </div>
@@ -484,26 +498,30 @@
 
     <div class="col-lg-6">
       <div class="card-modern h-100 p-4">
-        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-briefcase text-success me-2"></i>Experience & Certifications</h5>
+        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-briefcase text-success me-2"></i>Experience &amp; Certifications</h5>
         <div class="mb-3">
-          <h6 class="fw-bold text-muted small text-uppercase mb-2">Internships / Experience:</h6>
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Internships / Experience ({{ parsed_data.experience|length }}):</h6>
           <div class="list-group list-group-flush small mb-3">
             {% for exp in parsed_data.experience %}
               <div class="list-group-item px-0 py-2">
                 <strong class="text-dark d-block">{{ exp.role }}</strong>
                 <span class="text-muted">{{ exp.details }}</span>
               </div>
+            {% else %}
+              <span class="text-muted">No internships or work experience section detected in uploaded resume.</span>
             {% endfor %}
           </div>
         </div>
 
         <div>
-          <h6 class="fw-bold text-muted small text-uppercase mb-2">Certifications & Achievements:</h6>
+          <h6 class="fw-bold text-muted small text-uppercase mb-2">Certifications &amp; Achievements ({{ parsed_data.certifications|length }}):</h6>
           <div class="d-flex flex-wrap gap-2">
             {% for cert in parsed_data.certifications %}
               <span class="badge bg-light text-dark border p-2 small">
                 <i class="bi bi-award-fill text-warning me-1"></i> {{ cert }}
               </span>
+            {% else %}
+              <span class="text-muted small">No certifications section detected in uploaded resume.</span>
             {% endfor %}
           </div>
         </div>

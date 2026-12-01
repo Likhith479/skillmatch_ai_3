@@ -1,4 +1,5 @@
 import os
+import re
 import json
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, g
 from werkzeug.utils import secure_filename
@@ -13,7 +14,8 @@ from app.services.company_intelligence import CompanyIntelligenceService
 resume_bp = Blueprint('resume', __name__)
 
 def allowed_file(filename):
-    return '.' in filename and filename.rsplit('.', 1)[1].lower() in current_app.config['ALLOWED_EXTENSIONS']
+    allowed = current_app.config.get('ALLOWED_EXTENSIONS', {'pdf', 'txt'})
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed
 
 @resume_bp.route('/')
 @login_required
@@ -48,6 +50,7 @@ def upload():
             return redirect(url_for('resume.index'))
 
         filename = secure_filename(f"resume_{student.id}_{file.filename}")
+        os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
         file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
         file.save(file_path)
         saved_filename = filename
@@ -58,9 +61,14 @@ def upload():
             flash(f'Error extracting text from resume: {str(e)}', 'danger')
             return redirect(url_for('resume.index'))
 
+        if not extracted_text.strip() and filename.lower().endswith('.pdf'):
+            flash('Could not extract selectable text from this PDF (it may be a scanned image). Please upload a text-based PDF/TXT or paste your resume text.', 'warning')
+            return redirect(url_for('resume.index'))
+
     elif resume_text_input:
         extracted_text = resume_text_input
         saved_filename = f"manual_paste_{student.id}.txt"
+        os.makedirs(current_app.config['UPLOAD_FOLDER'], exist_ok=True)
         file_path = os.path.join(current_app.config['UPLOAD_FOLDER'], saved_filename)
         with open(file_path, 'w', encoding='utf-8') as f:
             f.write(extracted_text)
@@ -69,7 +77,7 @@ def upload():
         return redirect(url_for('resume.index'))
 
     if len(extracted_text.strip()) < 50:
-        flash('Extracted resume text is too short. Please provide a complete resume document.', 'warning')
+        flash('Extracted resume text is too short (< 50 characters). Please provide a complete resume document.', 'warning')
         return redirect(url_for('resume.index'))
 
     # Run AI Resume Parser
@@ -80,13 +88,13 @@ def upload():
     student.resume_extracted_text = extracted_text
     student.resume_parsed_data = json.dumps(parsed_result)
 
-    # Sync Education & Handle details if extracted
+    # Sync Education & Handle details ONLY when genuinely detected (never overwrite with fake defaults)
     edu = parsed_result.get('education', {})
-    if edu.get('institution') and student.college == 'Engineering College':
+    if edu.get('institution') and edu.get('institution') != 'Not detected' and student.college in ('Engineering College', 'Not detected', 'National Institute of Technology', None, ''):
         student.college = edu['institution']
     if edu.get('graduation_year'):
         student.graduation_year = edu['graduation_year']
-    if edu.get('cgpa'):
+    if edu.get('cgpa') is not None:
         student.cgpa = edu['cgpa']
 
     extracted_handles = ProfileIntegrationService.extract_handles_from_resume(extracted_text)
@@ -97,20 +105,67 @@ def upload():
     if extracted_handles.get('linkedin_url') and not student.linkedin_url:
         student.linkedin_url = extracted_handles['linkedin_url']
 
-    # Sync extracted skills into student_skills table
+    # Sync extracted skills into student_skills table with safe alias matching
     all_extracted_skills = parsed_result.get('all_skills', [])
     skills_in_db = Skill.query.all()
     skills_lookup = {s.name.lower().strip(): s for s in skills_in_db}
 
+    skill_aliases = {
+        'c': 'c',
+        'c++': 'c++',
+        'dsa': 'data structures & algorithms',
+        'data structures': 'data structures & algorithms',
+        'algorithms': 'data structures & algorithms',
+        'dbms': 'dbms & sql queries',
+        'os': 'operating systems',
+        'operating systems': 'operating systems',
+        'oops': 'object-oriented programming (oops)',
+        'object oriented programming': 'object-oriented programming (oops)',
+        'networking': 'computer networks',
+        'react': 'react.js',
+        'node.js': 'node.js & express',
+        'nodejs': 'node.js & express',
+        'express': 'node.js & express',
+        'express.js': 'node.js & express',
+        'html5': 'html5 & css3',
+        'html': 'html5 & css3',
+        'css3': 'html5 & css3',
+        'css': 'html5 & css3',
+        'bootstrap': 'bootstrap 5',
+        'postgres': 'postgresql',
+        'aws': 'aws cloud fundamentals',
+        'ml': 'machine learning algorithms',
+        'machine learning': 'machine learning algorithms',
+        'deep learning': 'deep learning & neural networks',
+        'nlp': 'natural language processing (nlp)',
+        'natural language processing': 'natural language processing (nlp)',
+        'pandas': 'data analysis & pandas',
+        'numpy': 'data analysis & pandas',
+        'cybersecurity': 'cybersecurity fundamentals',
+        'rest api': 'rest api design & testing',
+        'api testing': 'software testing & qa',
+        'unit testing': 'software testing & qa',
+        'github': 'git & github',
+        'git': 'git & github',
+        'linux': 'linux & shell scripting',
+        'agile': 'software engineering & sdlc',
+        'scrum': 'software engineering & sdlc',
+        'software engineering': 'software engineering & sdlc',
+        'ci/cd': 'ci/cd pipelines',
+        'problem solving': 'problem solving & analytical thinking',
+        'communication': 'technical communication',
+    }
+
     new_skills_added = 0
     for sk_name in all_extracted_skills:
         sk_key = sk_name.lower().strip()
-        matched_sk = skills_lookup.get(sk_key)
+        canonical_key = skill_aliases.get(sk_key, sk_key)
+        matched_sk = skills_lookup.get(canonical_key)
 
-        # Fallback fuzzy substring matching for skills
-        if not matched_sk:
+        # Whole-token fallback ONLY for specific multi-character names (prevents 'c' matching 'javascript')
+        if not matched_sk and len(sk_key) >= 4:
             for db_k, db_obj in skills_lookup.items():
-                if db_k in sk_key or sk_key in db_k:
+                if re.search(rf'(?<!\w){re.escape(sk_key)}(?!\w)', db_k):
                     matched_sk = db_obj
                     break
 
@@ -127,6 +182,32 @@ def upload():
                 )
                 db.session.add(new_ss)
                 new_skills_added += 1
+
+    db.session.flush()
+
+    # Keep career readiness score immediately synchronized for navbar & reports
+    target_role = student.target_role or JobRole.query.first()
+    if target_role:
+        refreshed_skills = StudentSkill.query.filter_by(student_id=student.id).all()
+        skills_map = {ss.skill.name: {
+            'self_rating': ss.self_rating,
+            'validated_rating': ss.validated_rating,
+            'is_validated': ss.is_validated
+        } for ss in refreshed_skills}
+        role_skills_list = [{
+            'name': rs.skill.name,
+            'importance': rs.importance,
+            'required_proficiency': rs.required_proficiency,
+            'weight': rs.weight
+        } for rs in target_role.role_skills]
+        m_res = SkillMatcher().compute_match(
+            candidate_text=f"{student.bio or ''} {extracted_text}",
+            student_skills_map=skills_map,
+            role_title=target_role.title,
+            role_description=target_role.description or "",
+            role_skills_list=role_skills_list
+        )
+        student.career_readiness_score = m_res['match_score']
 
     db.session.commit()
 
@@ -170,6 +251,8 @@ def results():
         role_description=target_role.description if target_role else "",
         role_skills_list=role_skills_list
     )
+    student.career_readiness_score = match_result['match_score']
+    db.session.commit()
 
     # Perform ATS Audit (including target role keyword check) & GitHub/LeetCode Evaluation
     role_skill_names = [rs['name'] for rs in role_skills_list]
