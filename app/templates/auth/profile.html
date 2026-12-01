@@ -111,6 +111,21 @@
             </div>
           </div>
 
+          <div class="row g-3 mb-3">
+            <div class="col-md-4">
+              <label for="github_username" class="form-label fw-semibold small text-muted"><i class="bi bi-github"></i> GitHub Username</label>
+              <input type="text" class="form-control" id="github_username" name="github_username" placeholder="e.g. Likhith479" value="{{ student.github_username if student and student.github_username else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label for="leetcode_username" class="form-label fw-semibold small text-muted"><i class="bi bi-code-slash"></i> LeetCode Handle</label>
+              <input type="text" class="form-control" id="leetcode_username" name="leetcode_username" placeholder="e.g. your_handle" value="{{ student.leetcode_username if student and student.leetcode_username else '' }}">
+            </div>
+            <div class="col-md-4">
+              <label for="linkedin_url" class="form-label fw-semibold small text-muted"><i class="bi bi-linkedin text-primary"></i> LinkedIn URL</label>
+              <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" placeholder="https://linkedin.com/in/..." value="{{ student.linkedin_url if student and student.linkedin_url else '' }}">
+            </div>
+          </div>
+
           <div class="mb-4">
             <label for="bio" class="form-label fw-semibold small text-muted">Professional Bio / Summary</label>
             <textarea class="form-control" id="bio" name="bio" rows="3">{{ student.bio if student else '' }}</textarea>

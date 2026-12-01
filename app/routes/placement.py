@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, jsonify, g
 from app.routes.auth import login_required
-from app.models import SkillAssessment, AssessmentQuestion, JobRole
+from app.models import db, SkillAssessment, AssessmentQuestion, JobRole, MockInterviewAttempt
 from app.ai.interview_simulator import InterviewSimulator
 
 placement_bp = Blueprint('placement', __name__)
@@ -107,6 +107,10 @@ Avoidance: Use Banker's algorithm to ensure the system remains in a safe state, 
         }
     ]
 
+    interview_history = []
+    if student:
+        interview_history = MockInterviewAttempt.query.filter_by(student_id=student.id).order_by(MockInterviewAttempt.created_at.desc()).limit(6).all()
+
     return render_template(
         'placement/index.html',
         student=student,
@@ -114,7 +118,8 @@ Avoidance: Use Banker's algorithm to ensure the system remains in a safe state, 
         assessments=assessments,
         mock_interviews=mock_interviews,
         aptitude_questions=aptitude_questions,
-        simulator_questions=InterviewSimulator.QUESTIONS
+        simulator_questions=InterviewSimulator.QUESTIONS,
+        interview_history=interview_history
     )
 
 @placement_bp.route('/simulator/evaluate', methods=['POST'])
@@ -125,4 +130,21 @@ def evaluate_interview_response():
     answer = data.get('answer', '')
 
     result = InterviewSimulator.evaluate_response(q_key, answer)
+
+    if g.student and len(answer.strip()) >= 15:
+        try:
+            att = MockInterviewAttempt(
+                student_id=g.student.id,
+                question_key=q_key,
+                question_title=result.get('question_title', q_key),
+                answer_text=answer.strip(),
+                score=int(result.get('score', 0)),
+                verdict=result.get('verdict', 'Evaluated')
+            )
+            db.session.add(att)
+            db.session.commit()
+            result['saved'] = True
+        except Exception:
+            db.session.rollback()
+
     return jsonify(result)

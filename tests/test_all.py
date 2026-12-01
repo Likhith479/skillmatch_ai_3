@@ -2,6 +2,8 @@ import unittest
 import json
 import os
 import sys
+import tempfile
+import shutil
 
 # Ensure project root is in sys.path
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
@@ -12,14 +14,21 @@ from app import create_app
 from app.models import (
     db, User, StudentProfile, Skill, StudentSkill, ValidatedSkill,
     Company, JobRole, RoleSkill, CompanyLink, SkillAssessment,
-    AssessmentQuestion, AssessmentAttempt, SkillUpgradeHistory
+    AssessmentQuestion, AssessmentAttempt, SkillUpgradeHistory,
+    MockInterviewAttempt, LearningResource, ensure_schema_upgrades
 )
 from app.ai.resume_parser import ResumeParser
 from app.ai.skill_matcher import SkillMatcher
 from app.ai.gap_analyzer import SkillGapAnalyzer
 from app.ai.simulator import CareerReadinessSimulator
 from app.ai.evaluator import AssessmentEvaluator
+from app.ai.ats_scorer import ATSScorer
+from app.ai.interview_simulator import InterviewSimulator
 from app.services.link_verifier import LinkVerificationEngine
+from app.services.certificate_service import CertificateService
+from app.services.company_intelligence import CompanyIntelligenceService
+from app.services.profile_integrations import ProfileIntegrationService
+from app.services.seed_data import seed_database
 
 class TestConfig:
     TESTING = True
@@ -122,6 +131,7 @@ class SkillMatchAITestSuite(unittest.TestCase):
     def tearDown(self):
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()
         self.ctx.pop()
 
     # 1. DATABASE & MODEL TESTS
@@ -335,6 +345,260 @@ class SkillMatchAITestSuite(unittest.TestCase):
         self.client.post('/auth/login', data={'email': 'testadmin@skillmatch.ai', 'password': 'Admin@123'})
         res_admin = self.client.get('/admin/')
         self.assertEqual(res_admin.status_code, 200)
+
+    # 10. REALISM FEATURE TESTS (ATS, SIMULATOR, CERTIFICATES, INTELLIGENCE, PROFILES, SANDBOX PERSISTENCE)
+    def test_ats_scorer_zero_metric_guard_and_target_keywords(self):
+        sparse_text = "Basic candidate seeking software role without numbers or portfolio links."
+        sparse_audit = ATSScorer.audit_resume(sparse_text, {}, target_role_skills=['Python', 'SQL', 'Docker'])
+        joined_strengths = " ".join(sparse_audit['strengths'])
+        self.assertNotIn("Included 0 quantifiable", joined_strengths)
+        self.assertIn("Docker", sparse_audit['missing_target_keywords'])
+
+        strong_text = """
+        Jane Doe | jane@example.com | +91-9876543210 | github.com/janedoe | linkedin.com/in/janedoe
+        EDUCATION: B.Tech CSE 2026
+        TECHNICAL SKILLS: Python, SQL, Flask, Docker, Redis, REST API, Algorithms
+        PROJECTS: Architected scalable payment service and reduced API latency by 45% across 10k req/s.
+        EXPERIENCE: Engineered automated CI/CD pipeline saving 8 hours per sprint.
+        CERTIFICATIONS: AWS Certified Developer
+        """
+        strong_audit = ATSScorer.audit_resume(strong_text, {'email': 'jane@example.com'}, target_role_skills=['Python', 'SQL', 'Docker'])
+        self.assertGreater(strong_audit['overall_score'], sparse_audit['overall_score'])
+        self.assertEqual(strong_audit['missing_target_keywords'], [])
+
+    def test_interview_simulator_tfidf_and_persistence(self):
+        brief = InterviewSimulator.evaluate_response('dsa_cycle', 'Use pointers')
+        self.assertEqual(brief['verdict'], 'Insufficient Depth')
+
+        detailed = InterviewSimulator.evaluate_response(
+            'backend_idempotency',
+            'Require a client UUID idempotency key stored in Redis or PostgreSQL to replay duplicate retry requests safely. '
+            'Use database atomic SQL transactions with SELECT FOR UPDATE row locks to eliminate race conditions, '
+            'and store currency as integer paise instead of float. This trades slightly higher write latency for zero double-spend failures.'
+        )
+        self.assertGreaterEqual(detailed['score'], 65)
+        self.assertGreater(detailed['tfidf_similarity'], 5.0)
+        self.assertIn('idempotency', detailed['matched_keywords'])
+
+        self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+        resp = self.client.post(
+            '/placement/simulator/evaluate',
+            json={'question_key': 'backend_idempotency', 'answer': 'Use idempotency key with Redis atomic lock and integer paise to prevent duplicate retry race conditions in O(1) lookup time.'}
+        )
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.get_json()
+        self.assertTrue(payload.get('saved'))
+        self.assertEqual(MockInterviewAttempt.query.filter_by(student_id=self.student.id).count(), 1)
+
+    def test_certificate_checksum_and_public_verify(self):
+        cert_id = CertificateService.generate_cert_id(1)
+        self.assertEqual(CertificateService.parse_cert_id(cert_id), 1)
+        # Tampered checksum must fail verification
+        tampered = cert_id[:-6] + 'AAAAAA'
+        self.assertIsNone(CertificateService.parse_cert_id(tampered))
+
+        qr_uri = CertificateService.generate_qr_data_uri(f"https://example.com/verify/{cert_id}")
+        self.assertTrue(qr_uri.startswith("data:image/png;base64,"))
+
+        # Lookup page & invalid cert IDs must not 500
+        res_lookup = self.client.get('/validation/verify')
+        self.assertEqual(res_lookup.status_code, 200)
+        res_invalid = self.client.get('/validation/verify/INVALID-123')
+        self.assertEqual(res_invalid.status_code, 404)
+        res_root_invalid = self.client.get('/verify/SM-CERT-2026-0001-BADBAD', follow_redirects=True)
+        self.assertEqual(res_root_invalid.status_code, 404)
+
+    def test_company_intelligence_19_employers_and_project_recommendations(self):
+        all_projects = CompanyIntelligenceService.get_all_projects()
+        slugs = {p['company_slug'] for p in all_projects}
+        for required_slug in ['flipkart', 'razorpay', 'google', 'microsoft', 'amazon', 'cognizant', 'cred-(dreamplug-tech)', 'paytm', 'jio', 'ibm', 'capgemini']:
+            self.assertIn(required_slug, slugs)
+
+        rec = CompanyIntelligenceService.recommend_for_student(
+            company_slug='cred-(dreamplug-tech)',
+            company_name='CRED',
+            role_title='Backend Developer',
+            missing_skills=[{'name': 'Redis'}, {'name': 'SQL'}],
+            partial_skills=[{'name': 'Docker'}]
+        )
+        self.assertIn('recommended_project', rec)
+        self.assertIn('focus_area', rec)
+        self.assertIn('ctc_range', rec)
+        self.assertTrue(rec['recommended_project'].get('title'))
+
+        res_proj = self.client.get('/companies/projects')
+        self.assertEqual(res_proj.status_code, 200)
+        self.assertIn(b'CRED', res_proj.data)
+
+    def test_profile_integration_honest_defaults_and_handle_extraction(self):
+        gh_empty = ProfileIntegrationService.get_github_metrics("")
+        self.assertEqual(gh_empty['status_mode'], 'NOT_LINKED')
+        self.assertEqual(gh_empty['public_repos'], 0)
+        self.assertFalse(gh_empty['is_verified'])
+
+        lc_empty = ProfileIntegrationService.get_leetcode_metrics(None)
+        self.assertEqual(lc_empty['status_mode'], 'NOT_LINKED')
+        self.assertEqual(lc_empty['total_solved'], 0)
+
+        handles = ProfileIntegrationService.extract_handles_from_resume(
+            "Links: https://github.com/Likhith479 | https://leetcode.com/u/likhith_dsa | https://linkedin.com/in/likhith-n"
+        )
+        self.assertEqual(handles['github'], 'Likhith479')
+        self.assertEqual(handles['leetcode'], 'likhith_dsa')
+        self.assertIn('linkedin.com/in/likhith-n', handles['linkedin_url'])
+
+    def test_coding_and_sql_sandbox_submit_certification(self):
+        code_ass = SkillAssessment(
+            title='Python Lab Test',
+            skill_id=self.skill_docker.id,
+            category='Languages',
+            assessment_type='python_code',
+            target_proficiency=4,
+            passing_percentage=70.0
+        )
+        sql_ass = SkillAssessment(
+            title='SQL Lab Test',
+            skill_id=self.skill_sql.id,
+            category='Databases',
+            assessment_type='sql_query',
+            target_proficiency=4,
+            passing_percentage=70.0
+        )
+        db.session.add_all([code_ass, sql_ass])
+        db.session.flush()
+
+        q_code = AssessmentQuestion(
+            assessment_id=code_ass.id,
+            question_text='Write add(a, b)',
+            question_type='python_code',
+            test_cases_json=json.dumps([{"function_name": "add", "inputs": [2, 3], "expected": 5}]),
+            marks=5
+        )
+        q_sql = AssessmentQuestion(
+            assessment_id=sql_ass.id,
+            question_text='Filter engineers above 80k',
+            question_type='sql_query',
+            solution_code="SELECT name, salary FROM employees WHERE department = 'Engineering' AND salary > 80000 ORDER BY salary DESC;",
+            marks=5
+        )
+        db.session.add_all([q_code, q_sql])
+        db.session.commit()
+
+        self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+
+        # Submit Python Coding Challenge
+        res_code = self.client.post('/validation/code-runner', json={
+            'code': 'def add(a, b):\n    return a + b',
+            'assessment_id': code_ass.id,
+            'submit': True
+        })
+        self.assertEqual(res_code.status_code, 200)
+        code_data = res_code.get_json()
+        self.assertTrue(code_data['submitted'])
+        self.assertTrue(code_data['passed'])
+        self.assertIn('cert_id', code_data)
+
+        # Verify generated certificate route & public verify endpoint
+        res_cert = self.client.get(code_data['certificate_url'])
+        self.assertEqual(res_cert.status_code, 200)
+        res_pub_v = self.client.get(f"/verify/{code_data['cert_id']}", follow_redirects=True)
+        self.assertEqual(res_pub_v.status_code, 200)
+        self.assertIn(code_data['cert_id'].encode(), res_pub_v.data)
+
+        # Submit SQL Challenge
+        res_sql = self.client.post('/validation/sql-runner', json={
+            'query': "SELECT name, salary FROM employees WHERE department = 'Engineering' AND salary > 80000 ORDER BY salary DESC;",
+            'assessment_id': sql_ass.id,
+            'submit': True
+        })
+        self.assertEqual(res_sql.status_code, 200)
+        sql_data = res_sql.get_json()
+        self.assertTrue(sql_data['submitted'])
+        self.assertTrue(sql_data['passed'])
+
+    def test_tpo_admin_export_filters_and_link_reporting(self):
+        self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+        link = CompanyLink.query.filter_by(company_id=self.comp.id).first()
+        res_flag = self.client.post(f'/companies/links/{link.id}/report', data={'issue_type': '404 / Dead Link'}, follow_redirects=True)
+        self.assertEqual(res_flag.status_code, 200)
+        db.session.refresh(link)
+        self.assertEqual(link.status, 'NEEDS REVIEW')
+
+        self.client.get('/auth/logout')
+        self.client.post('/auth/login', data={'email': 'testadmin@skillmatch.ai', 'password': 'Admin@123'})
+
+        # Admin index should show flagged queue and CSV filter form
+        res_idx = self.client.get('/admin/')
+        self.assertEqual(res_idx.status_code, 200)
+        self.assertIn(b'Flagged by student', res_idx.data)
+
+        # CSV Export with matching CGPA filter includes Test Student
+        res_csv_in = self.client.get('/admin/export/eligible-students?min_cgpa=8.0')
+        self.assertEqual(res_csv_in.status_code, 200)
+        self.assertIn('text/csv', res_csv_in.content_type)
+        self.assertIn(b'Test Student', res_csv_in.data)
+
+        # CSV Export with higher CGPA filter excludes CGPA 8.5
+        res_csv_out = self.client.get('/admin/export/eligible-students?min_cgpa=9.5')
+        self.assertEqual(res_csv_out.status_code, 200)
+        self.assertNotIn(b'Test Student', res_csv_out.data)
+
+    def test_resume_upload_and_results_rendering(self):
+        tmp_uploads = tempfile.mkdtemp()
+        self.app.config['UPLOAD_FOLDER'] = tmp_uploads
+        try:
+            self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+            sample_resume = (
+                "Alex Kumar | alex@test.dev | +91-9876543210\n"
+                "GitHub: https://github.com/alexdemo | LinkedIn: https://linkedin.com/in/alexdemo\n"
+                "EDUCATION: B.Tech CSE 2026, CGPA 8.9\n"
+                "TECHNICAL SKILLS: Python, SQL, Flask, Git\n"
+                "PROJECTS: Built REST API handling 5k req/s and reduced p95 latency by 35%.\n"
+                "EXPERIENCE: Backend Intern\n"
+            )
+            res = self.client.post('/resume/upload', data={'resume_text': sample_resume}, follow_redirects=True)
+            self.assertEqual(res.status_code, 200)
+            self.assertIn(b'ATS Resume Screener Score', res.data)
+            self.assertIn(b'Project &amp; Area Recommended to Get Hired', res.data)
+            self.assertIn(b'+ Add "Docker"', res.data)
+        finally:
+            shutil.rmtree(tmp_uploads, ignore_errors=True)
+
+
+class FreshDatabaseSeedTest(unittest.TestCase):
+    def test_fresh_db_seed_and_schema_upgrade_idempotent(self):
+        class FreshConfig:
+            TESTING = True
+            SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'
+            SQLALCHEMY_TRACK_MODIFICATIONS = False
+            SECRET_KEY = 'fresh-seed-secret'
+            UPLOAD_FOLDER = os.path.join(PROJECT_ROOT, 'app', 'static', 'uploads')
+            WTF_CSRF_ENABLED = False
+
+        fresh_app = create_app(FreshConfig)
+        ctx = fresh_app.app_context()
+        ctx.push()
+        try:
+            ensure_schema_upgrades()
+            seed_database()
+            # Calling twice verifies idempotency
+            seed_database()
+
+            self.assertGreaterEqual(Company.query.count(), 19)
+            self.assertGreaterEqual(JobRole.query.count(), 10)
+            self.assertGreaterEqual(Skill.query.count(), 40)
+            self.assertGreaterEqual(LearningResource.query.count(), 35)
+            self.assertGreaterEqual(SkillAssessment.query.count(), 6)
+            self.assertGreaterEqual(AssessmentAttempt.query.count(), 2)
+            cred_comp = Company.query.filter_by(slug='cred-(dreamplug-tech)').first()
+            self.assertIsNotNone(cred_comp)
+            cred_web = CompanyLink.query.filter_by(company_id=cred_comp.id, link_type='website').first()
+            self.assertEqual(cred_web.status, 'VERIFIED')
+        finally:
+            db.session.remove()
+            db.drop_all()
+            db.engine.dispose()
+            ctx.pop()
 
 if __name__ == '__main__':
     unittest.main()

@@ -22,7 +22,7 @@ class LinkVerificationEngine:
         'microsoft': ['microsoft.com', 'careers.microsoft.com'],
         'amazon': ['amazon.jobs', 'amazon.com'],
         'google': ['careers.google.com', 'google.com'],
-        'cognizant': ['cognizant.com', 'careers.cognizant.com'],
+        'cognizant': ['cognizant.com', 'careers.cognizant.com', 'app.joinsuperset.com'],
         'flipkart': ['flipkart.com', 'careers.flipkart.com', 'flipkartcareers.com'],
         'swiggy': ['swiggy.com', 'careers.swiggy.com'],
         'razorpay': ['razorpay.com', 'careers.razorpay.com'],
@@ -32,7 +32,8 @@ class LinkVerificationEngine:
         'paytm': ['paytm.com', 'careers.paytm.com'],
         'jio': ['jio.com', 'careers.jio.com'],
         'ola': ['olacabs.com', 'careers.olacabs.com'],
-        'cred': ['cred.club', 'careers.cred.club']
+        'cred': ['cred.club', 'careers.cred.club'],
+        'cred-(dreamplug-tech)': ['cred.club', 'careers.cred.club']
     }
 
     UNAVAILABLE_INTERVIEW_NOTICE = "Interview information is provided to shortlisted candidates through official recruitment communication."
@@ -67,12 +68,19 @@ class LinkVerificationEngine:
 
         # Domain ownership check
         is_official_domain = False
-        if company_slug and company_slug.lower() in cls.OFFICIAL_COMPANY_DOMAINS:
-            valid_domains = cls.OFFICIAL_COMPANY_DOMAINS[company_slug.lower()]
-            for vd in valid_domains:
-                if hostname == vd or hostname.endswith('.' + vd):
-                    is_official_domain = True
-                    break
+        if company_slug:
+            slug_l = company_slug.lower()
+            valid_domains = cls.OFFICIAL_COMPANY_DOMAINS.get(slug_l)
+            if not valid_domains:
+                for k, doms in cls.OFFICIAL_COMPANY_DOMAINS.items():
+                    if slug_l == k or slug_l.startswith(k + '-') or slug_l.startswith(k + '('):
+                        valid_domains = doms
+                        break
+            if valid_domains:
+                for vd in valid_domains:
+                    if hostname == vd or hostname.endswith('.' + vd):
+                        is_official_domain = True
+                        break
 
         # Accessibility Check (with low timeout to prevent blocking)
         status_code = 0

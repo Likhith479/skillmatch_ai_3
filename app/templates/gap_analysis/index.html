@@ -109,7 +109,7 @@
 
   <!-- Qualified Skills Reference -->
   {% if match_result.matched_skills %}
-    <div class="card-modern p-4">
+    <div class="card-modern p-4 mb-4">
       <h6 class="fw-bold text-dark mb-3"><i class="bi bi-check-circle-fill text-success me-2"></i>Qualified Skills (Met at Target Proficiency)</h6>
       <div class="d-flex flex-wrap gap-2">
         {% for s in match_result.matched_skills %}
@@ -121,6 +121,54 @@
             </div>
           </div>
         {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- HIGH-IMPACT PROJECT & ENGINEERING AREA TO CLOSE GAPS & GET HIRED -->
+  {% if project_recommendation %}
+    {% set rec = project_recommendation.recommended_project %}
+    <div class="card-modern p-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
+            <i class="bi bi-rocket-takeoff-fill me-1"></i> Gap-Closing Project Area Blueprint
+          </span>
+          <h4 class="fw-bold text-dark mb-0">Recommended Project to Close Gaps & Get Hired</h4>
+          <p class="text-muted small mb-0">
+            Tailored for <strong>{{ selected_role.title }}</strong>{% if target_company %} at <strong>{{ target_company.name }}</strong>{% endif %} &bull; Target Area: <span class="text-primary fw-semibold">{{ project_recommendation.focus_area }}</span>
+          </p>
+        </div>
+        <a href="{{ url_for('companies.projects') }}" class="btn btn-outline-custom btn-sm">
+          Explore Full Catalog &rarr;
+        </a>
+      </div>
+
+      {% if project_recommendation.closes_gaps %}
+        <div class="mb-3 d-flex flex-wrap align-items-center gap-2 small">
+          <strong class="text-success"><i class="bi bi-patch-check-fill me-1"></i> Directly Bridges Your Deficits:</strong>
+          {% for gname in project_recommendation.closes_gaps %}
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">{{ gname }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="p-3 bg-white rounded-3 border">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+          <div>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">{{ rec.target_domain }}</span>
+            <h5 class="fw-bold text-dark mb-0">{{ rec.title }}</h5>
+          </div>
+          <code class="text-primary small p-1 bg-light rounded border">{{ rec.tech_stack }}</code>
+        </div>
+        <p class="small text-muted mb-3">{{ rec.recruiter_appeal }}</p>
+
+        {% if rec.resume_bullet %}
+          <div class="p-2 bg-success bg-opacity-10 rounded border border-success border-opacity-25 small mb-2">
+            <strong class="text-success d-block"><i class="bi bi-file-earmark-check me-1"></i> ATS Resume Bullet Template (After Building):</strong>
+            <span class="text-dark font-monospace" style="font-size: 0.78rem;">"{{ rec.resume_bullet }}"</span>
+          </div>
+        {% endif %}
       </div>
     </div>
   {% endif %}

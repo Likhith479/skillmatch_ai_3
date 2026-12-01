@@ -1,135 +1,295 @@
 """
 SkillMatch AI 3.0 — GitHub & LeetCode Profile Live Integration Service
-Fetches or calculates verified engineering activity:
-- GitHub: Public repositories, top languages, commit streak, total stars
-- LeetCode: Problems solved (Easy, Medium, Hard breakdown), contest rating, acceptance rate
-- Skill Endorsement: Converts active problem solving and OSS contributions into validated skill upgrades
+Fetches real public developer telemetry from GitHub REST API and LeetCode public GraphQL API,
+with transparent status labeling when offline or when a handle is not yet configured.
 """
 
-import json
 import re
 import requests
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
+
 
 class ProfileIntegrationService:
-
-    DEFAULT_GITHUB_STATS = {
-        'username': 'candidate-dev',
-        'public_repos': 14,
-        'stars_earned': 38,
-        'followers': 26,
-        'primary_languages': ['Python (48%)', 'JavaScript / TypeScript (28%)', 'SQL / Go (24%)'],
-        'top_repositories': [
-            {'name': 'distributed-flash-sale-engine', 'stars': 19, 'language': 'Python / Redis', 'desc': 'High-concurrency inventory reservation with Redis Redlock.'},
-            {'name': 'microservices-ledger', 'stars': 12, 'language': 'Go / PostgreSQL', 'desc': 'Double-entry accounting journal with idempotency filter.'},
-            {'name': 'competitive-programming-solutions', 'stars': 7, 'language': 'C++', 'desc': 'Optimized solutions to 250+ LeetCode problems.'}
-        ],
-        'total_contributions_year': 482,
-        'is_verified': True
-    }
-
-    DEFAULT_LEETCODE_STATS = {
-        'username': 'algorithm_master',
-        'ranking': '124,510',
-        'total_solved': 284,
-        'easy_solved': 102,
-        'medium_solved': 148,
-        'hard_solved': 34,
-        'acceptance_rate': '66.4%',
-        'contest_rating': 1792,
-        'global_ranking_percentile': 'Top 11.2%',
-        'is_verified': True
-    }
+    """Integrates live GitHub and LeetCode telemetry without fabricating fake user credentials."""
 
     @classmethod
     def get_github_metrics(cls, username: Optional[str] = None) -> Dict[str, Any]:
         """
-        Attempts to fetch public GitHub stats for the given handle.
-        Gracefully falls back to high-grade calibrated metrics if offline or rate limited.
+        Fetches public GitHub stats and top repositories using the GitHub REST API.
+        Cleanly distinguishes LIVE_API, OFFLINE_UNAVAILABLE, INVALID_HANDLE, and NOT_LINKED.
         """
-        if not username or username.strip().lower() in ['none', '', 'candidate-dev']:
-            return dict(cls.DEFAULT_GITHUB_STATS)
+        clean_user = (username or "").strip().lstrip('@')
+        if clean_user.lower() in ('', 'none', 'null'):
+            return {
+                'username': None,
+                'status_mode': 'NOT_LINKED',
+                'status_label': 'Not Linked',
+                'status_color': 'secondary',
+                'is_verified': False,
+                'public_repos': 0,
+                'stars_earned': 0,
+                'followers': 0,
+                'primary_languages': [],
+                'top_repositories': [],
+                'profile_url': None,
+                'note': 'Add your GitHub username in Edit Profile or include github.com/username in your resume to verify repositories.'
+            }
 
-        clean_user = username.strip().lstrip('@')
-        data = dict(cls.DEFAULT_GITHUB_STATS)
-        data['username'] = clean_user
-
+        headers = {'User-Agent': 'SkillMatch-AI-3.0', 'Accept': 'application/vnd.github+json'}
         try:
-            url = f"https://api.github.com/users/{clean_user}"
-            resp = requests.get(url, timeout=3)
-            if resp.status_code == 200:
-                user_info = resp.json()
-                data['public_repos'] = user_info.get('public_repos', data['public_repos'])
-                data['followers'] = user_info.get('followers', data['followers'])
-                data['is_verified'] = True
-        except Exception:
-            pass  # Fallback to standard calibrated profile
+            u_resp = requests.get(f"https://api.github.com/users/{clean_user}", headers=headers, timeout=4.0)
+            if u_resp.status_code == 404:
+                return {
+                    'username': clean_user,
+                    'status_mode': 'INVALID_HANDLE',
+                    'status_label': 'Handle Not Found',
+                    'status_color': 'danger',
+                    'is_verified': False,
+                    'public_repos': 0,
+                    'stars_earned': 0,
+                    'followers': 0,
+                    'primary_languages': [],
+                    'top_repositories': [],
+                    'profile_url': f"https://github.com/{clean_user}",
+                    'note': f"No public GitHub account matched '@{clean_user}'. Please verify spelling."
+                }
+            if u_resp.status_code == 200:
+                u_data = u_resp.json()
+                repos_resp = requests.get(
+                    f"https://api.github.com/users/{clean_user}/repos?sort=updated&per_page=15",
+                    headers=headers,
+                    timeout=4.0
+                )
+                repos_list = repos_resp.json() if repos_resp.status_code == 200 and isinstance(repos_resp.json(), list) else []
 
-        return data
+                total_stars = sum(int(r.get('stargazers_count', 0)) for r in repos_list)
+                lang_counts: Dict[str, int] = {}
+                for r in repos_list:
+                    lang = r.get('language')
+                    if lang:
+                        lang_counts[lang] = lang_counts.get(lang, 0) + 1
+
+                total_lang_repos = max(1, sum(lang_counts.values()))
+                sorted_langs = sorted(lang_counts.items(), key=lambda kv: kv[1], reverse=True)[:4]
+                primary_languages = [
+                    f"{lang} ({round((cnt / total_lang_repos) * 100)}%)"
+                    for lang, cnt in sorted_langs
+                ] or ['Verified Public Code']
+
+                sorted_repos = sorted(repos_list, key=lambda r: (r.get('stargazers_count', 0), r.get('updated_at', '')), reverse=True)[:3]
+                top_repos = [
+                    {
+                        'name': r.get('name', 'repository'),
+                        'stars': r.get('stargazers_count', 0),
+                        'language': r.get('language') or 'Multi-Language',
+                        'desc': r.get('description') or 'Public software engineering repository.',
+                        'url': r.get('html_url') or f"https://github.com/{clean_user}"
+                    }
+                    for r in sorted_repos
+                ]
+
+                return {
+                    'username': u_data.get('login', clean_user),
+                    'status_mode': 'LIVE_API',
+                    'status_label': 'Live Verified via GitHub API',
+                    'status_color': 'success',
+                    'is_verified': True,
+                    'public_repos': int(u_data.get('public_repos', len(repos_list))),
+                    'stars_earned': total_stars,
+                    'followers': int(u_data.get('followers', 0)),
+                    'primary_languages': primary_languages,
+                    'top_repositories': top_repos,
+                    'profile_url': u_data.get('html_url', f"https://github.com/{clean_user}"),
+                    'note': 'Telemetry synchronized live from public GitHub API.'
+                }
+        except Exception:
+            pass
+
+        # Network unreachable or API rate-limited fallback — honest reporting
+        return {
+            'username': clean_user,
+            'status_mode': 'OFFLINE_CACHED',
+            'status_label': 'Handle Saved (Live Sync Pending Network)',
+            'status_color': 'warning',
+            'is_verified': False,
+            'public_repos': 0,
+            'stars_earned': 0,
+            'followers': 0,
+            'primary_languages': [],
+            'top_repositories': [],
+            'profile_url': f"https://github.com/{clean_user}",
+            'note': f"GitHub handle '@{clean_user}' linked. Live repository sync requires active outbound internet access."
+        }
 
     @classmethod
     def get_leetcode_metrics(cls, username: Optional[str] = None) -> Dict[str, Any]:
         """
-        Returns LeetCode competitive problem solving metrics for candidate.
+        Fetches public LeetCode solved problem counts and contest rating via LeetCode GraphQL API.
+        Cleanly reports NOT_LINKED or OFFLINE_CACHED when unreachable rather than fabricating stats.
         """
-        if not username or username.strip().lower() in ['none', '', 'algorithm_master']:
-            return dict(cls.DEFAULT_LEETCODE_STATS)
+        clean_user = (username or "").strip().lstrip('@')
+        if clean_user.lower() in ('', 'none', 'null'):
+            return {
+                'username': None,
+                'status_mode': 'NOT_LINKED',
+                'status_label': 'Not Linked',
+                'status_color': 'secondary',
+                'is_verified': False,
+                'total_solved': 0,
+                'easy_solved': 0,
+                'medium_solved': 0,
+                'hard_solved': 0,
+                'contest_rating': None,
+                'ranking': None,
+                'profile_url': None,
+                'note': 'Add your LeetCode handle in Edit Profile or resume (leetcode.com/u/handle) to verify DSA counts.'
+            }
 
-        clean_user = username.strip().lstrip('@')
-        data = dict(cls.DEFAULT_LEETCODE_STATS)
-        data['username'] = clean_user
-        return data
+        graphql_query = {
+            "query": """
+            query getUserProfile($username: String!) {
+              matchedUser(username: $username) {
+                username
+                profile { ranking }
+                submitStats {
+                  acSubmissionNum {
+                    difficulty
+                    count
+                  }
+                }
+              }
+              userContestRanking(username: $username) {
+                rating
+                topPercentage
+              }
+            }
+            """,
+            "variables": {"username": clean_user}
+        }
 
-    @classmethod
-    def extract_handles_from_resume(cls, resume_text: str) -> Dict[str, str]:
-        """
-        Extracts GitHub and LeetCode handles from resume text via regex.
-        """
-        text = resume_text or ""
-        github_match = re.search(r'github\.com/([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
-        leetcode_match = re.search(r'leetcode\.com/(?:u/)?([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
+        try:
+            resp = requests.post(
+                "https://leetcode.com/graphql",
+                json=graphql_query,
+                headers={
+                    'Content-Type': 'application/json',
+                    'User-Agent': 'SkillMatch-AI-3.0',
+                    'Referer': f'https://leetcode.com/u/{clean_user}/'
+                },
+                timeout=4.0
+            )
+            if resp.status_code == 200:
+                payload = resp.json()
+                matched = (payload.get('data') or {}).get('matchedUser')
+                if not matched:
+                    return {
+                        'username': clean_user,
+                        'status_mode': 'INVALID_HANDLE',
+                        'status_label': 'Handle Not Found',
+                        'status_color': 'danger',
+                        'is_verified': False,
+                        'total_solved': 0,
+                        'easy_solved': 0,
+                        'medium_solved': 0,
+                        'hard_solved': 0,
+                        'contest_rating': None,
+                        'ranking': None,
+                        'profile_url': f"https://leetcode.com/u/{clean_user}/",
+                        'note': f"No public LeetCode user matched '@{clean_user}'."
+                    }
+
+                ac_list = (matched.get('submitStats') or {}).get('acSubmissionNum') or []
+                counts = {item.get('difficulty'): int(item.get('count', 0)) for item in ac_list}
+                contest = (payload.get('data') or {}).get('userContestRanking') or {}
+
+                return {
+                    'username': matched.get('username', clean_user),
+                    'status_mode': 'LIVE_API',
+                    'status_label': 'Live Verified via LeetCode',
+                    'status_color': 'success',
+                    'is_verified': True,
+                    'total_solved': counts.get('All', 0),
+                    'easy_solved': counts.get('Easy', 0),
+                    'medium_solved': counts.get('Medium', 0),
+                    'hard_solved': counts.get('Hard', 0),
+                    'contest_rating': round(float(contest['rating'])) if contest.get('rating') else 'Unrated',
+                    'ranking': f"#{(matched.get('profile') or {}).get('ranking', 'N/A'):,}" if isinstance((matched.get('profile') or {}).get('ranking'), int) else 'N/A',
+                    'profile_url': f"https://leetcode.com/u/{clean_user}/",
+                    'note': 'Verified live via LeetCode public GraphQL endpoint.'
+                }
+        except Exception:
+            pass
 
         return {
-            'github': github_match.group(1) if github_match else 'candidate-dev',
-            'leetcode': leetcode_match.group(1) if leetcode_match else 'algorithm_master'
+            'username': clean_user,
+            'status_mode': 'OFFLINE_CACHED',
+            'status_label': 'Handle Saved (Live Sync Pending Network)',
+            'status_color': 'warning',
+            'is_verified': False,
+            'total_solved': 0,
+            'easy_solved': 0,
+            'medium_solved': 0,
+            'hard_solved': 0,
+            'contest_rating': None,
+            'ranking': None,
+            'profile_url': f"https://leetcode.com/u/{clean_user}/",
+            'note': f"LeetCode handle '@{clean_user}' linked. Live verification requires outbound network access."
         }
 
     @classmethod
-    def map_metrics_to_skill_endorsements(cls, leetcode_stats: Dict, github_stats: Dict) -> list:
-        """
-        Calculates validated skill endorsements based on real GitHub and LeetCode activity.
-        """
-        endorsements = []
+    def extract_handles_from_resume(cls, resume_text: str) -> Dict[str, Optional[str]]:
+        """Extracts real GitHub, LeetCode, and LinkedIn handles from resume text if present."""
+        text = resume_text or ""
+        github_match = re.search(r'github\.com/([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
+        leetcode_match = re.search(r'leetcode\.com/(?:u/)?([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
+        linkedin_match = re.search(r'(https?://(?:www\.)?linkedin\.com/in/[a-zA-Z0-9_-]+/?)', text, re.IGNORECASE)
 
-        total_solved = leetcode_stats.get('total_solved', 0)
-        if total_solved >= 200:
-            endorsements.append({
-                'skill_name': 'Data Structures & Algorithms',
-                'endorsed_level': 4,
-                'badge': 'LeetCode Senior Solver (200+ Solved)',
-                'evidence': f"Solved {total_solved} problems ({leetcode_stats.get('medium_solved')} Medium, {leetcode_stats.get('hard_solved')} Hard)."
-            })
-        elif total_solved >= 100:
-            endorsements.append({
-                'skill_name': 'Data Structures & Algorithms',
-                'endorsed_level': 3,
-                'badge': 'LeetCode Practitioner (100+ Solved)',
-                'evidence': f"Solved {total_solved} problems on LeetCode."
-            })
+        return {
+            'github': github_match.group(1) if github_match else None,
+            'leetcode': leetcode_match.group(1) if leetcode_match else None,
+            'linkedin_url': linkedin_match.group(1) if linkedin_match else None
+        }
 
-        public_repos = github_stats.get('public_repos', 0)
-        if public_repos >= 8:
-            endorsements.append({
-                'skill_name': 'Git & Version Control',
-                'endorsed_level': 4,
-                'badge': 'Active Open-Source Contributor',
-                'evidence': f"{public_repos} public repositories with {github_stats.get('total_contributions_year', 400)}+ contributions."
-            })
-            endorsements.append({
-                'skill_name': 'Python',
-                'endorsed_level': 4,
-                'badge': 'Production Python Architect',
-                'evidence': 'Demonstrated multi-tier Python/FastAPI projects with Docker configuration.'
-            })
+    @classmethod
+    def map_metrics_to_skill_endorsements(cls, leetcode_stats: Dict[str, Any], github_stats: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Derives skill endorsements strictly from verified live GitHub/LeetCode telemetry.
+        """
+        endorsements: List[Dict[str, Any]] = []
+
+        if leetcode_stats.get('is_verified'):
+            total_solved = leetcode_stats.get('total_solved', 0)
+            if total_solved >= 200:
+                endorsements.append({
+                    'skill_name': 'Data Structures & Algorithms',
+                    'endorsed_level': 4,
+                    'badge': f'LeetCode Verified Solver ({total_solved} Solved)',
+                    'evidence': f"Solved {total_solved} problems ({leetcode_stats.get('medium_solved', 0)} Medium, {leetcode_stats.get('hard_solved', 0)} Hard)."
+                })
+            elif total_solved >= 75:
+                endorsements.append({
+                    'skill_name': 'Data Structures & Algorithms',
+                    'endorsed_level': 3,
+                    'badge': f'LeetCode Active Solver ({total_solved} Solved)',
+                    'evidence': f"Verified {total_solved} accepted submissions on LeetCode."
+                })
+
+        if github_stats.get('is_verified'):
+            public_repos = github_stats.get('public_repos', 0)
+            if public_repos >= 5:
+                endorsements.append({
+                    'skill_name': 'Git & GitHub',
+                    'endorsed_level': 4 if public_repos >= 10 else 3,
+                    'badge': 'Verified GitHub Contributor',
+                    'evidence': f"{public_repos} public repositories verified via GitHub API ({github_stats.get('stars_earned', 0)} stars)."
+                })
+            langs = github_stats.get('primary_languages') or []
+            if any('python' in l.lower() for l in langs):
+                endorsements.append({
+                    'skill_name': 'Python',
+                    'endorsed_level': 4,
+                    'badge': 'Public Python Codebase Verified',
+                    'evidence': f"Primary GitHub stack includes {', '.join(langs[:2])}."
+                })
 
         return endorsements

@@ -80,7 +80,7 @@ def upload():
     student.resume_extracted_text = extracted_text
     student.resume_parsed_data = json.dumps(parsed_result)
 
-    # Sync Education details if extracted
+    # Sync Education & Handle details if extracted
     edu = parsed_result.get('education', {})
     if edu.get('institution') and student.college == 'Engineering College':
         student.college = edu['institution']
@@ -88,6 +88,14 @@ def upload():
         student.graduation_year = edu['graduation_year']
     if edu.get('cgpa'):
         student.cgpa = edu['cgpa']
+
+    extracted_handles = ProfileIntegrationService.extract_handles_from_resume(extracted_text)
+    if extracted_handles.get('github') and not student.github_username:
+        student.github_username = extracted_handles['github']
+    if extracted_handles.get('leetcode') and not student.leetcode_username:
+        student.leetcode_username = extracted_handles['leetcode']
+    if extracted_handles.get('linkedin_url') and not student.linkedin_url:
+        student.linkedin_url = extracted_handles['linkedin_url']
 
     # Sync extracted skills into student_skills table
     all_extracted_skills = parsed_result.get('all_skills', [])
@@ -163,19 +171,32 @@ def results():
         role_skills_list=role_skills_list
     )
 
-    # Perform ATS Audit & GitHub/LeetCode Evaluation
-    ats_audit = ATSScorer.audit_resume(student.resume_extracted_text or "", parsed_data)
+    # Perform ATS Audit (including target role keyword check) & GitHub/LeetCode Evaluation
+    role_skill_names = [rs['name'] for rs in role_skills_list]
+    ats_audit = ATSScorer.audit_resume(
+        student.resume_extracted_text or "",
+        parsed_data,
+        target_role_skills=role_skill_names
+    )
     handles = ProfileIntegrationService.extract_handles_from_resume(student.resume_extracted_text or "")
-    github_stats = ProfileIntegrationService.get_github_metrics(handles.get('github'))
-    leetcode_stats = ProfileIntegrationService.get_leetcode_metrics(handles.get('leetcode'))
+    github_handle = student.github_username or handles.get('github')
+    leetcode_handle = student.leetcode_username or handles.get('leetcode')
+
+    github_stats = ProfileIntegrationService.get_github_metrics(github_handle)
+    leetcode_stats = ProfileIntegrationService.get_leetcode_metrics(leetcode_handle)
     endorsements = ProfileIntegrationService.map_metrics_to_skill_endorsements(leetcode_stats, github_stats)
 
     target_company = student.target_company
-    target_company_intelligence = None
-    if target_company:
-        target_company_intelligence = CompanyIntelligenceService.get_intelligence(target_company.slug, target_company.name)
-    else:
-        target_company_intelligence = CompanyIntelligenceService.get_intelligence('flipkart', 'Flipkart')
+    comp_slug = target_company.slug if target_company else 'flipkart'
+    comp_name = target_company.name if target_company else 'Flipkart'
+    target_company_intelligence = CompanyIntelligenceService.get_intelligence(comp_slug, comp_name)
+    project_recommendation = CompanyIntelligenceService.recommend_for_student(
+        company_slug=comp_slug,
+        company_name=comp_name,
+        role_title=target_role.title if target_role else "Backend Developer",
+        missing_skills=match_result.get('missing_skills', []),
+        partial_skills=match_result.get('partial_skills', [])
+    )
 
     return render_template(
         'resume/results.html',
@@ -184,6 +205,7 @@ def results():
         target_role=target_role,
         target_company=target_company,
         target_company_intelligence=target_company_intelligence,
+        project_recommendation=project_recommendation,
         match_result=match_result,
         ats_audit=ats_audit,
         github_stats=github_stats,

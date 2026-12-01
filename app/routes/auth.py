@@ -164,6 +164,9 @@ def profile():
         target_role_id = request.form.get('target_role_id')
         target_company_id = request.form.get('target_company_id')
         preferred_location = request.form.get('preferred_location', '').strip()
+        github_username = request.form.get('github_username', '').strip().lstrip('@')
+        leetcode_username = request.form.get('leetcode_username', '').strip().lstrip('@')
+        linkedin_url = request.form.get('linkedin_url', '').strip()
         bio = request.form.get('bio', '').strip()
 
         if full_name:
@@ -176,6 +179,9 @@ def profile():
             student.target_role_id = int(target_role_id) if target_role_id else None
             student.target_company_id = int(target_company_id) if target_company_id else None
             student.preferred_location = preferred_location
+            student.github_username = github_username or None
+            student.leetcode_username = leetcode_username or None
+            student.linkedin_url = linkedin_url or None
             student.bio = bio
 
         db.session.commit()

@@ -8,7 +8,7 @@
     <div>
       <span class="badge bg-primary mb-1">Interactive Python Coding Challenge</span>
       <h3 class="fw-bold mb-0 text-dark">{{ assessment.title }}</h3>
-      <span class="text-muted small">Target Skill: {{ assessment.skill.name }} &bull; Pass Threshold: {{ assessment.passing_percentage }}%</span>
+      <span class="text-muted small">Target Skill: {{ assessment.skill.name }} &bull; Pass Threshold: {{ assessment.passing_percentage }}% &bull; Target Award: Level {{ assessment.target_proficiency }}/5</span>
     </div>
     <a href="{{ url_for('validation.index') }}" class="btn btn-outline-custom">Back to Assessments</a>
   </div>
@@ -18,29 +18,30 @@
     <div class="col-lg-5">
       <div class="card-modern h-100 p-4">
         <h5 class="fw-bold text-dark mb-3"><i class="bi bi-file-earmark-code text-primary me-2"></i>Problem Specification</h5>
-        <p class="text-dark">{{ question.question_text }}</p>
+        <p class="text-dark">{{ question.question_text if question else 'Write clean, optimized Python code to solve the problem.' }}</p>
 
-        <div class="p-3 bg-light rounded-3 mb-3 border">
-          <h6 class="fw-bold text-dark small mb-2">Example 1:</h6>
-          <pre class="mb-1 text-muted" style="font-size: 0.85rem;">Input: nums = [2, 7, 11, 15], target = 9
-Output: [0, 1]
-Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].</pre>
-        </div>
+        {% if examples %}
+          {% for ex in examples[:2] %}
+            <div class="p-3 bg-light rounded-3 mb-3 border">
+              <h6 class="fw-bold text-dark small mb-2">Example {{ loop.index }}:</h6>
+              <pre class="mb-0 text-muted" style="font-size: 0.85rem;">Function: {{ ex.function_name }}(*{{ ex.inputs }})
+Expected Output: {{ ex.expected }}</pre>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="p-3 bg-light rounded-3 mb-3 border">
+            <h6 class="fw-bold text-dark small mb-2">Example 1:</h6>
+            <pre class="mb-0 text-muted" style="font-size: 0.85rem;">Input: nums = [2, 7, 11, 15], target = 9
+Output: [0, 1]</pre>
+          </div>
+        {% endif %}
 
-        <div class="p-3 bg-light rounded-3 mb-3 border">
-          <h6 class="fw-bold text-dark small mb-2">Example 2:</h6>
-          <pre class="mb-0 text-muted" style="font-size: 0.85rem;">Input: nums = [3, 2, 4], target = 6
-Output: [1, 2]</pre>
-        </div>
-
-        <div class="p-3 bg-light rounded-3 border">
-          <h6 class="fw-bold text-dark small mb-1">Constraints:</h6>
-          <ul class="text-muted small mb-0 ps-3">
-            <li>2 &le; nums.length &le; 10<sup>4</sup></li>
-            <li>-10<sup>9</sup> &le; nums[i], target &le; 10<sup>9</sup></li>
-            <li>Only one valid answer exists.</li>
-          </ul>
-        </div>
+        {% if question and question.explanation %}
+          <div class="p-3 bg-light rounded-3 border">
+            <h6 class="fw-bold text-dark small mb-1"><i class="bi bi-lightbulb text-warning me-1"></i> Algorithmic Guidance:</h6>
+            <p class="text-muted small mb-0">{{ question.explanation }}</p>
+          </div>
+        {% endif %}
       </div>
     </div>
 
@@ -53,21 +54,28 @@ Output: [1, 2]</pre>
         </div>
 
         <div class="code-editor-box mb-3">
-          <textarea id="python-code-input" class="code-editor-textarea" spellcheck="false">{{ question.starter_code }}</textarea>
+          <textarea id="python-code-input" class="code-editor-textarea" spellcheck="false">{{ question.starter_code if question and question.starter_code else '' }}</textarea>
         </div>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <button id="btn-run-python-code" class="btn btn-primary-custom" data-assessment-id="{{ assessment.id }}">
-            <i class="bi bi-play-fill"></i> Run Code & Test Cases
-          </button>
-          <span class="text-muted small">Executes against automated test cases</span>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div class="d-flex flex-wrap gap-2">
+            <button id="btn-run-python-code" class="btn btn-outline-custom" data-assessment-id="{{ assessment.id }}">
+              <i class="bi bi-play-fill"></i> Run Code &amp; Test Cases
+            </button>
+            <button id="btn-submit-python-code" class="btn btn-primary-custom" data-assessment-id="{{ assessment.id }}">
+              <i class="bi bi-award-fill"></i> Submit &amp; Claim Certificate
+            </button>
+          </div>
+          <span class="text-muted small">Pass assertions to upgrade skill level</span>
         </div>
+
+        <div id="python-cert-banner" class="d-none"></div>
 
         <!-- Terminal Output -->
         <div>
           <h6 class="fw-bold small text-muted text-uppercase mb-1">Execution Sandbox Output:</h6>
           <div id="python-terminal-output" class="terminal-output">
-Click "Run Code & Test Cases" to compile and execute your solution against test assertions...
+Click "Run Code & Test Cases" to verify your logic, then click "Submit & Claim Certificate" to upgrade your validated skill level...
           </div>
         </div>
       </div>

@@ -64,7 +64,9 @@ class AssessmentEvaluator:
             'print': print, 'len': len, 'range': range, 'int': int, 'float': float,
             'str': str, 'list': list, 'dict': dict, 'set': set, 'tuple': tuple,
             'min': min, 'max': max, 'sum': sum, 'sorted': sorted, 'abs': abs,
-            'enumerate': enumerate, 'zip': zip, 'bool': bool, 'map': map, 'filter': filter
+            'enumerate': enumerate, 'zip': zip, 'bool': bool, 'map': map, 'filter': filter,
+            'all': all, 'any': any, 'reversed': reversed, 'round': round, 'pow': pow,
+            'True': True, 'False': False, 'None': None
         }
         exec_globals = {'__builtins__': safe_builtins}
         exec_locals = {}
@@ -204,6 +206,7 @@ class AssessmentEvaluator:
 
             # Run student's query
             cursor.execute(user_query)
+            col_names = [desc[0] for desc in cursor.description] if cursor.description else []
             student_rows = cursor.fetchall()
 
             # Compare
@@ -212,16 +215,18 @@ class AssessmentEvaluator:
                     'passed': True,
                     'score_percentage': 100.0,
                     'output': f"Query executed successfully! Returned {len(student_rows)} matching records.",
-                    'student_results': student_rows[:10],
-                    'expected_results': expected_rows[:10]
+                    'columns': col_names,
+                    'student_results': student_rows[:15],
+                    'expected_results': expected_rows[:15]
                 }
             else:
                 return {
                     'passed': False,
                     'score_percentage': 40.0,
                     'output': f"Query executed, but result set does not match the expected solution. Returned {len(student_rows)} records, expected {len(expected_rows)}.",
-                    'student_results': student_rows[:10],
-                    'expected_results': expected_rows[:10]
+                    'columns': col_names,
+                    'student_results': student_rows[:15],
+                    'expected_results': expected_rows[:15]
                 }
 
         except sqlite3.Error as e:

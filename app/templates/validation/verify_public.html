@@ -1,10 +1,28 @@
 {% extends "base.html" %}
 
-{% block title %}Public Credential Verification — {{ cert.cert_id }} — SkillMatch AI{% endblock %}
+{% block title %}Public Credential Verification — {% if valid and cert %}{{ cert.cert_id }}{% elif cert_id %}{{ cert_id }}{% else %}Registry Lookup{% endif %} — SkillMatch AI{% endblock %}
 
 {% block content %}
 <div class="container py-5 max-w-4xl">
-  {% if valid %}
+  <!-- Credential Lookup Box -->
+  <div class="card-modern p-3 mb-4 bg-light border">
+    <form method="GET" action="{{ url_for('validation.verify_lookup') }}" class="row g-2 align-items-center">
+      <div class="col-md-9">
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-qr-code-scan text-primary"></i></span>
+          <input type="text" name="cert_id" value="{{ cert_id or '' }}" class="form-control border-start-0"
+                 placeholder="Enter Certificate ID to verify (e.g. SM-CERT-2026-0001-XXXXXX)" required>
+        </div>
+      </div>
+      <div class="col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary-custom justify-content-center">
+          <i class="bi bi-shield-check me-1"></i> Verify ID
+        </button>
+      </div>
+    </form>
+  </div>
+
+  {% if valid == True and cert %}
     <!-- Verification Pass Card -->
     <div class="card-modern p-5 mb-4 border-success border-2 shadow-sm text-center">
       <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-3" style="width: 80px; height: 80px;">
@@ -59,28 +77,37 @@
       </div>
 
       <div class="d-flex justify-content-center gap-2">
-        <a href="{{ url_for('validation.view_certificate', attempt_id=attempt.id) }}" class="btn btn-primary-custom">
-          <i class="bi bi-file-earmark-pdf"></i> View Printable Certificate
-        </a>
+        {% if attempt %}
+          <a href="{{ url_for('validation.view_certificate', attempt_id=attempt.id) }}" class="btn btn-primary-custom">
+            <i class="bi bi-file-earmark-pdf"></i> View Printable Certificate
+          </a>
+        {% endif %}
         <a href="{{ url_for('main.index') }}" class="btn btn-outline-custom">
           <i class="bi bi-house"></i> Home
         </a>
       </div>
     </div>
-  {% else %}
+  {% elif valid == False %}
     <!-- Verification Fail Card -->
     <div class="card-modern p-5 text-center border-danger border-2 shadow-sm">
       <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-10 text-danger rounded-circle mb-3" style="width: 80px; height: 80px;">
         <i class="bi bi-exclamation-octagon fs-1"></i>
       </div>
-      <h3 class="fw-bold text-danger mb-2">Certificate Not Found or Invalid</h3>
+      <h3 class="fw-bold text-danger mb-2">Certificate Not Found or Tampered</h3>
       <p class="text-muted max-w-lg mx-auto mb-4">
-        The certificate ID <code>{{ cert_id }}</code> could not be verified against the credential registry.
-        Please ensure the identifier was entered accurately or contact the institution's placement office.
+        The certificate ID <code>{{ cert_id }}</code> failed cryptographic checksum validation or could not be found in the credential registry.
+        Please check the identifier or contact the institution's placement cell.
       </p>
       <a href="{{ url_for('main.index') }}" class="btn btn-primary-custom">
-        <i class="bi bi-arrow-left"></i> Return to Safety
+        <i class="bi bi-arrow-left"></i> Return to Home
       </a>
+    </div>
+  {% else %}
+    <!-- Idle Lookup State -->
+    <div class="card-modern p-5 text-center">
+      <i class="bi bi-shield-lock text-primary fs-1 mb-2 d-block"></i>
+      <h4 class="fw-bold text-dark">SkillMatch AI Public Credential Registry</h4>
+      <p class="text-muted small mb-0">Scan the QR code on any SkillMatch AI certificate or enter the Certificate ID above to verify authenticity.</p>
     </div>
   {% endif %}
 </div>

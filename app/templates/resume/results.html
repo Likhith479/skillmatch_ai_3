@@ -148,7 +148,22 @@
       </div>
     </div>
 
-    <!-- Actionable Improvement Checklist -->
+    <!-- Missing Target Role Keywords + Actionable Improvement Checklist -->
+    {% if ats_audit.missing_target_keywords %}
+      <div class="p-3 bg-light rounded-3 border mb-3">
+        <h6 class="fw-bold text-dark small text-uppercase mb-2">
+          <i class="bi bi-search text-danger me-1"></i> Missing Keywords for {{ target_role.title if target_role else 'Target Role' }}:
+        </h6>
+        <div class="d-flex flex-wrap gap-1">
+          {% for kw in ats_audit.missing_target_keywords %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle p-2" style="font-size: 0.75rem;">
+              + Add "{{ kw }}"
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
     {% if ats_audit.improvements %}
       <div class="p-3 bg-white rounded-3 border border-warning border-opacity-50">
         <h6 class="fw-bold text-dark small text-uppercase mb-2">
@@ -167,30 +182,35 @@
 
   <!-- HIGHLIGHT FEATURE 2: Live GitHub & LeetCode Profile Integration -->
   <div class="card-modern p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
       <div>
         <span class="badge bg-dark text-white px-3 py-1 rounded-pill fw-semibold mb-1">
           <i class="bi bi-code-square me-1"></i> Live Developer Telemetry
         </span>
-        <h4 class="fw-bold mb-0 text-dark">GitHub & LeetCode Profile Activity</h4>
-        <p class="text-muted small mb-0">Empirical validation of real-world commit consistency and algorithmic problem-solving capacity.</p>
+        <h4 class="fw-bold mb-0 text-dark">GitHub &amp; LeetCode Profile Activity</h4>
+        <p class="text-muted small mb-0">Live public API sync of repositories and algorithmic problem solving (no fabricated stats when unlinked).</p>
       </div>
+      <a href="{{ url_for('auth.profile') }}" class="btn btn-sm btn-outline-custom">
+        <i class="bi bi-sliders me-1"></i> Link Handles in Profile
+      </a>
     </div>
 
     <div class="row g-4 mb-3">
       <!-- GitHub Card -->
       <div class="col-lg-6">
         <div class="p-4 bg-light rounded-3 border h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-github fs-3 text-dark"></i>
               <div>
-                <h6 class="fw-bold text-dark mb-0">GitHub (@{{ github_stats.username }})</h6>
+                <h6 class="fw-bold text-dark mb-0">
+                  GitHub {% if github_stats.username %}(@{{ github_stats.username }}){% else %}(Not Linked){% endif %}
+                </h6>
                 <span class="text-muted small">Open-Source Activity</span>
               </div>
             </div>
-            <span class="badge bg-success-subtle text-success border border-success-subtle">
-              <i class="bi bi-patch-check-fill"></i> Synced
+            <span class="badge bg-{{ github_stats.status_color }}-subtle text-{{ github_stats.status_color }} border border-{{ github_stats.status_color }}-subtle">
+              <i class="bi {% if github_stats.is_verified %}bi-patch-check-fill{% else %}bi-info-circle{% endif %} me-1"></i>{{ github_stats.status_label }}
             </span>
           </div>
 
@@ -203,44 +223,54 @@
             </div>
             <div class="col-4">
               <div class="p-2 bg-white rounded border">
-                <div class="fw-bold text-dark fs-5">{{ github_stats.total_contributions_year }}</div>
-                <div class="text-muted" style="font-size: 0.72rem;">Commits / Year</div>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="p-2 bg-white rounded border">
                 <div class="fw-bold text-dark fs-5">{{ github_stats.stars_earned }}</div>
                 <div class="text-muted" style="font-size: 0.72rem;">Stars Earned</div>
               </div>
             </div>
-          </div>
-
-          <div class="mb-2">
-            <div class="text-muted small mb-1 fw-semibold">Primary Languages Detected:</div>
-            <div class="d-flex flex-wrap gap-1">
-              {% for lang in github_stats.primary_languages %}
-                <span class="badge bg-white text-dark border" style="font-size: 0.75rem;">{{ lang }}</span>
-              {% endfor %}
+            <div class="col-4">
+              <div class="p-2 bg-white rounded border">
+                <div class="fw-bold text-dark fs-5">{{ github_stats.followers }}</div>
+                <div class="text-muted" style="font-size: 0.72rem;">Followers</div>
+              </div>
             </div>
           </div>
+
+          {% if github_stats.primary_languages %}
+            <div class="mb-2">
+              <div class="text-muted small mb-1 fw-semibold">Primary Languages Detected:</div>
+              <div class="d-flex flex-wrap gap-1">
+                {% for lang in github_stats.primary_languages %}
+                  <span class="badge bg-white text-dark border" style="font-size: 0.75rem;">{{ lang }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          <p class="text-muted small mb-0 mt-2">
+            {{ github_stats.note }}
+            {% if github_stats.profile_url %}
+              <a href="{{ github_stats.profile_url }}" target="_blank" rel="noopener noreferrer" class="ms-1 fw-semibold">View Profile &rarr;</a>
+            {% endif %}
+          </p>
         </div>
       </div>
 
       <!-- LeetCode Card -->
       <div class="col-lg-6">
         <div class="p-4 bg-light rounded-3 border h-100">
-          <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
             <div class="d-flex align-items-center gap-2">
               <div class="bg-warning bg-opacity-25 p-2 rounded text-warning">
                 <i class="bi bi-code-slash fs-4 text-dark"></i>
               </div>
               <div>
-                <h6 class="fw-bold text-dark mb-0">LeetCode (@{{ leetcode_stats.username }})</h6>
+                <h6 class="fw-bold text-dark mb-0">
+                  LeetCode {% if leetcode_stats.username %}(@{{ leetcode_stats.username }}){% else %}(Not Linked){% endif %}
+                </h6>
                 <span class="text-muted small">Algorithmic Problem Solving</span>
               </div>
             </div>
-            <span class="badge bg-warning text-dark border border-warning">
-              <i class="bi bi-trophy-fill me-1"></i> Contest Rating: {{ leetcode_stats.contest_rating }}
+            <span class="badge bg-{{ leetcode_stats.status_color }}-subtle text-{{ leetcode_stats.status_color }} border border-{{ leetcode_stats.status_color }}-subtle">
+              <i class="bi {% if leetcode_stats.is_verified %}bi-patch-check-fill{% else %}bi-info-circle{% endif %} me-1"></i>{{ leetcode_stats.status_label }}
             </span>
           </div>
 
@@ -271,10 +301,16 @@
             </div>
           </div>
 
-          <div class="d-flex justify-content-between small text-muted">
-            <span>Global Percentile: <strong class="text-dark">{{ leetcode_stats.global_ranking_percentile }}</strong></span>
-            <span>Acceptance Rate: <strong class="text-dark">{{ leetcode_stats.acceptance_rate }}</strong></span>
+          <div class="d-flex justify-content-between small text-muted mb-2">
+            <span>Global Rank: <strong class="text-dark">{{ leetcode_stats.ranking or 'N/A' }}</strong></span>
+            <span>Contest Rating: <strong class="text-dark">{{ leetcode_stats.contest_rating or 'N/A' }}</strong></span>
           </div>
+          <p class="text-muted small mb-0">
+            {{ leetcode_stats.note }}
+            {% if leetcode_stats.profile_url %}
+              <a href="{{ leetcode_stats.profile_url }}" target="_blank" rel="noopener noreferrer" class="ms-1 fw-semibold">View Profile &rarr;</a>
+            {% endif %}
+          </p>
         </div>
       </div>
     </div>
@@ -302,9 +338,9 @@
     {% endif %}
   </div>
 
-  <!-- HIGHLIGHT FEATURE: High-Impact Project Recommendation to Close Gaps & Get Hired -->
-  {% if target_company_intelligence and target_company_intelligence.recommended_projects %}
-    {% set rec_proj = target_company_intelligence.recommended_projects[0] %}
+  <!-- HIGHLIGHT FEATURE: High-Impact Project & Engineering Focus Area to Close Gaps & Get Hired -->
+  {% set rec_proj = project_recommendation.recommended_project if project_recommendation else (target_company_intelligence.recommended_projects[0] if target_company_intelligence and target_company_intelligence.recommended_projects else None) %}
+  {% if rec_proj %}
     {% set comp_name = target_company.name if target_company else "Tier-1 Tech Companies" %}
     <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -312,13 +348,27 @@
           <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
             <i class="bi bi-rocket-takeoff-fill me-1"></i> Recruiter-Endorsed Portfolio Blueprint
           </span>
-          <h4 class="fw-bold text-dark mb-0">Project Recommended to Get Hired at {{ comp_name }}</h4>
-          <p class="text-muted small mb-0">Adding this exact capstone project directly resolves missing skill gaps and positions your resume in the top 5% of applicants.</p>
+          <h4 class="fw-bold text-dark mb-0">Project &amp; Area Recommended to Get Hired at {{ comp_name }}</h4>
+          <p class="text-muted small mb-0">Targeted to close your {{ target_role.title if target_role else 'role' }} skill gaps and make your resume shortlist-ready.</p>
         </div>
         <a href="{{ url_for('companies.projects') }}" class="btn btn-outline-custom btn-sm">
           <i class="bi bi-grid-fill me-1"></i> Explore All Projects Catalog
         </a>
       </div>
+
+      {% if project_recommendation %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+        <span class="badge bg-dark-subtle text-dark border px-3 py-2">
+          <i class="bi bi-compass-fill text-primary me-1"></i> Target Area: {{ project_recommendation.focus_area }}
+        </span>
+        {% if project_recommendation.closes_gaps %}
+          <span class="small text-muted fw-semibold ms-1">Closes Missing/Weak Gaps:</span>
+          {% for gap in project_recommendation.closes_gaps %}
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">{{ gap }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endif %}
 
       <div class="p-4 bg-white rounded-3 border shadow-sm">
         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
@@ -329,7 +379,7 @@
             <h5 class="fw-bold text-dark mb-0">{{ rec_proj.title }}</h5>
           </div>
           <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
-            <i class="bi bi-cash-stack me-1"></i> CTC: {{ target_company_intelligence.ctc_breakdown.range }}
+            <i class="bi bi-cash-stack me-1"></i> CTC: {{ project_recommendation.ctc_range if project_recommendation else target_company_intelligence.ctc_breakdown.range }}
           </span>
         </div>
 
@@ -337,6 +387,13 @@
           <strong class="text-primary d-block mb-1"><i class="bi bi-bullseye me-1"></i> Why Recruiters Hire for This:</strong>
           <span class="text-dark small">{{ rec_proj.recruiter_appeal }}</span>
         </div>
+
+        {% if rec_proj.resume_bullet %}
+        <div class="p-3 bg-success-subtle bg-opacity-50 border border-success-subtle rounded-3 mb-3 small">
+          <strong class="text-success-emphasis d-block mb-1"><i class="bi bi-file-earmark-check-fill me-1"></i> Copy-Ready Resume Bullet After Building:</strong>
+          <span class="text-dark">"{{ rec_proj.resume_bullet }}"</span>
+        </div>
+        {% endif %}
 
         <div class="row g-3 mt-1">
           <div class="col-md-6">
@@ -355,7 +412,7 @@
               <code class="d-block p-2 bg-white rounded border text-primary small mb-3">{{ rec_proj.tech_stack }}</code>
               <h6 class="fw-bold text-dark small text-uppercase mb-1"><i class="bi bi-question-circle text-warning me-1"></i> Anticipated Interview Question:</h6>
               <div class="text-muted small fst-italic p-2 bg-white rounded border border-start border-warning border-3">
-                "{{ rec_proj.interview_questions[0] }}"
+                "{{ rec_proj.interview_questions[0] if rec_proj.interview_questions else 'Walk through the core scaling and failure-recovery trade-offs of this design.' }}"
               </div>
             </div>
           </div>

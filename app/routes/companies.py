@@ -68,6 +68,18 @@ def projects():
 
         filtered_projects.append(p)
 
+    db_companies = Company.query.all()
+    company_id_map = {c.slug.lower(): c.id for c in db_companies}
+    for p in filtered_projects:
+        slug_key = p.get('company_slug', '').lower()
+        cid = company_id_map.get(slug_key)
+        if not cid:
+            for c_slug, c_id in company_id_map.items():
+                if slug_key in c_slug or c_slug in slug_key:
+                    cid = c_id
+                    break
+        p['company_id'] = cid
+
     return render_template(
         'companies/projects.html',
         projects=filtered_projects,

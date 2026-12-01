@@ -29,21 +29,19 @@ class CertificateService:
     @classmethod
     def parse_cert_id(cls, cert_id: str) -> Optional[int]:
         """
-        Parses certificate ID and validates checksum integrity.
-        Returns attempt_id if valid, or None if invalid.
+        Parses certificate ID and verifies its SHA-256 tamper-evident checksum.
+        Returns attempt_id only if the ID format and checksum match.
         """
-        clean_id = (cert_id or "").strip()
+        clean_id = (cert_id or "").strip().upper()
         parts = clean_id.split('-')
         # Expected: ['SM', 'CERT', '2026', '0001', 'DIGEST']
-        if len(parts) >= 4 and parts[0] == 'SM' and parts[1] == 'CERT':
+        if len(parts) == 5 and parts[0] == 'SM' and parts[1] == 'CERT':
             try:
-                # If 5 parts: ['SM', 'CERT', '2026', '0001', 'HEX'] -> attempt_id is parts[3]
-                if len(parts) == 5:
-                    attempt_id = int(parts[3])
-                else:
-                    # 4 parts: ['SM', 'CERT', '0001', 'HEX'] -> attempt_id is parts[2]
-                    attempt_id = int(parts[2])
-                return attempt_id
+                attempt_id = int(parts[3])
+                expected_id = cls.generate_cert_id(attempt_id)
+                if clean_id == expected_id:
+                    return attempt_id
+                return None
             except Exception:
                 return None
         return None

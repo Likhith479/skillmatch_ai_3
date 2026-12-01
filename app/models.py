@@ -50,6 +50,9 @@ class StudentProfile(db.Model):
     resume_filename = db.Column(db.String(255), nullable=True)
     resume_extracted_text = db.Column(db.Text, nullable=True)
     resume_parsed_data = db.Column(db.Text, nullable=True) # JSON of extracted skills, education, projects, exp
+    github_username = db.Column(db.String(100), nullable=True)
+    leetcode_username = db.Column(db.String(100), nullable=True)
+    linkedin_url = db.Column(db.String(255), nullable=True)
     career_readiness_score = db.Column(db.Float, default=0.0) # 0 to 100%
     created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
@@ -396,3 +399,39 @@ class MatchHistory(db.Model):
 
     role = db.relationship('JobRole')
     company = db.relationship('Company')
+
+
+# 26. Mock Interview Attempts
+class MockInterviewAttempt(db.Model):
+    __tablename__ = 'mock_interview_attempts'
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey('students.id', ondelete='CASCADE'), nullable=False)
+    question_key = db.Column(db.String(60), nullable=False)
+    question_title = db.Column(db.String(200), nullable=False)
+    answer_text = db.Column(db.Text, nullable=False)
+    score = db.Column(db.Integer, nullable=False)
+    verdict = db.Column(db.String(80), nullable=False)
+    created_at = db.Column(db.DateTime, default=datetime.datetime.utcnow)
+
+
+def ensure_schema_upgrades():
+    """Safely adds new columns/tables to existing SQLite databases without data loss."""
+    db.create_all()
+    try:
+        from sqlalchemy import text
+        result = db.session.execute(text("PRAGMA table_info(students)"))
+        existing_cols = {row[1] for row in result.fetchall()}
+        migrations = {
+            'github_username': "ALTER TABLE students ADD COLUMN github_username VARCHAR(100)",
+            'leetcode_username': "ALTER TABLE students ADD COLUMN leetcode_username VARCHAR(100)",
+            'linkedin_url': "ALTER TABLE students ADD COLUMN linkedin_url VARCHAR(255)"
+        }
+        changed = False
+        for col, ddl in migrations.items():
+            if col not in existing_cols:
+                db.session.execute(text(ddl))
+                changed = True
+        if changed:
+            db.session.commit()
+    except Exception:
+        db.session.rollback()

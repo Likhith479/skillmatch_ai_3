@@ -108,51 +108,84 @@
     </div>
   </div>
 
-  <!-- High-Impact Project Recommended for Target Company -->
-  {% if target_company_intelligence and target_company_intelligence.recommended_projects %}
-    {% set feat_proj = target_company_intelligence.recommended_projects[0] %}
+  <!-- High-Impact Project & Engineering Focus Area Recommended for Target Company & Role -->
+  {% set rec_proj = project_recommendation.recommended_project if project_recommendation else (target_company_intelligence.recommended_projects[0] if target_company_intelligence and target_company_intelligence.recommended_projects else None) %}
+  {% if rec_proj %}
     <div class="card-modern p-4 mb-4 border-2 border-primary border-opacity-50" style="background: linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%);">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
         <div>
           <span class="badge bg-primary text-white px-3 py-1 rounded-pill fw-semibold mb-1">
-            <i class="bi bi-rocket-takeoff-fill me-1"></i> Project That Gets You Hired
+            <i class="bi bi-rocket-takeoff-fill me-1"></i> Project &amp; Area That Gets You Hired
           </span>
-          <h5 class="fw-bold text-dark mb-0">Recommended Portfolio Capstone for {{ target_company.name }}</h5>
+          <h5 class="fw-bold text-dark mb-0">
+            Recommended Build for {{ target_company.name if target_company else 'Target Company' }}
+            {% if target_role %}<span class="text-muted fw-normal fs-6">&middot; {{ target_role.title }}</span>{% endif %}
+          </h5>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
           <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
-            <i class="bi bi-cash-stack me-1"></i> {{ target_company_intelligence.ctc_breakdown.range }}
+            <i class="bi bi-cash-stack me-1"></i> {{ project_recommendation.ctc_range if project_recommendation else target_company_intelligence.ctc_breakdown.range }}
           </span>
+          {% if target_company %}
+          <a href="{{ url_for('companies.detail', company_id=target_company.id) }}" class="btn btn-sm btn-outline-primary">
+            Hiring Blueprint
+          </a>
+          {% endif %}
           <a href="{{ url_for('companies.projects') }}" class="btn btn-sm btn-outline-custom">
             Browse All Projects &rarr;
           </a>
         </div>
       </div>
 
+      {% if project_recommendation %}
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2 mb-2">
+        <span class="badge bg-dark-subtle text-dark border px-2 py-1">
+          <i class="bi bi-compass-fill text-primary me-1"></i> Focus Area: {{ project_recommendation.focus_area }}
+        </span>
+        {% for cf in project_recommendation.company_focus_areas[:2] %}
+          {% if cf != project_recommendation.focus_area %}
+          <span class="badge bg-light text-secondary border px-2 py-1">{{ cf }}</span>
+          {% endif %}
+        {% endfor %}
+        {% if project_recommendation.closes_gaps %}
+          <span class="small text-muted ms-1">Closes your gaps:</span>
+          {% for g in project_recommendation.closes_gaps %}
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">{{ g }}</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+      {% endif %}
+
       <div class="p-3 bg-white rounded-3 border mt-2">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
           <div>
-            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">{{ feat_proj.target_domain }}</span>
-            <strong class="text-dark fs-6">{{ feat_proj.title }}</strong>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">{{ rec_proj.target_domain }}</span>
+            <strong class="text-dark fs-6">{{ rec_proj.title }}</strong>
           </div>
-          <code class="text-primary small">{{ feat_proj.tech_stack }}</code>
+          <code class="text-primary small">{{ rec_proj.tech_stack }}</code>
         </div>
-        <p class="text-muted small mb-2"><strong class="text-dark">Why Recruiters Value This:</strong> {{ feat_proj.recruiter_appeal }}</p>
+        <p class="text-muted small mb-2"><strong class="text-dark">Why Recruiters Value This:</strong> {{ rec_proj.recruiter_appeal }}</p>
+        {% if rec_proj.resume_bullet %}
+        <div class="p-2 bg-success-subtle bg-opacity-50 border border-success-subtle rounded small mb-2">
+          <strong class="text-success-emphasis"><i class="bi bi-file-earmark-check me-1"></i> Resume-Ready Impact Bullet:</strong>
+          <span class="text-dark">"{{ rec_proj.resume_bullet }}"</span>
+        </div>
+        {% endif %}
         <div class="row g-2 small">
           <div class="col-md-7">
-            <div class="p-2 bg-light rounded border">
+            <div class="p-2 bg-light rounded border h-100">
               <strong class="text-dark d-block mb-1"><i class="bi bi-diagram-3 text-primary me-1"></i> Key Architecture:</strong>
               <div class="text-muted">
-                {% for pat in feat_proj.key_architectural_patterns[:3] %}
+                {% for pat in rec_proj.key_architectural_patterns[:3] %}
                   &bull; {{ pat }} {% if not loop.last %}<br>{% endif %}
                 {% endfor %}
               </div>
             </div>
           </div>
           <div class="col-md-5">
-            <div class="p-2 bg-light rounded border">
+            <div class="p-2 bg-light rounded border h-100">
               <strong class="text-dark d-block mb-1"><i class="bi bi-question-circle text-warning me-1"></i> Anticipated Interview Question:</strong>
-              <div class="text-muted fst-italic">"{{ feat_proj.interview_questions[0] }}"</div>
+              <div class="text-muted fst-italic">"{{ rec_proj.interview_questions[0] if rec_proj.interview_questions else 'Walk me through the architecture trade-offs you made in this project.' }}"</div>
             </div>
           </div>
         </div>

@@ -22,7 +22,7 @@ def create_app(config_class=Config):
             g.user = None
             g.student = None
         else:
-            g.user = User.query.get(user_id)
+            g.user = db.session.get(User, user_id)
             if g.user and g.user.role == 'student':
                 g.student = StudentProfile.query.filter_by(user_id=g.user.id).first()
             else:

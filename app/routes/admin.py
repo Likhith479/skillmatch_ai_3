@@ -37,11 +37,45 @@ def index():
     moderate_ready_pct = round((moderate_ready / total_candidates) * 100, 1)
     skill_deficit_pct = round((skill_deficit / total_candidates) * 100, 1)
 
-    skill_deficits = [
-        {'domain': 'Cloud & Microservices (Docker / Kubernetes)', 'deficit_pct': 38, 'status': 'Critical Gap for Tier-1 Drives', 'severity': 'danger'},
-        {'domain': 'High Concurrency & Distributed Systems', 'deficit_pct': 32, 'status': 'Requires Attention for Machine Coding', 'severity': 'warning'},
-        {'domain': 'Advanced Relational Database Optimization', 'deficit_pct': 24, 'status': 'Moderate Gap for Backend Drives', 'severity': 'info'}
-    ]
+    # Real-Time DB Cohort Skill Deficit Aggregation across enrolled students & target roles
+    all_students = StudentProfile.query.all()
+    skill_gap_counts = {}
+    for st in all_students:
+        role = st.target_role or JobRole.query.first()
+        if not role:
+            continue
+        st_skill_map = {
+            ss.skill_id: (ss.validated_rating if ss.is_validated and ss.validated_rating > 0 else ss.self_rating)
+            for ss in st.student_skills
+        }
+        for rs in role.role_skills:
+            cur_lvl = st_skill_map.get(rs.skill_id, 0)
+            if cur_lvl < rs.required_proficiency:
+                s_name = rs.skill.name
+                entry = skill_gap_counts.setdefault(s_name, {'count': 0, 'category': rs.skill.category})
+                entry['count'] += 1
+
+    skill_deficits = []
+    sorted_gaps = sorted(skill_gap_counts.items(), key=lambda x: x[1]['count'], reverse=True)[:4]
+    for s_name, info in sorted_gaps:
+        pct = round((info['count'] / total_candidates) * 100)
+        severity = 'danger' if pct >= 50 else ('warning' if pct >= 30 else 'info')
+        status_msg = f"{info['count']} of {students_count} students below benchmark ({info['category']})"
+        skill_deficits.append({
+            'domain': s_name,
+            'deficit_pct': pct,
+            'status': status_msg,
+            'severity': severity
+        })
+
+    if not skill_deficits:
+        skill_deficits = [
+            {'domain': 'Cohort Benchmark Healthy', 'deficit_pct': 0, 'status': 'All students currently meet core target skills', 'severity': 'success'}
+        ]
+
+    # Flagged / Broken / Needs-Review Links Queue
+    flagged_links = CompanyLink.query.filter(CompanyLink.status.in_(['NEEDS REVIEW', 'EXPIRED'])).order_by(CompanyLink.last_checked_at.desc()).all()
+    roles = JobRole.query.order_by(JobRole.title.asc()).all()
 
     return render_template(
         'admin/index.html',
@@ -55,6 +89,8 @@ def index():
         questions_count=questions_count,
         recent_students=recent_students,
         recent_links=recent_links,
+        flagged_links=flagged_links,
+        roles=roles,
         super_ready=super_ready,
         super_ready_pct=super_ready_pct,
         moderate_ready=moderate_ready,
@@ -67,14 +103,26 @@ def index():
 @admin_bp.route('/export/eligible-students')
 @admin_required
 def export_eligible_students():
-    students = StudentProfile.query.all()
+    min_cgpa = request.args.get('min_cgpa', type=float) or 0.0
+    min_readiness = request.args.get('min_readiness', type=float) or 0.0
+    role_id = request.args.get('role_id', type=int)
+
+    query = StudentProfile.query
+    if min_cgpa > 0:
+        query = query.filter(StudentProfile.cgpa >= min_cgpa)
+    if min_readiness > 0:
+        query = query.filter(StudentProfile.career_readiness_score >= min_readiness)
+    if role_id:
+        query = query.filter(StudentProfile.target_role_id == role_id)
+
+    students = query.order_by(StudentProfile.career_readiness_score.desc()).all()
     output = io.StringIO()
     writer = csv.writer(output)
 
     writer.writerow([
         'Candidate ID', 'Full Name', 'Email', 'College', 'Branch',
         'Graduation Year', 'CGPA', 'Target Role', 'Target Company',
-        'Career Readiness Score (%)', 'Validated Skills Count', 'Placement Eligibility'
+        'Career Readiness Score (%)', 'Validated Skills Count', 'GitHub Handle', 'Placement Eligibility'
     ])
 
     for s in students:
@@ -93,6 +141,7 @@ def export_eligible_students():
             s.target_company.name if s.target_company else "General Tech Drive",
             f"{score:.1f}",
             val_count,
+            s.github_username or 'Not Linked',
             eligibility
         ])
 

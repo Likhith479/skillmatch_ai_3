@@ -7,14 +7,14 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from app import create_app
-from app.models import db
+from app.models import db, ensure_schema_upgrades
 from app.services.seed_data import seed_database
 
 app = create_app()
 
 with app.app_context():
-    # Ensure all 25 tables are created
-    db.create_all()
+    # Ensure all tables & new columns exist safely without breaking existing DBs
+    ensure_schema_upgrades()
     # Seed realistic verified datasets if empty
     seed_database()
 

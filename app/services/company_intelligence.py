@@ -77,7 +77,10 @@ class CompanyIntelligenceService:
                         'How do you guarantee an item is never oversold when 10,000 concurrent requests hit checkout within 100 milliseconds?',
                         'Why did you choose Redis in-memory atomic decrement over relational database row-level locking (SELECT FOR UPDATE)?',
                         'How do you handle a scenario where Redis locks the stock, but the downstream payment gateway fails?'
-                    ]
+                    ],
+                    'target_roles': ['Backend Developer', 'Full-Stack Developer', 'Software Developer'],
+                    'skills_covered': ['Python', 'Redis', 'PostgreSQL', 'Docker', 'REST API Design & Testing'],
+                    'resume_bullet': 'Engineered a flash-sale checkout engine using Redis Lua atomic locks and Kafka outbox queues, handling 8,500+ concurrent requests/sec with zero oversells.'
                 },
                 {
                     'title': 'Real-Time E-Commerce Recommendation & Search Auto-Complete Engine',
@@ -96,7 +99,10 @@ class CompanyIntelligenceService:
                     'interview_questions': [
                         'What is the time complexity of searching a prefix in a Trie of depth D with top-K recommendations?',
                         'How would you distribute the Trie across multiple server nodes when catalog memory exceeds 64GB?'
-                    ]
+                    ],
+                    'target_roles': ['AI/ML Engineer', 'Data Analyst', 'Software Developer', 'Frontend Developer'],
+                    'skills_covered': ['Python', 'Scikit-Learn', 'Natural Language Processing (NLP)', 'Data Structures & Algorithms', 'Redis'],
+                    'resume_bullet': 'Built a Trie + TF-IDF product auto-complete and ranking engine achieving sub-5ms P99 prefix lookup across 50,000+ SKU descriptions.'
                 }
             ]
         },
@@ -953,11 +959,431 @@ class CompanyIntelligenceService:
                     ]
                 }
             ]
+        },
+        'ibm': {
+            'eligibility': {'min_cgpa': '6.5+ CGPA / 65%', 'branches': 'CSE, ISE, ECE, AI/ML', 'backlogs': 'No active backlogs', 'note': 'Typical campus hiring pattern'},
+            'focus_areas': ['Hybrid Cloud & Red Hat OpenShift', 'Enterprise Generative AI & RAG', 'Distributed Microservices'],
+            'ctc_breakdown': {
+                'range': '4.5 - 12.0 LPA',
+                'base_pay': '₹4,50,000 - ₹11,00,000',
+                'variable_bonus': '₹50,000 - ₹1,50,000',
+                'esops_stocks': 'Employee Stock Purchase Plan (ESPP)',
+                'internship_stipend': '₹25,000 - ₹45,000 / month',
+                'tiers': ['Associate System Engineer (4.5-6.5 LPA)', 'IBM Research / Software Lab SDE (11-12 LPA)']
+            },
+            'hiring_rounds': [
+                {'round_number': 1, 'title': 'IBM Coding & Cognitive Ability', 'format': 'HackerRank (60 mins)', 'focus': '1-2 Coding challenges (Strings, Greedy, HashMap) + English comprehension.', 'elimination_rate': 'Top 25% advance', 'evaluator_tip': 'Focus on clean, edge-case free I/O parsing.'},
+                {'round_number': 2, 'title': 'Technical Interview', 'format': 'Panel Video Interview (45 mins)', 'focus': 'Cloud fundamentals (Docker/Kubernetes), Python/Java OOPs, REST APIs, and SQL.', 'elimination_rate': 'Focus on project architecture and debugging.', 'evaluator_tip': 'Highlight containerization, CI/CD, or AI/ML pipelines in your capstone.'},
+                {'round_number': 3, 'title': 'HR & Behavioral Fit', 'format': 'One-on-One (25 mins)', 'focus': 'Adaptability, teamwork, and client communication.', 'elimination_rate': 'Final offer sign-off.', 'evaluator_tip': 'Use clear examples of collaborative sprint delivery.'}
+            ],
+            'recommended_projects': [
+                {
+                    'title': 'Enterprise Document Retrieval & AI Knowledge Assistant (Hybrid Cloud RAG)',
+                    'target_domain': 'Enterprise AI, Vector Search & Cloud Deployment',
+                    'recruiter_appeal': 'IBM centers around Enterprise AI (watsonx) and OpenShift Hybrid Cloud. Building a document Q&A retrieval engine using TF-IDF/vector embeddings wrapped in a Dockerized API proves directly transferable engineering skill.',
+                    'key_architectural_patterns': [
+                        'PDF Chunking & Metadata Extraction Pipeline (PyMuPDF)',
+                        'TF-IDF / Vector Cosine Similarity Document Retrieval',
+                        'Dockerized Stateless Inference Microservice',
+                        'Role-Based Document Access Guard'
+                    ],
+                    'tech_stack': 'Python, Flask/FastAPI, Scikit-Learn, PyMuPDF, Docker, SQLite/PostgreSQL',
+                    'core_modules': [
+                        {'name': 'DocumentIngestionService', 'desc': 'Extracts and indexes enterprise manuals into searchable text vectors.'},
+                        {'name': 'CitationRanker', 'desc': 'Returns top-K relevant document snippets with confidence scores.'}
+                    ],
+                    'interview_questions': [
+                        'How do you keep document search accurate when corpus size grows to 100,000+ PDFs?',
+                        'How does containerizing your Python inference API improve portability across hybrid cloud clusters?'
+                    ],
+                    'target_roles': ['AI/ML Engineer', 'Cloud Engineer', 'Backend Developer'],
+                    'skills_covered': ['Python', 'Scikit-Learn', 'Natural Language Processing (NLP)', 'Docker', 'REST API Design & Testing'],
+                    'resume_bullet': 'Architected a Dockerized enterprise document retrieval engine using PyMuPDF and Scikit-Learn TF-IDF cosine ranking, cutting lookup latency below 40ms.'
+                }
+            ]
+        },
+        'capgemini': {
+            'eligibility': {'min_cgpa': '6.0+ CGPA / 60%', 'branches': 'CSE, IT, ECE & Allied', 'backlogs': 'No active backlogs at onboarding', 'note': 'Indicative Exceller drive criteria'},
+            'focus_areas': ['Cloud Modernization', 'Enterprise Full-Stack APIs', 'Automated Testing & QA'],
+            'ctc_breakdown': {
+                'range': '4.25 - 7.5 LPA (Exceller Cadre)',
+                'base_pay': 'Analyst: ₹4.25 LPA | Senior Analyst: ₹5.75 - ₹7.5 LPA',
+                'variable_bonus': '₹25,000 - ₹50,000 performance bonus',
+                'esops_stocks': 'Employee Share Ownership Plan eligible',
+                'internship_stipend': '₹15,000 - ₹25,000 / month',
+                'tiers': ['Software Engineer / Senior Analyst (7.5 LPA)', 'Analyst A4 (4.25 - 5.75 LPA)']
+            },
+            'hiring_rounds': [
+                {'round_number': 1, 'title': 'Technical Pseudo-Code & MCQ Round', 'format': 'Online Assessment (45 mins)', 'focus': 'C/Java pseudo-code loops, bitwise operators, DBMS SQL, and Cloud/Network basics.', 'elimination_rate': 'Sectional cutoffs apply.', 'evaluator_tip': 'Trace recursion and nested bit-shift loops patiently on paper.'},
+                {'round_number': 2, 'title': 'Game-Based Aptitude & Spoken English', 'format': 'Interactive CBT (40 mins)', 'focus': 'Memory sequence puzzles, deductive logic grids, and communication fluency.', 'elimination_rate': 'Assesses accuracy under clock pressure.', 'evaluator_tip': 'Stay calm and prioritize precision over blind speed.'},
+                {'round_number': 3, 'title': 'Coding & Technical Interview', 'format': 'Coding + 1-on-1 Panel (45 mins)', 'focus': '2 coding questions + OOPs, SQL queries, and end-to-end capstone defense.', 'elimination_rate': 'Solves determine 5.75/7.5 LPA upgrade.', 'evaluator_tip': 'Demonstrate automated unit tests in your capstone project.'}
+            ],
+            'recommended_projects': [
+                {
+                    'title': 'Full-Stack Agile Release Portal with Automated API Test Suite & CI Checks',
+                    'target_domain': 'Enterprise Web Engineering & Automated Quality Assurance',
+                    'recruiter_appeal': 'Capgemini Exceller panels look for strong SDLC discipline: structured relational models, REST APIs, and working automated test coverage.',
+                    'key_architectural_patterns': [
+                        '3NF Relational Schema with Foreign Key Integrity',
+                        'Automated Regression & API Contract Test Suite',
+                        'Modular Blueprint / MVC Routing'
+                    ],
+                    'tech_stack': 'Python (Flask) / Java (Spring Boot), SQLite / MySQL, Bootstrap 5, unittest / PyTest',
+                    'core_modules': [
+                        {'name': 'ReleaseTrackerService', 'desc': 'Tracks sprint milestones, backlog items, and defect verification states.'},
+                        {'name': 'AutomatedContractSuite', 'desc': 'Validates every REST endpoint with 15+ regression assertions.'}
+                    ],
+                    'interview_questions': [
+                        'What is the difference between unit testing, integration testing, and end-to-end regression testing?',
+                        'How do foreign key cascades maintain referential integrity during deletions?'
+                    ],
+                    'target_roles': ['Full-Stack Developer', 'Software Test Engineer', 'Software Developer'],
+                    'skills_covered': ['Python', 'SQL', 'Software Testing & QA', 'REST API Design & Testing', 'Git & GitHub'],
+                    'resume_bullet': 'Developed a full-stack Agile release portal backed by 3NF relational tables and 17+ automated regression test cases ensuring zero breaking changes.'
+                }
+            ]
+        },
+        'cognizant': {
+            'eligibility': {'min_cgpa': '6.0+ CGPA / 60%', 'branches': 'CSE, IT, ECE, EEE', 'backlogs': 'No standing arrears', 'note': 'GenC / GenC Next campus rules'},
+            'focus_areas': ['Digital Full-Stack Platforms', 'Relational Data & SQL Reporting', 'Cloud Migration Services'],
+            'ctc_breakdown': {
+                'range': '4.0 - 6.75 LPA (GenC / GenC Next)',
+                'base_pay': 'GenC: ₹4.0 LPA | GenC Pro: ₹5.4 LPA | GenC Next: ₹6.75 LPA',
+                'variable_bonus': 'Annual performance bonus included',
+                'esops_stocks': 'Not applicable',
+                'internship_stipend': '₹12,000 - ₹20,000 / month',
+                'tiers': ['GenC Next (6.75 LPA - Advanced Coding)', 'GenC (4.0 LPA)']
+            },
+            'hiring_rounds': [
+                {'round_number': 1, 'title': 'Aptitude, Debugging & SQL + Coding', 'format': 'Superset / AMCAT (120 mins)', 'focus': 'SQL JOIN/GROUP BY queries, Java/Python coding problems, and UI/HTML debug.', 'elimination_rate': 'Cluster-based shortlisting (Java/Python/C# clusters).', 'evaluator_tip': 'SQL queries carry heavy weight for GenC Next.'},
+                {'round_number': 2, 'title': 'Technical SME Interview', 'format': '1-on-1 Virtual Interview (40 mins)', 'focus': 'Core OOPs, SQL joins & normalization, basic DSA, and practical project walk-through.', 'elimination_rate': 'Evaluates clean fundamentals.', 'evaluator_tip': 'Know your project SQL tables and explain how data flows from frontend to database.'},
+                {'round_number': 3, 'title': 'HR Validation', 'format': 'Short Interview (15 mins)', 'focus': 'Location flexibility and communication.', 'elimination_rate': 'Document check.', 'evaluator_tip': 'Highlight teamwork and readiness to learn cloud platforms.'}
+            ],
+            'recommended_projects': [
+                {
+                    'title': 'Enterprise Data Analytics & SQL Reporting Portal for Placement & Sales Insights',
+                    'target_domain': 'Relational Database Engineering & Full-Stack Analytics',
+                    'recruiter_appeal': 'Cognizant GenC Next explicitly evaluates SQL proficiency and multi-tier web integration. Showing normalized schemas, CSV exports, and dynamic charts scores high immediately.',
+                    'key_architectural_patterns': [
+                        'Parameterized SQL Reporting Queries (JOIN, GROUP BY, Aggregates)',
+                        'Interactive Chart.js / Pandas Dashboard Visualizations',
+                        'Dynamic Role Filtering & CSV Cohort Export'
+                    ],
+                    'tech_stack': 'Python (Flask), SQLite / PostgreSQL, Pandas, Chart.js, Bootstrap 5',
+                    'core_modules': [
+                        {'name': 'CohortAnalyticsEngine', 'desc': 'Aggregates student/customer readiness deficits directly via relational queries.'},
+                        {'name': 'CSVExportPipeline', 'desc': 'Streams formatted tabular reports for placement/enterprise coordinators.'}
+                    ],
+                    'interview_questions': [
+                        'Explain the difference between WHERE and HAVING clauses with a grouping query.',
+                        'How would you index a 1-million-row analytics table to speed up date-range filters?'
+                    ],
+                    'target_roles': ['Database Developer', 'Data Analyst', 'Backend Developer'],
+                    'skills_covered': ['SQL', 'DBMS & SQL Queries', 'Python', 'Data Analysis & Pandas', 'PostgreSQL'],
+                    'resume_bullet': 'Designed a normalized SQL analytics & CSV reporting hub supporting sub-50ms multi-table aggregation across placement cohorts.'
+                }
+            ]
+        },
+        'paytm': {
+            'eligibility': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'Product & FinTech campus bar'},
+            'focus_areas': ['High-Concurrency QR Payments', 'Wallet Transaction Consistency', 'Fraud & Risk Anomaly Detection'],
+            'ctc_breakdown': {
+                'range': '12.0 - 22.0 LPA',
+                'base_pay': '₹10,00,000 - ₹16,00,000',
+                'variable_bonus': '₹1,50,000 - ₹2,50,000',
+                'esops_stocks': '₹3,00,000 - ₹6,00,000 ESOPs',
+                'internship_stipend': '₹45,000 - ₹70,000 / month',
+                'tiers': ['Software Engineer (Payments & Lending)', 'SDE Intern']
+            },
+            'hiring_rounds': [
+                {'round_number': 1, 'title': 'Online Coding Assessment', 'format': 'HackerRank / CoCubes (90 mins)', 'focus': '3 DSA Questions (Sliding Window, Trees, Dynamic Programming) + CS MCQs.', 'elimination_rate': 'Top 20% advance.', 'evaluator_tip': 'Watch edge cases in array bounds and overflow.'},
+                {'round_number': 2, 'title': 'Technical Interview 1 (DSA & Core CS)', 'format': 'Video Coding (60 mins)', 'focus': 'Linked Lists, Binary Trees, OS Threads/Locks, and DBMS Transactions.', 'elimination_rate': 'Live bug-free coding.', 'evaluator_tip': 'Analyze O(N) time and auxiliary space out loud.'},
+                {'round_number': 3, 'title': 'Technical Interview 2 (Architecture & API)', 'format': 'System Discussion (45 mins)', 'focus': 'Designing wallet settlement flows, rate limiting, and resume deep dive.', 'elimination_rate': 'Checks practical FinTech intuition.', 'evaluator_tip': 'Emphasize atomic updates and idempotency keys.'}
+            ],
+            'recommended_projects': [
+                {
+                    'title': 'QR Merchant Settlement & Real-Time Fraud Anomaly Detector',
+                    'target_domain': 'FinTech Payments & Streaming Anomaly Detection',
+                    'recruiter_appeal': 'Combines scalable digital QR payment processing with real-time velocity fraud checks (e.g. flagging rapid geo-impossible wallet swipes).',
+                    'key_architectural_patterns': [
+                        'Atomic Ledger Credit/Debit Transactions (ACID)',
+                        'Sliding-Window Velocity Rate & Fraud Check',
+                        'API Authentication & Signed QR Payload Verification'
+                    ],
+                    'tech_stack': 'Java (Spring Boot) or Python (FastAPI), PostgreSQL, Redis, Scikit-Learn',
+                    'core_modules': [
+                        {'name': 'QRSettlementService', 'desc': 'Verifies merchant signature and atomically commits ledger transfer.'},
+                        {'name': 'VelocityAnomalyDetector', 'desc': 'Flags sudden burst spikes within 60-second windows.'}
+                    ],
+                    'interview_questions': [
+                        'How do you guarantee atomic consistency when crediting a merchant and debiting a wallet simultaneously?',
+                        'How would you scale fraud checks without adding >20ms latency to checkout?'
+                    ],
+                    'target_roles': ['Backend Developer', 'AI/ML Engineer', 'Cybersecurity Analyst'],
+                    'skills_covered': ['Python', 'SQL', 'Cybersecurity Fundamentals', 'REST API Design & Testing', 'Redis'],
+                    'resume_bullet': 'Built an ACID-compliant QR merchant settlement backend with sliding-window velocity fraud alerts, maintaining <15ms API latency.'
+                }
+            ]
+        },
+        'jio': {
+            'eligibility': {'min_cgpa': '6.5+ CGPA / 65%', 'branches': 'CSE, IT, ECE, Telecom', 'backlogs': 'No active backlogs', 'note': 'Jio GET & Digital Cloud track'},
+            'focus_areas': ['5G Network Telemetry & Cloud Platforms', 'High-Scale Consumer Streaming', 'Linux & Container Automation'],
+            'ctc_breakdown': {
+                'range': '5.0 - 10.5 LPA',
+                'base_pay': 'GET: ₹5.0 - ₹6.5 LPA | Specialist Track: ₹8.5 - ₹10.5 LPA',
+                'variable_bonus': '₹50,000 - ₹1,25,000',
+                'esops_stocks': 'Performance & loyalty incentives',
+                'internship_stipend': '₹20,000 - ₹35,000 / month',
+                'tiers': ['Graduate Engineer Trainee (GET - Cloud/Software)', 'SDE Trainee']
+            },
+            'hiring_rounds': [
+                {'round_number': 1, 'title': 'Cognitive & Domain Technical Assessment', 'format': 'Online CBT (90 mins)', 'focus': 'Aptitude, Computer Networks (TCP/IP, OSI, Routing), Linux basics, and 2 coding tasks.', 'elimination_rate': 'Top 25% shortlisted.', 'evaluator_tip': 'Revise subnetting, HTTP vs HTTPS, and Linux permissions carefully.'},
+                {'round_number': 2, 'title': 'Technical Interview', 'format': 'Panel Interview (45 mins)', 'focus': 'Python/Java coding, Networking protocols, Cloud basics (AWS/Docker), and academic project.', 'elimination_rate': 'Checks hands-on fluency.', 'evaluator_tip': 'Explain real deployment workflows using Docker and Linux.'},
+                {'round_number': 3, 'title': 'HR Interview', 'format': 'One-on-One (20 mins)', 'focus': 'Communication and adaptability across pan-India digital hubs.', 'elimination_rate': 'Final verification.', 'evaluator_tip': 'Show enthusiasm for large-scale telecom and cloud engineering.'}
+            ],
+            'recommended_projects': [
+                {
+                    'title': 'Cloud Network Health Monitor & Containerized Log Aggregator',
+                    'target_domain': '5G Cloud Infrastructure, Networking & DevOps',
+                    'recruiter_appeal': 'Reliance Jio operates massive telecom clouds and edge infrastructure. A project checking endpoint health, HTTP latencies, and container uptime aligns tightly with their teams.',
+                    'key_architectural_patterns': [
+                        'Asynchronous Concurrent Endpoint Probe Scheduler',
+                        'Linux / Docker Container Deployment with Health Checks',
+                        'Alerting Pipeline for Degraded Latency & SSL/Domain Audits'
+                    ],
+                    'tech_stack': 'Python, Linux, Docker, SQLite/PostgreSQL, REST APIs, Chart.js',
+                    'core_modules': [
+                        {'name': 'ProbeAuditEngine', 'desc': 'Polls service endpoints and validates HTTP status + domain security.'},
+                        {'name': 'TelemetryDashboard', 'desc': 'Charts P95 latency and service availability over time.'}
+                    ],
+                    'interview_questions': [
+                        'Walk through what happens during a TCP 3-way handshake and TLS negotiation.',
+                        'How does Docker achieve filesystem and process isolation using Linux namespaces and cgroups?'
+                    ],
+                    'target_roles': ['Cloud Engineer', 'Cybersecurity Analyst', 'Backend Developer'],
+                    'skills_covered': ['Computer Networks', 'Linux & Shell Scripting', 'Docker', 'Python', 'AWS Cloud Fundamentals'],
+                    'resume_bullet': 'Developed a Dockerized endpoint health & network telemetry monitor auditing domain security and uptime with live Chart.js analytics.'
+                }
+            ]
         }
+    }
+
+    ROLE_PROJECT_AREAS = {
+        'Frontend Developer': {
+            'focus_area': 'Accessible State-Driven Web Apps & Core Web Vitals Optimization',
+            'project': {
+                'title': 'Real-Time Interactive Kanban & Design-System Component Studio',
+                'target_domain': 'Modern Frontend Architecture & State Management',
+                'recruiter_appeal': 'Product companies test DOM efficiency, optimistic UI updates, keyboard accessibility, and clean React state flows without prop-drilling.',
+                'key_architectural_patterns': [
+                    'Optimistic UI State Synchronization & Local Cache Persistence',
+                    'Debounced Search Filtering & Virtualized List Rendering for 10,000+ Items',
+                    'WCAG AA Accessible Keyboard Navigation & Clean Responsive CSS Tokens'
+                ],
+                'tech_stack': 'React.js, TypeScript, Tailwind/Bootstrap 5, REST APIs, Jest / Vitest',
+                'core_modules': [
+                    {'name': 'BoardStateStore', 'desc': 'Manages drag-and-drop task state transitions with instant rollback on API failure.'},
+                    {'name': 'VirtualizedCardFeed', 'desc': 'Renders thousands of items smoothly at 60 FPS using windowing.'}
+                ],
+                'interview_questions': [
+                    'How does React reconciliation decide what DOM nodes to re-render when state changes?',
+                    'How do debouncing and throttling improve UI responsiveness during rapid user typing?'
+                ],
+                'skills_covered': ['JavaScript', 'React.js', 'HTML5 & CSS3', 'TypeScript', 'REST API Design & Testing'],
+                'resume_bullet': 'Built a responsive React + TypeScript workflow studio with debounced search and virtualized lists rendering 10k+ cards at 60 FPS.'
+            }
+        },
+        'AI/ML Engineer': {
+            'focus_area': 'Applied NLP Pipelines, Model Explainability (XAI) & Low-Latency Serving',
+            'project': {
+                'title': 'Explainable Hybrid Candidate-Job Matcher & ATS Document Intelligence Engine',
+                'target_domain': 'Natural Language Processing & Applied Machine Learning',
+                'recruiter_appeal': 'Hiring managers value ML projects that avoid black-box scores: combine TF-IDF / vector cosine math, structured feature engineering, evaluation metrics, and an interactive REST API.',
+                'key_architectural_patterns': [
+                    'Multi-Stage PDF Tokenization & Entity Extraction (PyMuPDF)',
+                    'TF-IDF N-Gram Vector Space + Weighted Composite Explainability Formula',
+                    'Precision/Recall Benchmarking & Automated Evaluation Test Suites'
+                ],
+                'tech_stack': 'Python, Scikit-Learn, NumPy, Pandas, PyMuPDF, Flask / FastAPI',
+                'core_modules': [
+                    {'name': 'SkillExtractionNLP', 'desc': 'Parses unstructured resume PDFs into structured skills, metrics, and sections.'},
+                    {'name': 'ExplainableScorer', 'desc': 'Computes transparent sub-scores with clear gap priorities.'}
+                ],
+                'interview_questions': [
+                    'Why did you combine TF-IDF similarity with weighted skill overlap rather than relying on pure cosine similarity?',
+                    'How do you prevent keyword-stuffing bias in an automated screening pipeline?'
+                ],
+                'skills_covered': ['Python', 'Scikit-Learn', 'Machine Learning Algorithms', 'Data Analysis & Pandas', 'Natural Language Processing (NLP)'],
+                'resume_bullet': 'Engineered an explainable NLP resume matcher using PyMuPDF and Scikit-Learn TF-IDF cosine similarity achieving 28ms inference latency.'
+            }
+        },
+        'Data Analyst': {
+            'focus_area': 'SQL Window Analytics, Cohort Modeling & Automated Executive Dashboards',
+            'project': {
+                'title': 'Multi-Cohort Placement & E-Commerce Funnel Analytics Engine',
+                'target_domain': 'Business Intelligence, SQL & Statistical Data Modeling',
+                'recruiter_appeal': 'Data teams test your mastery of complex SQL (CTEs, Window Functions, Cohort retention), Pandas data cleaning, and clear visual storytelling.',
+                'key_architectural_patterns': [
+                    '3NF Data Warehouse Star Schema with Cohort Segmentation',
+                    'SQL CTE & Window Ranking Queries (RANK, LAG, Running Totals)',
+                    'Automated CSV Export & Anomaly Highlighting Dashboard'
+                ],
+                'tech_stack': 'SQL (PostgreSQL / SQLite), Python (Pandas, NumPy), Chart.js, Flask',
+                'core_modules': [
+                    {'name': 'FunnelQueryEngine', 'desc': 'Runs multi-stage drop-off analysis across candidate/customer cohorts.'},
+                    {'name': 'AutomatedDataCleaner', 'desc': 'Detects nulls, duplicates, and outliers before KPI visualization.'}
+                ],
+                'interview_questions': [
+                    'Difference between RANK(), DENSE_RANK(), and ROW_NUMBER() window functions?',
+                    'How do you handle skewed distributions and missing values in analytical datasets?'
+                ],
+                'skills_covered': ['SQL', 'Data Analysis & Pandas', 'DBMS & SQL Queries', 'Python', 'Problem Solving & Analytical Thinking'],
+                'resume_bullet': 'Built a SQL & Pandas cohort funnel analyzer generating real-time deficit KPIs and automated executive CSV reports across 10+ segments.'
+            }
+        },
+        'Cybersecurity Analyst': {
+            'focus_area': 'OWASP Hardening, Tamper-Evident Cryptography & Secure Code Execution Sandboxing',
+            'project': {
+                'title': 'Tamper-Evident Digital Credential Verifier & Sandboxed Security Scanner',
+                'target_domain': 'Application Security (AppSec) & Cryptographic Integrity',
+                'recruiter_appeal': 'Security teams look for practical understanding of SHA-256 signing, PBKDF2 password hashing, SQL injection defenses, and isolated runtime sandboxing.',
+                'key_architectural_patterns': [
+                    'Cryptographic SHA-256 Tamper Detection & QR Verification Endpoints',
+                    'Strict Input Sanitization & Whitelisted Domain Verification Engine',
+                    'Process-Restricted Sandbox Blocking Dangerous Syscalls & SQL Writes'
+                ],
+                'tech_stack': 'Python, Cryptography / Hashlib, SQLite Parameterized Queries, Linux, OWASP ZAP',
+                'core_modules': [
+                    {'name': 'SignatureVerifier', 'desc': 'Validates SHA-256 checksums on credentials to reject tampered tokens.'},
+                    {'name': 'DomainWhitelistAuditor', 'desc': 'Detects phishing/spoofed URLs before candidates visit external portals.'}
+                ],
+                'interview_questions': [
+                    'How do parameterized SQL queries neutralize SQL injection compared to string escaping?',
+                    'Why is PBKDF2 / bcrypt with per-user salts essential instead of plain SHA-256 for passwords?'
+                ],
+                'skills_covered': ['Cybersecurity Fundamentals', 'Computer Networks', 'Linux & Shell Scripting', 'Operating Systems', 'Python'],
+                'resume_bullet': 'Implemented a SHA-256 credential verifier and domain anti-phishing auditor paired with parameterized SQL defenses blocking injection attacks.'
+            }
+        },
+        'Cloud Engineer': {
+            'focus_area': 'Multi-Container Dockerization, CI/CD Pipelines & High-Availability Monitoring',
+            'project': {
+                'title': 'Auto-Recovering Multi-Container Service & CI/CD Health Orchestrator',
+                'target_domain': 'Cloud Infrastructure, Docker & Reliability Engineering',
+                'recruiter_appeal': 'Cloud recruiters prioritize engineers who understand container isolation, multi-stage Docker builds, automated health checks, and reverse-proxy routing.',
+                'key_architectural_patterns': [
+                    'Multi-Stage Dockerfiles & Compose Service Networking',
+                    'Automated Health Probe (/api/health) & Graceful Service Restarts',
+                    'Structured Centralized Logs & Zero-Downtime Deployment Workflow'
+                ],
+                'tech_stack': 'Docker, AWS Cloud (EC2/S3), Linux Bash, GitHub Actions CI/CD, Python, NGINX',
+                'core_modules': [
+                    {'name': 'HealthProbeMonitor', 'desc': 'Monitors container endpoints and captures downtime alerts.'},
+                    {'name': 'AutomatedCIPipeline', 'desc': 'Runs full unit test suite automatically on every Git commit before deploy.'}
+                ],
+                'interview_questions': [
+                    'How does a reverse proxy like NGINX route traffic cleanly across multiple container replicas?',
+                    'Explain the difference between Docker bind mounts and named volumes in stateful persistence.'
+                ],
+                'skills_covered': ['Docker', 'AWS Cloud Fundamentals', 'Linux & Shell Scripting', 'CI/CD Pipelines', 'Git & GitHub'],
+                'resume_bullet': 'Containerized a multi-tier Python application with automated GitHub Actions unit testing and health-check monitoring.'
+            }
+        },
+        'Database Developer': {
+            'focus_area': '3NF Schema Design, B-Tree Indexing & Transactional Query Optimization',
+            'project': {
+                'title': '3NF Multi-Entity Competency Registry & In-Memory SQL Validation Engine',
+                'target_domain': 'Database Internals, Query Execution & Integrity Constraints',
+                'recruiter_appeal': 'Database engineering interviews test normalization, cascading foreign keys, query plan tuning, and safe execution of analytical SQL.',
+                'key_architectural_patterns': [
+                    '25+ Normalized Relational Tables in Third Normal Form (3NF)',
+                    'Unique Compound Constraints & Cascade Integrity Rules',
+                    'Ephemeral In-Memory SQLite Query Sandbox Comparing Result Sets'
+                ],
+                'tech_stack': 'PostgreSQL, SQLite 3, SQLAlchemy ORM, Python, EXPLAIN ANALYZE',
+                'core_modules': [
+                    {'name': 'SchemaMigrationManager', 'desc': 'Safely adds columns and constraints to existing databases with zero downtime.'},
+                    {'name': 'SQLSandboxEvaluator', 'desc': 'Validates student SELECT queries cleanly while blocking destructive DML.'}
+                ],
+                'interview_questions': [
+                    'When does adding a B-Tree index hurt database throughput instead of helping?',
+                    'Walk through ACID isolation levels (Read Committed vs Serializable) and phantom reads.'
+                ],
+                'skills_covered': ['SQL', 'PostgreSQL', 'DBMS & SQL Queries', 'MySQL', 'Python'],
+                'resume_bullet': 'Architected a 25-table 3NF relational database with zero-downtime schema migrations and an in-memory SQL grading sandbox.'
+            }
+        },
+        'Software Test Engineer': {
+            'focus_area': 'Automated End-to-End Integration Testing, API Contract Verification & Sandboxes',
+            'project': {
+                'title': 'Full-Stack QA Regression Framework & Automated Endpoint Health Auditor',
+                'target_domain': 'Quality Engineering, Automated Test Harnesses & Reliability',
+                'recruiter_appeal': 'QA/SDET interviewers look specifically for candidates who treat testing as code: fixture isolation with in-memory DBs, boundary test cases, and HTTP contract audits.',
+                'key_architectural_patterns': [
+                    'Isolated In-Memory Test Database Fixtures per Test Suite Run',
+                    'Role-Based Auth Security Tests (403/302 Guard Verification)',
+                    'Automated External URL HTTP Accessibility & Anti-Broken-Link Auditor'
+                ],
+                'tech_stack': 'Python (unittest / PyTest), Flask TestClient, Postman / Requests, Git',
+                'core_modules': [
+                    {'name': 'IntegrationTestHarness', 'desc': 'Tests auth guards, scoring bounds, sandboxes, and 20+ live routes automatically.'},
+                    {'name': 'LinkVerificationEngine', 'desc': 'Audits external corporate portals for HTTP status & domain authenticity.'}
+                ],
+                'interview_questions': [
+                    'How do you isolate unit/integration tests from polluting production databases?',
+                    'Explain boundary value analysis and equivalence partitioning with a coding example.'
+                ],
+                'skills_covered': ['Software Testing & QA', 'Python', 'REST API Design & Testing', 'SQL', 'Git & GitHub'],
+                'resume_bullet': 'Built an automated Python integration test harness covering 20+ routes, auth boundaries, and sandbox assertions with 100% pass rate.'
+            }
+        }
+    }
+
+    ELIGIBILITY_PROFILES = {
+        'flipkart': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, ISE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'GRIDs / Campus SDE-1 indicative bar'},
+        'razorpay': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'FinTech Engineering indicative criteria'},
+        'swiggy': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, ISE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'Campus SDE-1 indicative criteria'},
+        'zoho': {'min_cgpa': 'Skill-First (No rigid cutoff)', 'branches': 'All Engineering Branches', 'backlogs': 'Minimal arrears considered on merit', 'note': 'Known for C/Java coding-first selection'},
+        'tcs': {'min_cgpa': '6.0+ CGPA / 60% Throughout', 'branches': 'B.E./B.Tech All Streams', 'backlogs': 'Up to 1 active allowed during test, 0 at joining', 'note': 'Official TCS NQT eligibility pattern'},
+        'infosys': {'min_cgpa': '6.0+ CGPA / 60% Aggregate', 'branches': 'CSE, IT, ECE, EEE & Allied', 'backlogs': '0 active backlogs at interview', 'note': 'HackWithInfy / Campus SE eligibility pattern'},
+        'zomato': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'Product Engineering campus bar'},
+        'accenture': {'min_cgpa': '6.5+ CGPA / 60%', 'branches': 'All B.E./B.Tech Streams', 'backlogs': 'No active backlogs during assessment', 'note': 'Accenture India Campus pattern'},
+        'google': {'min_cgpa': 'Strong DSA & Projects (Typically 7.5+)', 'branches': 'CSE, IT, ECE, Math & Computing', 'backlogs': '0 active backlogs', 'note': 'Algorithmic coding & academic track'},
+        'microsoft': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, ISE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'University Grad SWE indicative criteria'},
+        'amazon': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, ISE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'SDE-1 / Campus Intern indicative bar'},
+        'phonepe': {'min_cgpa': '7.0+ CGPA', 'branches': 'CSE, IT, ECE', 'backlogs': '0 active backlogs', 'note': 'Core FinTech Platform indicative criteria'},
+        'cred-(dreamplug-tech)': {'min_cgpa': 'Strong GitHub/OSS & 7.0+ CGPA', 'branches': 'CSE, ISE, IT', 'backlogs': '0 active backlogs', 'note': 'Craftsmanship & backend systems bar'},
+        'wipro': {'min_cgpa': '6.0+ CGPA / 60%', 'branches': 'B.E./B.Tech (CSE/IT/ECE)', 'backlogs': '1 backlog allowed till interview stage', 'note': 'Wipro Elite NTH / Velocity pattern'},
+    }
+
+    COMPANY_FOCUS_AREAS = {
+        'flipkart': ['High-Concurrency E-Commerce Checkouts', 'Catalog Search & Prefix Tries', 'Supply Chain Event Streams (Kafka)'],
+        'razorpay': ['Double-Entry FinTech Ledgers', 'HMAC Webhook & Idempotent APIs', 'SQL Concurrency & ACID Isolation'],
+        'swiggy': ['Geospatial Dispatch & H3 Clustering', 'Real-Time Rider WebSocket Telemetry', 'Order State Machines'],
+        'zoho': ['Zero-Dependency Core Engine Design', 'Multi-Tenant SaaS Data Isolation', 'Low-Level Memory & Data Structures'],
+        'tcs': ['Enterprise Microservices & Circuit Breakers', 'Normalized SQL & ETL Batch Processing', 'Cloud Security & RBAC'],
+        'infosys': ['Full-Stack Web & Applied NLP Matching', 'Spring Boot / Flask REST Microservices', 'Automated Assessment & Cloud APIs'],
+        'zomato': ['Dynamic Surge Pricing Pipelines', 'Peak-Load Redis Caching', 'Live Order Tracking Streams'],
+        'accenture': ['Cloud-Native Enterprise Modernization', 'OAuth2/JWT API Gateways', 'Data Analytics Dashboards'],
+        'google': ['Distributed Consensus (Raft / Replication)', 'High-Efficiency Search & Graph Algorithms', 'Large-Scale Indexing'],
+        'microsoft': ['Collaborative Real-Time Editors (CRDTs)', 'Cloud-Native Microservices & Containers', 'Low-Level Object-Oriented Architecture'],
+        'amazon': ['Logistics Routing & OOP Locker Systems', 'AWS Serverless & Distributed Storage', 'Scalable Customer-First Backends'],
+        'phonepe': ['High-Throughput UPI Switch & Failover', 'Distributed Circuit Breakers & SAGA', 'Redis Token-Bucket Rate Limiting'],
+        'cred-(dreamplug-tech)': ['Event Sourcing & CQRS Ledgers', 'Sub-Millisecond Redis Caching', 'Clean Modular System Craftsmanship'],
+        'wipro': ['API Gateways & OpenTelemetry Tracing', 'Containerized Enterprise Deployments', 'Automated API Validation'],
+    }
+
+    DEFAULT_ELIGIBILITY = {
+        'min_cgpa': '6.5+ CGPA / 65% (No Active Backlogs)',
+        'branches': 'B.E./B.Tech (CSE, ISE, IT, ECE & Allied)',
+        'backlogs': 'Zero standing arrears at time of joining',
+        'note': 'Indicative public campus criteria; verify exact drive rules on official portal.'
     }
 
     # Fallback generic template for companies not explicitly detailed above
     GENERIC_TEMPLATE = {
+        'eligibility': DEFAULT_ELIGIBILITY,
+        'focus_areas': ['Full-Stack Web APIs', 'Relational Database Systems', 'Automated Unit & Integration Testing'],
         'ctc_breakdown': {
             'range': '5.0 - 14.0 LPA',
             'base_pay': '₹4,50,000 - ₹10,00,000',
@@ -1010,7 +1436,9 @@ class CompanyIntelligenceService:
                 'interview_questions': [
                     'Explain how your application handles user authentication and session security.',
                     'How do you optimize slow database queries in your application?'
-                ]
+                ],
+                'skills_covered': ['Python', 'Flask', 'SQL', 'Scikit-Learn', 'Git & GitHub'],
+                'resume_bullet': 'Engineered a full-stack Flask + SQLite platform with automated skill matching and live query validation sandboxes.'
             }
         ]
     }
@@ -1018,18 +1446,18 @@ class CompanyIntelligenceService:
     @classmethod
     def get_intelligence(cls, company_slug: str, company_name: str = "") -> dict:
         slug = (company_slug or "").lower().strip()
+        matched_slug = slug
         data = cls.COMPANY_INTELLIGENCE_DATA.get(slug)
         if not data:
-            # Fallback substring matching
             for key, val in cls.COMPANY_INTELLIGENCE_DATA.items():
                 if key in slug or slug in key:
                     data = val
+                    matched_slug = key
                     break
 
         if not data:
             data = cls.GENERIC_TEMPLATE
 
-        # Add dynamic live recruitment badge
         now = datetime.now(timezone.utc)
         time_str = now.strftime("%I:%M %p UTC")
         date_str = now.strftime("%b %d, %Y")
@@ -1043,6 +1471,8 @@ class CompanyIntelligenceService:
         }
 
         return {
+            'eligibility': data.get('eligibility') or cls.ELIGIBILITY_PROFILES.get(matched_slug, cls.DEFAULT_ELIGIBILITY),
+            'focus_areas': data.get('focus_areas') or cls.COMPANY_FOCUS_AREAS.get(matched_slug, cls.GENERIC_TEMPLATE['focus_areas']),
             'ctc_breakdown': data.get('ctc_breakdown', cls.GENERIC_TEMPLATE['ctc_breakdown']),
             'hiring_rounds': data.get('hiring_rounds', cls.GENERIC_TEMPLATE['hiring_rounds']),
             'recommended_projects': data.get('recommended_projects', cls.GENERIC_TEMPLATE['recommended_projects']),
@@ -1050,9 +1480,76 @@ class CompanyIntelligenceService:
         }
 
     @classmethod
+    def recommend_for_student(
+        cls,
+        company_slug: str = "",
+        company_name: str = "",
+        role_title: str = "Backend Developer",
+        missing_skills: list = None,
+        partial_skills: list = None
+    ) -> dict:
+        """
+        Matches a personalized high-impact project & focus area for the student's target
+        company, career role, and specific missing/weak skill gaps.
+        """
+        missing_names = [
+            (m['name'] if isinstance(m, dict) else str(m))
+            for m in (missing_skills or [])
+        ]
+        partial_names = [
+            (p['name'] if isinstance(p, dict) else str(p))
+            for p in (partial_skills or [])
+        ]
+        all_gap_names = missing_names + partial_names
+
+        intel = cls.get_intelligence(company_slug, company_name)
+        company_projects = list(intel.get('recommended_projects', []))
+
+        # Include specialized role project blueprint if target role differs from generic backend
+        role_meta = cls.ROLE_PROJECT_AREAS.get(role_title)
+        candidates = []
+        for p in company_projects:
+            candidates.append((p, f"{company_name or 'Target Company'} Priority Area"))
+        if role_meta:
+            candidates.append((role_meta['project'], role_meta['focus_area']))
+
+        best_proj = candidates[0][0]
+        best_area = intel.get('focus_areas', [candidates[0][1]])[0]
+        best_score = -1
+        best_closes = []
+
+        for proj, area_label in candidates:
+            score = 0
+            covered = [s.lower() for s in proj.get('skills_covered', [])]
+            stack_l = proj.get('tech_stack', '').lower()
+            closes = []
+            for gap in all_gap_names:
+                gl = gap.lower()
+                if gl in covered or any(tok in stack_l for tok in gl.split()[:1] if len(tok) > 2):
+                    closes.append(gap)
+                    score += 3 if gap in missing_names else 2
+            if role_title and role_title in proj.get('target_roles', []):
+                score += 4
+            if proj in company_projects:
+                score += 2
+            if score > best_score:
+                best_score = score
+                best_proj = proj
+                best_area = area_label if (role_meta and proj is role_meta['project']) else intel.get('focus_areas', [proj.get('target_domain', 'Core Engineering')])[0]
+                best_closes = closes
+
+        return {
+            'recommended_project': best_proj,
+            'focus_area': best_area,
+            'company_focus_areas': intel.get('focus_areas', []),
+            'closes_gaps': best_closes[:5],
+            'ctc_range': intel['ctc_breakdown']['range']
+        }
+
+    @classmethod
     def get_all_projects(cls) -> list:
         """
-        Returns an aggregated list of all company-recommended projects
+        Returns an aggregated list of all company-recommended projects across all 19 employers
         annotated with company metadata for portfolio discovery.
         """
         all_projects = []
@@ -1065,12 +1562,17 @@ class CompanyIntelligenceService:
             'infosys': 'Infosys',
             'zomato': 'Zomato',
             'phonepe': 'PhonePe',
-            'cred-(dreamplug-tech)': 'CRED',
+            'cred-(dreamplug-tech)': 'Cred (Dreamplug Tech)',
             'wipro': 'Wipro',
             'accenture': 'Accenture',
             'google': 'Google',
             'microsoft': 'Microsoft',
-            'amazon': 'Amazon'
+            'amazon': 'Amazon',
+            'ibm': 'IBM',
+            'capgemini': 'Capgemini',
+            'cognizant': 'Cognizant',
+            'paytm': 'Paytm (One97 Communications)',
+            'jio': 'Reliance Jio'
         }
 
         for slug, comp_data in cls.COMPANY_INTELLIGENCE_DATA.items():

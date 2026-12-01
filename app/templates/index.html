@@ -109,24 +109,24 @@
   <div class="container max-w-7xl">
     <div class="row g-4 text-center">
       <div class="col-md-3 col-6">
-        <div class="stat-value text-primary">10</div>
-        <div class="stat-label">Verified Tech Giants</div>
-        <div class="stat-meta">Infosys, TCS, Wipro, IBM, Microsoft</div>
+        <div class="stat-value text-primary">{{ companies_count }}</div>
+        <div class="stat-label">Verified Tech Employers</div>
+        <div class="stat-meta">Flipkart, Infosys, TCS, Microsoft & More</div>
       </div>
       <div class="col-md-3 col-6">
-        <div class="stat-value text-success">10</div>
+        <div class="stat-value text-success">{{ roles_count }}</div>
         <div class="stat-label">CSE Career Paths</div>
         <div class="stat-meta">Software, Full-Stack, AI/ML, Cloud</div>
       </div>
       <div class="col-md-3 col-6">
-        <div class="stat-value text-indigo">50+</div>
+        <div class="stat-value text-indigo">{{ resources_count }}+</div>
         <div class="stat-label">Verified Free Resources</div>
         <div class="stat-meta">Official Docs, YouTube, GeeksforGeeks</div>
       </div>
       <div class="col-md-3 col-6">
-        <div class="stat-value text-danger">100%</div>
-        <div class="stat-label">Evidence-Based</div>
-        <div class="stat-meta">Interactive Python & SQL Code Runners</div>
+        <div class="stat-value text-danger">{{ links_count }}</div>
+        <div class="stat-label">Verified Portal Links</div>
+        <div class="stat-meta">Zero-Fabrication Domain Audits</div>
       </div>
     </div>
   </div>
@@ -226,7 +226,7 @@
         <h2 class="fw-bold mb-1">Verified Official Company Recruitment Portals</h2>
         <p class="text-muted mb-0">Every link is audited for corporate domain ownership, HTTP status, and authentic recruitment purpose.</p>
       </div>
-      <a href="{{ url_for('companies.index') }}" class="btn btn-outline-custom">View All 10 Companies <i class="bi bi-arrow-right"></i></a>
+      <a href="{{ url_for('companies.index') }}" class="btn btn-outline-custom">View All {{ companies_count }} Companies <i class="bi bi-arrow-right"></i></a>
     </div>
 
     <div class="row g-4">

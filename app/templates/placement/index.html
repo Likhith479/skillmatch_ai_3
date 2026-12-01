@@ -57,11 +57,9 @@
           <div class="col-lg-5">
             <label class="form-label fw-bold text-dark small text-uppercase">1. Select Interview Question / Scenario:</label>
             <select id="simQuestionSelect" class="form-select form-select-lg mb-3">
-              <option value="dsa_cycle">Data Structures: Linked List Cycle Detection & Removal</option>
-              <option value="dbms_acid">DBMS: ACID Properties & Index Write Throughput</option>
-              <option value="os_deadlock">Operating Systems: 4 Coffman Deadlock Conditions & Banker's Algorithm</option>
-              <option value="net_browser">Computer Networks: Deep Dive into URL Navigation Pipeline</option>
-              <option value="sys_scaling">System Design: Horizontal vs Vertical Scaling & Reverse Proxy</option>
+              {% for q_key, q_data in simulator_questions.items() %}
+                <option value="{{ q_key }}">{{ q_data.title }}</option>
+              {% endfor %}
             </select>
 
             <div class="p-3 bg-light rounded-3 border mb-3">
@@ -95,7 +93,13 @@
                 <div id="simScoreBadge" class="display-6 fw-bold text-primary">85%</div>
                 <div>
                   <h5 class="fw-bold mb-0 text-dark">Panel Evaluation Scorecard</h5>
-                  <span id="simVerdictBadge" class="badge bg-success px-3 py-1">Strong Hire</span>
+                  <div class="d-flex flex-wrap gap-2 mt-1">
+                    <span id="simVerdictBadge" class="badge bg-success px-3 py-1">Strong Hire</span>
+                    <span id="simTfidfBadge" class="badge bg-info-subtle text-info-emphasis border border-info-subtle px-2 py-1">Semantic Alignment: 0%</span>
+                    <span id="simSavedBadge" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-none">
+                      <i class="bi bi-database-check me-1"></i> Saved to Attempt History
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -126,6 +130,36 @@
             </div>
           </div>
         </div>
+
+        {% if interview_history %}
+        <div class="mt-4 pt-3 border-top">
+          <h6 class="fw-bold text-dark small text-uppercase mb-2">
+            <i class="bi bi-clock-history text-primary me-1"></i> Recent Saved Simulator Attempts
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-custom mb-0">
+              <thead>
+                <tr>
+                  <th>Topic</th>
+                  <th>Score</th>
+                  <th>Verdict</th>
+                  <th>Submitted</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for hist in interview_history %}
+                <tr>
+                  <td class="small fw-semibold text-dark">{{ hist.question_title }}</td>
+                  <td><span class="badge {% if hist.score >= 75 %}bg-success{% elif hist.score >= 55 %}bg-primary{% else %}bg-warning text-dark{% endif %}">{{ hist.score }}%</span></td>
+                  <td class="small">{{ hist.verdict }}</td>
+                  <td class="small text-muted">{{ hist.created_at|datetimeformat }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
       </div>
     </div>
 
@@ -169,7 +203,7 @@
       </div>
     </div>
 
-    <!-- TAB 3: Aptitude Practice -->
+    <!-- TAB 3: Interactive Aptitude Practice -->
     <div class="tab-pane fade" id="aptitude" role="tabpanel">
       <div class="row g-4">
         {% for apt in aptitude_questions %}
@@ -185,16 +219,27 @@
               <div class="row g-2 mb-3">
                 {% for op in apt.options %}
                   <div class="col-md-6">
-                    <div class="p-2 border rounded bg-light small text-dark">
-                      {{ op }}
-                    </div>
+                    <label class="d-flex align-items-center gap-2 p-2 border rounded bg-light small text-dark w-100" style="cursor: pointer;">
+                      <input type="radio" name="apt_q_{{ apt.id }}" value="{{ op }}" class="form-check-input mt-0">
+                      <span>{{ op }}</span>
+                    </label>
                   </div>
                 {% endfor %}
               </div>
 
-              <div class="p-3 bg-light rounded border small">
-                <strong class="text-success"><i class="bi bi-check-circle-fill"></i> Correct Answer:</strong> {{ apt.correct }}<br>
-                <span class="text-muted"><strong>Explanation:</strong> {{ apt.explanation }}</span>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button"
+                        class="btn btn-sm btn-primary-custom btn-check-aptitude"
+                        data-qid="{{ apt.id }}"
+                        data-correct="{{ apt.correct }}">
+                  <i class="bi bi-check2-circle me-1"></i> Check Answer &amp; Explanation
+                </button>
+              </div>
+
+              <div id="apt-feedback-{{ apt.id }}" class="mt-3 p-3 bg-light rounded border small d-none">
+                <div class="apt-status fw-bold mb-1"></div>
+                <div><strong class="text-success">Correct Answer:</strong> {{ apt.correct }}</div>
+                <div class="text-muted mt-1"><strong>Explanation:</strong> {{ apt.explanation }}</div>
               </div>
             </div>
           </div>
@@ -272,6 +317,15 @@ document.addEventListener('DOMContentLoaded', function() {
         verdictEl.textContent = data.verdict;
         verdictEl.className = 'badge px-3 py-1 bg-' + data.verdict_badge;
 
+        const tfidfEl = document.getElementById('simTfidfBadge');
+        if (tfidfEl && data.tfidf_similarity !== undefined) {
+          tfidfEl.textContent = 'Semantic Alignment: ' + data.tfidf_similarity + '%';
+        }
+        const savedEl = document.getElementById('simSavedBadge');
+        if (savedEl) {
+          savedEl.classList.toggle('d-none', !data.saved);
+        }
+
         document.getElementById('simFeedbackText').textContent = data.feedback;
 
         const matchedBox = document.getElementById('simKeywordsMatched');
@@ -311,6 +365,30 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
   }
+
+  document.querySelectorAll('.btn-check-aptitude').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const qid = this.dataset.qid;
+      const correct = this.dataset.correct;
+      const selected = document.querySelector(`input[name="apt_q_${qid}"]:checked`);
+      const feedbackBox = document.getElementById(`apt-feedback-${qid}`);
+      if (!feedbackBox) return;
+
+      const statusEl = feedbackBox.querySelector('.apt-status');
+      feedbackBox.classList.remove('d-none', 'border-success', 'border-danger', 'bg-success-subtle', 'bg-danger-subtle');
+
+      if (!selected) {
+        statusEl.innerHTML = '<i class="bi bi-info-circle text-warning me-1"></i> Please select an option first (Solution revealed below):';
+        feedbackBox.classList.add('border-warning');
+      } else if (selected.value === correct) {
+        statusEl.innerHTML = '<i class="bi bi-check-circle-fill text-success me-1"></i> Correct! Well solved.';
+        feedbackBox.classList.add('border-success');
+      } else {
+        statusEl.innerHTML = `<i class="bi bi-x-circle-fill text-danger me-1"></i> Not quite — you selected "${selected.value}".`;
+        feedbackBox.classList.add('border-danger');
+      }
+    });
+  });
 });
 </script>
 {% endblock %}

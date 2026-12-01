@@ -75,6 +75,14 @@ def index():
     student.career_readiness_score = match_result['match_score']
     db.session.commit()
 
+    project_recommendation = CompanyIntelligenceService.recommend_for_student(
+        company_slug=target_company.slug if target_company else 'infosys',
+        company_name=target_company.name if target_company else 'Infosys',
+        role_title=target_role.title if target_role else 'Backend Developer',
+        missing_skills=match_result.get('missing_skills', []),
+        partial_skills=match_result.get('partial_skills', [])
+    )
+
     return render_template(
         'dashboard/index.html',
         student=student,
@@ -89,6 +97,7 @@ def index():
         upgrades=upgrades,
         verified_links=verified_links,
         target_company_intelligence=target_company_intelligence,
+        project_recommendation=project_recommendation,
         match_result=match_result
     )
 

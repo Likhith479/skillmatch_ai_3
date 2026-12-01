@@ -3,6 +3,7 @@ from app.routes.auth import login_required
 from app.models import JobRole, StudentSkill
 from app.ai.skill_matcher import SkillMatcher
 from app.ai.gap_analyzer import SkillGapAnalyzer
+from app.services.company_intelligence import CompanyIntelligenceService
 
 gap_bp = Blueprint('gap_analysis', __name__)
 
@@ -58,14 +59,25 @@ def index():
 
     total_est_hours = sum(g['estimated_hours'] for g in gap_items)
 
+    target_comp = student.target_company if student else None
+    project_recommendation = CompanyIntelligenceService.recommend_for_student(
+        company_slug=target_comp.slug if target_comp else 'flipkart',
+        company_name=target_comp.name if target_comp else 'Top Tech Employers',
+        role_title=selected_role.title if selected_role else 'Backend Developer',
+        missing_skills=match_result.get('missing_skills', []),
+        partial_skills=match_result.get('partial_skills', [])
+    )
+
     return render_template(
         'gap_analysis/index.html',
         all_roles=all_roles,
         selected_role=selected_role,
+        target_company=target_comp,
         match_result=match_result,
         gap_items=gap_items,
         high_priority_gaps=high_priority_gaps,
         medium_priority_gaps=medium_priority_gaps,
         low_priority_gaps=low_priority_gaps,
+        project_recommendation=project_recommendation,
         total_est_hours=round(total_est_hours, 1)
     )
