@@ -1,5 +1,5 @@
 # SkillMatch AI 3.0 Production Dependencies
-streamlit>=1.35.0
+streamlit>=1.50.0
 scikit-learn>=1.4.0
 numpy>=1.26.0
 scipy>=1.11.0
