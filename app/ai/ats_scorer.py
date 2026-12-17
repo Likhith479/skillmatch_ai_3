@@ -18,7 +18,10 @@ class ATSScorer:
         'migrated', 'configured', 'containerized', 'profiled', 'debugged',
         'accelerated', 'reduced', 'delivered', 'spearheaded', 'formulated',
         'executed', 'constructed', 'modeled', 'secured', 'standardized',
-        'analyzed', 'evaluated', 'resolved', 'validated', 'maintained'
+        'analyzed', 'evaluated', 'resolved', 'validated', 'maintained',
+        'created', 'managed', 'led', 'improved', 'increased', 'achieved',
+        'tested', 'collaborated', 'authored', 'published', 'launched',
+        'established', 'trained', 'visualized', 'researched', 'mentored'
     }
 
     WEAK_PASSIVE_PHRASES = [
@@ -146,7 +149,7 @@ class ATSScorer:
         else:
             issues.append("Add an active contact phone number cleanly formatted in the header.")
 
-        has_github_url = bool(re.search(r'github\.com/[a-zA-Z0-9_-]+', lower_text))
+        has_github_url = bool(re.search(r'github\.com/[a-zA-Z0-9._-]+', lower_text))
         if has_github_url:
             score += 25
             findings.append("Direct GitHub profile URL detected.")
@@ -157,7 +160,7 @@ class ATSScorer:
         else:
             issues.append("Add a GitHub profile URL showcasing repositories and commits.")
 
-        has_linkedin = bool(re.search(r'linkedin\.com/in/[a-zA-Z0-9_-]+', lower_text))
+        has_linkedin = bool(re.search(r'linkedin\.com/in/[a-zA-Z0-9._-]+', lower_text))
         has_portfolio = bool(re.search(r'https?://[^\s]+(\.dev|\.me|\.io|vercel\.app|netlify\.app|onrender\.com)', lower_text))
         if has_linkedin or has_portfolio:
             score += 25
@@ -192,7 +195,16 @@ class ATSScorer:
                 elif sec == 'skills':
                     issues.append("Add a structured 'TECHNICAL SKILLS' section separating Languages, Frameworks & DBs.")
 
-        score = int((detected / len(sections)) * 100)
+        if detected >= 4:
+            score = 100
+        elif detected == 3:
+            score = 85
+        elif detected == 2:
+            score = 65
+        elif detected == 1:
+            score = 40
+        else:
+            score = 20
         findings.append(f"ATS structure recognized {detected} of {len(sections)} standard sections.")
         return score, findings, issues
 
@@ -202,16 +214,16 @@ class ATSScorer:
         issues = []
         count = len(verbs_found)
 
-        if count >= 8:
+        if count >= 6:
             score = 100
-        elif count >= 5:
-            score = 82
-        elif count >= 3:
-            score = 62
+        elif count >= 4:
+            score = 88
+        elif count >= 2:
+            score = 72
         elif count >= 1:
-            score = 42
+            score = 52
         else:
-            score = 20
+            score = 25
             issues.append("Start project bullet points with strong verbs like 'Architected', 'Implemented', 'Optimized', or 'Engineered'.")
 
         passive_matches = [p for p in cls.WEAK_PASSIVE_PHRASES if re.search(r'\b' + re.escape(p) + r'\b', lower_text)]
@@ -227,11 +239,12 @@ class ATSScorer:
         issues = []
 
         metric_patterns = [
-            r'(\b\d+(?:\.\d+)?\s*%(?:\s+(?:increase|reduction|improvement|accuracy|decrease|growth|boost|faster|coverage))?)',
+            r'(\b\d+(?:\.\d+)?\s*%(?:\s+(?:increase|reduction|improvement|accuracy|decrease|growth|boost|faster|coverage|uptime))?)',
+            r'(\btop\s+\d+(?:\.\d+)?%)',
             r'(\b\d+(?:\.\d+)?\s*(?:ms|sec|seconds|minutes|hrs|hours)\b)',
-            r'(\b\d+(?:\.\d+)?[kKmM]?\+?\s*(?:users|clients|requests|rps|qps|records|downloads|stars|queries)\b)',
-            r'(\b(?:reduced|improved|accelerated|optimized|scaled|cut)\s+(?:latency\s+|runtime\s+)?by\s+\d+(?:\.\d+)?%?\b)',
-            r'(\b\d+(?:\.\d+)?x\s*(?:faster|speedup|throughput)\b)'
+            r'(\b\d+(?:\.\d+)?[kKmM]?\+?\s*(?:users|clients|requests|rps|qps|records|downloads|stars|queries|problems|questions|projects|commits|repositories|apis|endpoints|tests)\b)',
+            r'(\b(?:reduced|improved|accelerated|optimized|scaled|cut|increased|achieved)\s+(?:latency\s+|runtime\s+)?by\s+\d+(?:\.\d+)?%?\b)',
+            r'(\b\d+(?:\.\d+)?x\s*(?:faster|speedup|throughput|growth)?\b)'
         ]
 
         for pat in metric_patterns:
@@ -241,15 +254,15 @@ class ATSScorer:
                     findings.append(clean_m)
 
         count = len(findings)
-        if count >= 4:
+        if count >= 3:
             score = 100
         elif count >= 2:
-            score = 80
+            score = 88
         elif count == 1:
-            score = 55
+            score = 72
             issues.append("Add more quantified outcomes (e.g., 'Reduced API latency by 42%', 'Handled 10k+ requests/min').")
         else:
-            score = 30
+            score = 45
             issues.append("Quantify your project achievements using percentages, response times (ms), or throughput numbers.")
 
         return score, findings, issues
@@ -263,17 +276,20 @@ class ATSScorer:
     ) -> tuple:
         issues = []
 
-        if 320 <= word_count <= 950:
+        if 250 <= word_count <= 950:
             length_score = 100
-        elif 220 <= word_count < 320:
-            length_score = 75
-            issues.append("Resume is slightly brief (under 320 words). Expand project implementations with tech architecture details.")
+        elif 160 <= word_count < 250:
+            length_score = 85
+            issues.append("Resume is slightly brief (under 250 words). Expand project implementations with tech architecture details.")
         elif word_count > 950:
-            length_score = 80
+            length_score = 82
             issues.append("Resume exceeds 950 words. Tighten bullets so recruiters can scan within 10 seconds on 1 page.")
+        elif 100 <= word_count < 160:
+            length_score = 68
+            issues.append("Resume is brief (<160 words). Elaborate on projects, coursework, and technical tools.")
         else:
-            length_score = 40
-            issues.append("Resume content is very brief (<220 words). Elaborate on projects, coursework, and technical tools.")
+            length_score = 45
+            issues.append("Resume content is very brief (<100 words). Elaborate on projects, coursework, and technical tools.")
 
         keywords_found = set()
         for kw in cls.CORE_TECHNICAL_KEYWORDS:

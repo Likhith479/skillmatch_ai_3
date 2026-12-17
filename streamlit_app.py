@@ -379,6 +379,10 @@ elif menu == "📄 AI Resume Analyzer":
     with col_r:
         if resume_input.strip():
             parsed = ResumeParser.parse_resume(resume_input)
+            is_valid_resume, _, invalid_reason = ResumeParser.validate_resume_document(resume_input, parsed)
+            if not is_valid_resume:
+                st.warning(f"⚠️ {invalid_reason}")
+                st.stop()
             edu = parsed.get('education', {})
             handles = ProfileIntegrationService.extract_handles_from_resume(resume_input)
             extracted_skills = parsed.get('technical_skills', [])

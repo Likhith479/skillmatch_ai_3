@@ -240,14 +240,14 @@ class ProfileIntegrationService:
     def extract_handles_from_resume(cls, resume_text: str) -> Dict[str, Optional[str]]:
         """Extracts real GitHub, LeetCode, and LinkedIn handles from resume text if present."""
         text = resume_text or ""
-        github_match = re.search(r'github\.com/([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
-        leetcode_match = re.search(r'leetcode\.com/(?:u/)?([a-zA-Z0-9_-]+)', text, re.IGNORECASE)
-        linkedin_match = re.search(r'(https?://(?:www\.)?linkedin\.com/in/[a-zA-Z0-9_-]+/?)', text, re.IGNORECASE)
+        github_match = re.search(r'github\.com/([a-zA-Z0-9._-]+)', text, re.IGNORECASE)
+        leetcode_match = re.search(r'leetcode\.com/(?:u/)?([a-zA-Z0-9._-]+)', text, re.IGNORECASE)
+        linkedin_match = re.search(r'(?:https?://)?(?:www\.)?(linkedin\.com/in/[a-zA-Z0-9._-]+/?)', text, re.IGNORECASE)
 
         return {
             'github': github_match.group(1) if github_match else None,
             'leetcode': leetcode_match.group(1) if leetcode_match else None,
-            'linkedin_url': linkedin_match.group(1) if linkedin_match else None
+            'linkedin_url': f"https://www.{linkedin_match.group(1)}" if linkedin_match else None
         }
 
     @classmethod

@@ -636,6 +636,51 @@ class SkillMatchAITestSuite(unittest.TestCase):
         finally:
             shutil.rmtree(tmp_uploads, ignore_errors=True)
 
+    def test_non_resume_sheet_rejected_and_strong_ats_calibration(self):
+        from app.ai.ats_scorer import ATSScorer
+        from app.services.profile_integrations import ProfileIntegrationService
+
+        self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+        sheet_text = (
+            "Quarter 1 Inventory & Store Audit Sheet\n"
+            "Item Qty Price Vendor Remarks\n"
+            "A4 Paper Bundle 12 240 OfficeMart Delivered\n"
+            "Whiteboard Marker 30 35 StationeryHub Pending\n"
+            "Total Invoice Amount 3930 Due Friday"
+        )
+        res = self.client.post(
+            '/resume/upload',
+            data={'resume_text': sheet_text},
+            follow_redirects=True
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertIn(b'does not appear to be a valid resume', res.data)
+        self.assertNotIn(b'ATS Resume Screener Score', res.data)
+
+        strong_resume = (
+            "AARAV MEHTA\n"
+            "aarav.mehta@campus.edu | +91-9876543210 | github.com/aarav.mehta | linkedin.com/in/aarav.mehta | leetcode.com/u/aarav.mehta\n"
+            "EDUCATION\n"
+            "B.Tech Computer Science & Engineering | RVCE (2022 - 2026) | CGPA: 9.25 / 10\n"
+            "TECHNICAL SKILLS\n"
+            "Python, Flask, SQL, PostgreSQL, Docker, Redis, Git, Data Structures, Algorithms, REST API\n"
+            "PROJECTS\n"
+            "1. Engineered a Flash-Sale Inventory API using Python, Flask, Redis, and PostgreSQL handling 5,000+ requests/min and reducing latency by 42%.\n"
+            "2. Created an Automated Resume Screener with Scikit-Learn achieving 99.2% uptime and 3x faster throughput.\n"
+            "3. Designed a Distributed Task Queue with Docker and unit testing (PyTest), cutting failure rates by 35%.\n"
+            "CERTIFICATIONS\n"
+            "AWS Cloud Practitioner, LeetCode 250+ problems solved."
+        )
+        parsed = ResumeParser.parse_resume(strong_resume)
+        ok_doc, _, _ = ResumeParser.validate_resume_document(strong_resume, parsed)
+        self.assertTrue(ok_doc)
+        ats = ATSScorer.audit_resume(strong_resume, parsed, target_role_skills=['Python', 'Flask', 'SQL', 'Docker'])
+        self.assertGreaterEqual(ats['overall_score'], 85.0)
+        handles = ProfileIntegrationService.extract_handles_from_resume(strong_resume)
+        self.assertEqual(handles['github'], 'aarav.mehta')
+        self.assertEqual(handles['leetcode'], 'aarav.mehta')
+        self.assertIn('aarav.mehta', handles['linkedin_url'])
+
 
 class FreshDatabaseSeedTest(unittest.TestCase):
     def test_fresh_db_seed_and_schema_upgrade_idempotent(self):

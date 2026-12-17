@@ -136,6 +136,45 @@ class ResumeParser:
             'char_count': len(cleaned_text)
         }
 
+    @classmethod
+    def validate_resume_document(cls, text: str, parsed_data: Dict[str, Any] = None) -> tuple:
+        """
+        Verifies whether uploaded text is genuinely a resume/CV rather than an unrelated
+        sheet, timetable, invoice, or random notes. Returns (is_valid, signals_count, reason).
+        """
+        cleaned = (text or "").strip()
+        words = cleaned.split()
+        if len(words) < 20:
+            return False, 0, "Document has too few words (< 20) to be a valid resume."
+
+        parsed = parsed_data or cls.parse_resume(cleaned)
+        lower_text = cleaned.lower()
+
+        signals = 0
+        if parsed.get('email') not in (None, '', 'Not detected') or parsed.get('phone') not in (None, '', 'Not specified'):
+            signals += 1
+        edu = parsed.get('education') or {}
+        if edu.get('degree') not in (None, '', 'Not specified') or edu.get('cgpa') is not None:
+            signals += 1
+        if len(parsed.get('all_skills') or []) >= 2:
+            signals += 1
+        if parsed.get('projects') or parsed.get('experience') or parsed.get('certifications'):
+            signals += 1
+        section_hits = sum(
+            1 for kw in ('education', 'skills', 'projects', 'experience', 'internship', 'summary', 'objective', 'curriculum vitae', 'resume')
+            if re.search(rf'\b{re.escape(kw)}\b', lower_text)
+        )
+        if section_hits >= 2:
+            signals += 1
+
+        if signals < 2:
+            return (
+                False,
+                signals,
+                "The uploaded file does not appear to be a valid resume (missing resume sections, education, skills, or contact details)."
+            )
+        return True, signals, "Valid resume document detected."
+
     @staticmethod
     def _extract_name(lines: List[str]) -> str:
         for line in lines[:5]:

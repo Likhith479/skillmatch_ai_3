@@ -83,6 +83,12 @@ def upload():
     # Run AI Resume Parser
     parsed_result = ResumeParser.parse_resume(extracted_text)
 
+    # Validate that the uploaded document is actually a resume/CV (not an unrelated sheet)
+    is_valid_resume, _, invalid_reason = ResumeParser.validate_resume_document(extracted_text, parsed_result)
+    if not is_valid_resume:
+        flash(invalid_reason, 'warning')
+        return redirect(url_for('resume.index'))
+
     # Update Student Profile with extracted data
     student.resume_filename = saved_filename
     student.resume_extracted_text = extracted_text
