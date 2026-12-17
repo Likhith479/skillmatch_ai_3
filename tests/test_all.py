@@ -716,6 +716,69 @@ class SkillMatchAITestSuite(unittest.TestCase):
         finally:
             shutil.rmtree(tmp_uploads, ignore_errors=True)
 
+    def test_verified_resume_optimizer_adds_only_proven_data(self):
+        from app.ai.resume_optimizer import VerifiedResumeOptimizer
+        from app.models import SkillAssessment, AssessmentAttempt
+        from app.services.certificate_service import CertificateService
+
+        self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+
+        # Upload minimal factual resume containing passive verb and missing Docker
+        base_resume = (
+            "Priya Nair | priya@campus.edu | +91-9876501234\n"
+            "EDUCATION\n"
+            "B.E Computer Science | RVCE (2022 - 2026) | CGPA: 8.9 / 10\n"
+            "TECHNICAL SKILLS\n"
+            "Python, SQL\n"
+            "PROJECTS\n"
+            "1. Library Management API\n"
+            "- Worked on backend REST routes using Python and SQLite."
+        )
+        up = self.client.post('/resume/upload', data={'resume_text': base_resume}, follow_redirects=True)
+        self.assertEqual(up.status_code, 200)
+
+        # Grant a real Verified Assessment for 'Flask' and keep 'Docker' unverified on role
+        flask_sk = Skill.query.filter_by(name='Flask').first()
+        if not flask_sk:
+            flask_sk = Skill(name='Flask', slug='flask-opt', category='Frameworks')
+            db.session.add(flask_sk)
+        docker_sk = Skill.query.filter_by(name='Docker').first()
+        if not docker_sk:
+            docker_sk = Skill(name='Docker', slug='docker-opt', category='Cloud/DevOps')
+            db.session.add(docker_sk)
+        db.session.flush()
+        if not RoleSkill.query.filter_by(role_id=self.role.id, skill_id=flask_sk.id).first():
+            db.session.add(RoleSkill(role_id=self.role.id, skill_id=flask_sk.id, required_proficiency=3, importance='core', weight=1.5))
+        if not RoleSkill.query.filter_by(role_id=self.role.id, skill_id=docker_sk.id).first():
+            db.session.add(RoleSkill(role_id=self.role.id, skill_id=docker_sk.id, required_proficiency=3, importance='critical', weight=2.0))
+        assess = SkillAssessment(title='Flask Check', skill_id=flask_sk.id, assessment_type='mcq', passing_percentage=70.0)
+        db.session.add(assess)
+        db.session.flush()
+        attempt = AssessmentAttempt(student_id=self.student.id, assessment_id=assess.id, score_percentage=90.0, passed=True, proficiency_awarded=4)
+        db.session.add(attempt)
+        db.session.flush()
+        db.session.add(ValidatedSkill(
+            student_id=self.student.id, skill_id=flask_sk.id, proficiency_level=4,
+            badge_name='Verified Senior Specialist', score_percentage=90.0, assessment_attempt_id=attempt.id
+        ))
+        db.session.commit()
+
+        cert_id = CertificateService.generate_cert_id(attempt.id)
+
+        opt_page = self.client.get('/resume/optimizer')
+        self.assertEqual(opt_page.status_code, 200)
+        self.assertIn(b'Verified-Only Resume Optimizer', opt_page.data)
+        self.assertIn(cert_id.encode('utf-8'), opt_page.data)
+        self.assertIn(b'Docker', opt_page.data)  # Shown inside Blocked Unverified Skills card
+
+        dl = self.client.get('/resume/optimizer/download')
+        self.assertEqual(dl.status_code, 200)
+        dl_text = dl.data.decode('utf-8')
+        self.assertIn('Flask', dl_text)  # Verified skill included
+        self.assertIn(cert_id, dl_text)  # Proof included
+        self.assertIn('Implemented backend REST routes', dl_text)  # Passive 'Worked on' improved
+        self.assertNotIn('Docker', dl_text)  # Unverified skill strictly blocked from resume text
+
 
 class FreshDatabaseSeedTest(unittest.TestCase):
     def test_fresh_db_seed_and_schema_upgrade_idempotent(self):

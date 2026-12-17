@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Verified-Only Resume Optimizer — SkillMatch AI 3.0{% endblock %}
+
+{% block content %}
+<div class="container py-4 max-w-7xl">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill fw-semibold mb-1">
+        <i class="bi bi-shield-lock-fill me-1"></i> Strict Anti-Fabrication Mode (Verified Additions Only)
+      </span>
+      <h2 class="fw-bold mb-0">Verified-Only Resume Optimizer</h2>
+      <p class="text-muted small mb-0">Adds only passed skill certifications, SHA-256 credential IDs, and live GitHub/LeetCode facts—never unverified skills or fake numbers.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('resume.results') }}" class="btn btn-outline-custom">
+        <i class="bi bi-arrow-left"></i> Back to ATS Audit
+      </a>
+      <a href="{{ url_for('resume.download_optimized', role_id=target_role.id if target_role else '') }}" class="btn btn-primary-custom">
+        <i class="bi bi-download"></i> Download Verified Resume (.txt)
+      </a>
+    </div>
+  </div>
+
+  <!-- Target Role Switcher & ATS Comparison -->
+  <div class="card-modern p-4 mb-4">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <form method="GET" action="{{ url_for('resume.optimizer') }}" class="d-flex flex-column gap-2">
+          <label class="form-label fw-bold text-dark small mb-0">Optimize for Target Career Role</label>
+          <div class="input-group">
+            <select name="role_id" class="form-select">
+              {% for r in roles %}
+                <option value="{{ r.id }}" {% if target_role and r.id == target_role.id %}selected{% endif %}>
+                  {{ r.title }}
+                </option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary-custom">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="row g-3 text-center">
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-3 border">
+              <div class="stat-label">Original ATS</div>
+              <div class="fs-2 fw-bold text-secondary">{{ opt.before_ats.overall_score }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-success-subtle rounded-3 border border-success-subtle">
+              <div class="stat-label text-success">Verified Optimized ATS</div>
+              <div class="fs-2 fw-bold text-success">{{ opt.after_ats.overall_score }}%</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-primary-subtle rounded-3 border border-primary-subtle">
+              <div class="stat-label text-primary">ATS Lift</div>
+              <div class="fs-2 fw-bold text-primary">
+                {% if opt.ats_delta >= 0 %}+{% endif %}{{ opt.ats_delta }}%
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Verified Additions -->
+    <div class="col-lg-6">
+      <div class="card-modern p-4 h-100 border-success border-opacity-25">
+        <h5 class="fw-bold text-success mb-2">
+          <i class="bi bi-patch-check-fill me-1"></i> Verified Evidence Added ({{ opt.verified_additions | length }})
+        </h5>
+        <p class="text-muted small mb-3">Included automatically because each item is backed by a passed SkillMatch exam or live developer API telemetry.</p>
+        {% if opt.verified_additions %}
+          <ul class="list-group list-group-flush">
+            {% for v in opt.verified_additions %}
+              <li class="list-group-item px-0">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div>
+                    <strong class="text-dark">{{ v.skill_name }}</strong>
+                    <div class="small text-muted">{{ v.proof }}</div>
+                  </div>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">{{ v.source_label }}</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="alert alert-light border small text-muted mb-0">
+            No externally verified badges or live GitHub/LeetCode endorsements synced yet. Pass an assessment in the
+            <a href="{{ url_for('validation.index') }}" class="fw-semibold">Skill Validation Hub</a> to add proven credentials.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Blocked Unverified Skills -->
+    <div class="col-lg-6">
+      <div class="card-modern p-4 h-100 border-warning border-opacity-50">
+        <h5 class="fw-bold text-warning-emphasis mb-2">
+          <i class="bi bi-shield-exclamation me-1"></i> Unverified Target Skills Blocked ({{ opt.unverified_blocked | length }})
+        </h5>
+        <p class="text-muted small mb-3">Target skills missing from your verified profile are never hallucinated or injected into your resume.</p>
+        {% if opt.unverified_blocked %}
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for b in opt.unverified_blocked %}
+              <span class="badge bg-warning-subtle text-dark border border-warning px-2 py-2" title="{{ b.reason }}">
+                <i class="bi bi-lock-fill text-warning me-1"></i>{{ b.skill_name }}
+              </span>
+            {% endfor %}
+          </div>
+          <a href="{{ url_for('validation.index') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-award"></i> Take Skill Assessments to Unlock & Add
+          </a>
+        {% else %}
+          <div class="alert alert-success small mb-0">
+            All required skills for <strong>{{ opt.target_role_title }}</strong> are already present or verified.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Clean Optimized Resume Text -->
+  <div class="card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-text text-primary me-1"></i> Verified ATS-Structured Resume Preview</h5>
+        <span class="text-muted small">Passive wording polished cleanly; all metrics, CGPA, and credentials remain 100% factual.</span>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('verifiedResumeBox').value); this.innerText='Copied!';">
+        Copy Resume Text
+      </button>
+    </div>
+    <textarea id="verifiedResumeBox" class="form-control font-monospace small bg-light" rows="20" readonly>{{ opt.optimized_text }}</textarea>
+  </div>
+</div>
+{% endblock %}

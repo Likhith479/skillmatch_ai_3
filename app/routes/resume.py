@@ -1,15 +1,17 @@
 import os
 import re
 import json
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, g
+from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app, g, Response
 from werkzeug.utils import secure_filename
 from app.routes.auth import login_required
-from app.models import db, Skill, StudentSkill, JobRole, MatchHistory
+from app.models import db, Skill, StudentSkill, ValidatedSkill, JobRole, MatchHistory
 from app.ai.resume_parser import ResumeParser
+from app.ai.resume_optimizer import VerifiedResumeOptimizer
 from app.ai.skill_matcher import SkillMatcher
 from app.ai.ats_scorer import ATSScorer
 from app.services.profile_integrations import ProfileIntegrationService
 from app.services.company_intelligence import CompanyIntelligenceService
+from app.services.certificate_service import CertificateService
 
 resume_bp = Blueprint('resume', __name__)
 
@@ -300,4 +302,94 @@ def results():
         github_stats=github_stats,
         leetcode_stats=leetcode_stats,
         endorsements=endorsements
+    )
+
+
+def _compute_student_optimized_resume(student, role_id_param=None):
+    parsed_data = json.loads(student.resume_parsed_data)
+    roles = JobRole.query.order_by(JobRole.title).all()
+    target_role = db.session.get(JobRole, role_id_param) if role_id_param else None
+    if not target_role:
+        target_role = student.target_role or (roles[0] if roles else None)
+
+    role_skills = [rs.skill.name for rs in target_role.role_skills] if target_role else []
+
+    val_rows = ValidatedSkill.query.filter_by(student_id=student.id).all()
+    validated_list = []
+    for vs in val_rows:
+        cert_id = CertificateService.generate_cert_id(vs.assessment_attempt_id) if vs.assessment_attempt_id else None
+        validated_list.append({
+            'skill_name': vs.skill.name,
+            'proficiency_level': vs.proficiency_level,
+            'badge_name': vs.badge_name,
+            'score_percentage': vs.score_percentage,
+            'cert_id': cert_id
+        })
+
+    handles = ProfileIntegrationService.extract_handles_from_resume(student.resume_extracted_text or "")
+    github_handle = student.github_username or handles.get('github')
+    leetcode_handle = student.leetcode_username or handles.get('leetcode')
+
+    github_stats = ProfileIntegrationService.get_github_metrics(github_handle)
+    leetcode_stats = ProfileIntegrationService.get_leetcode_metrics(leetcode_handle)
+    endorsements = ProfileIntegrationService.map_metrics_to_skill_endorsements(leetcode_stats, github_stats)
+
+    profile_meta = {
+        'full_name': student.user.full_name if student.user else None,
+        'email': student.user.email if student.user else None,
+        'degree': (parsed_data.get('education') or {}).get('degree') or student.branch,
+        'college': student.college,
+        'graduation_year': student.graduation_year,
+        'cgpa': student.cgpa,
+        'github_url': f"https://github.com/{ProfileIntegrationService._clean_handle(github_handle, 'github.com')}" if github_handle else None,
+        'leetcode_url': f"https://leetcode.com/u/{ProfileIntegrationService._clean_handle(leetcode_handle, 'leetcode.com')}" if leetcode_handle else None,
+        'linkedin_url': student.linkedin_url or handles.get('linkedin_url')
+    }
+
+    opt = VerifiedResumeOptimizer.build_verified_resume(
+        raw_resume_text=student.resume_extracted_text or "",
+        parsed_data=parsed_data,
+        profile_meta=profile_meta,
+        validated_skills=validated_list,
+        target_role_title=target_role.title if target_role else "Software Developer",
+        target_role_skills=role_skills,
+        github_stats=github_stats,
+        leetcode_stats=leetcode_stats,
+        endorsements=endorsements
+    )
+    return roles, target_role, opt
+
+
+@resume_bp.route('/optimizer')
+@login_required
+def optimizer():
+    student = g.student
+    if not student or not student.resume_parsed_data:
+        flash('Please upload or analyze your resume first before running the Verified Resume Optimizer.', 'info')
+        return redirect(url_for('resume.index'))
+
+    role_id_param = request.args.get('role_id', type=int)
+    roles, target_role, opt = _compute_student_optimized_resume(student, role_id_param)
+    return render_template(
+        'resume/optimizer.html',
+        student=student,
+        roles=roles,
+        target_role=target_role,
+        opt=opt
+    )
+
+
+@resume_bp.route('/optimizer/download')
+@login_required
+def download_optimized():
+    student = g.student
+    if not student or not student.resume_parsed_data:
+        return redirect(url_for('resume.index'))
+
+    role_id_param = request.args.get('role_id', type=int)
+    _, _, opt = _compute_student_optimized_resume(student, role_id_param)
+    return Response(
+        opt['optimized_text'],
+        mimetype='text/plain',
+        headers={'Content-Disposition': 'attachment; filename=Verified_Optimized_Resume.txt'}
     )

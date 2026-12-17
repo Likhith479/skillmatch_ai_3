@@ -19,6 +19,7 @@ if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
 from app.ai.resume_parser import ResumeParser
+from app.ai.resume_optimizer import VerifiedResumeOptimizer
 from app.ai.ats_scorer import ATSScorer
 from app.ai.skill_matcher import SkillMatcher
 from app.ai.interview_simulator import InterviewSimulator
@@ -482,6 +483,36 @@ elif menu == "📄 AI Resume Analyzer":
                 st.markdown("**High-Yield ATS Checklist to Reach 95%+:**")
                 for imp in ats['improvements']:
                     st.write(f"- 🛠️ {imp}")
+
+            st.markdown("---")
+            with st.expander("🛡️ Verified-Only Resume Optimizer (Strict Anti-Fabrication Mode)", expanded=False):
+                st.caption("Enhances resume structure using ONLY verified Sandbox passes & live GitHub/LeetCode checks—never injects unverified skills.")
+                verify_gh = st.checkbox("Verify detected GitHub/LeetCode API stats live", value=False, key="st_verify_live")
+                gh_stats = ProfileIntegrationService.get_github_metrics(handles.get('github')) if (verify_gh and handles.get('github')) else {}
+                lc_stats = ProfileIntegrationService.get_leetcode_metrics(handles.get('leetcode')) if (verify_gh and handles.get('leetcode')) else {}
+                ends = ProfileIntegrationService.map_metrics_to_skill_endorsements(lc_stats, gh_stats) if verify_gh else []
+                opt = VerifiedResumeOptimizer.build_verified_resume(
+                    raw_resume_text=resume_input,
+                    parsed_data=parsed,
+                    profile_meta={
+                        'github_url': f"https://github.com/{handles['github']}" if handles.get('github') else None,
+                        'leetcode_url': f"https://leetcode.com/u/{handles['leetcode']}" if handles.get('leetcode') else None,
+                        'linkedin_url': handles.get('linkedin_url')
+                    },
+                    validated_skills=[],
+                    target_role_title=target_role,
+                    target_role_skills=role_kw_names,
+                    github_stats=gh_stats,
+                    leetcode_stats=lc_stats,
+                    endorsements=ends
+                )
+                o1, o2 = st.columns(2)
+                o1.metric("Original ATS Score", f"{opt['before_ats']['overall_score']}%")
+                o2.metric("Verified Optimized ATS", f"{opt['after_ats']['overall_score']}%", f"{'+' if opt['ats_delta'] >= 0 else ''}{opt['ats_delta']}%")
+                if opt['unverified_blocked']:
+                    st.warning("Blocked Unverified Target Skills (Pass tests in Sandbox first): " + ", ".join(b['skill_name'] for b in opt['unverified_blocked']))
+                st.text_area("Verified Optimized Resume Output:", value=opt['optimized_text'], height=220, key="st_opt_preview")
+                st.download_button("⬇️ Download Verified Resume (.txt)", data=opt['optimized_text'], file_name="Verified_Optimized_Resume.txt", mime="text/plain")
         else:
             st.info("Upload a PDF/TXT resume or enable the sample resume to inspect extracted fields and match scores.")
 
