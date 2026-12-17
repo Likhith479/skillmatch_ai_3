@@ -362,11 +362,7 @@ elif menu == "📄 AI Resume Analyzer":
         use_sample = st.checkbox("Load Sample Engineering Resume", value=True)
         if uploaded_file is not None:
             if uploaded_file.name.lower().endswith(".pdf"):
-                import pymupdf
-                doc = pymupdf.open(stream=uploaded_file.read(), filetype="pdf")
-                raw_text = "\n".join([page.get_text("text") for page in doc])
-                doc.close()
-                resume_text = ResumeParser._normalize_pdf_text(raw_text).strip()
+                resume_text = ResumeParser.extract_text_from_pdf_bytes(uploaded_file.read())
             else:
                 resume_text = ResumeParser._normalize_pdf_text(
                     uploaded_file.read().decode("utf-8", errors="ignore")

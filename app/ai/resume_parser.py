@@ -57,8 +57,45 @@ class ResumeParser:
     }
 
     @classmethod
+    def _extract_pdf_doc_content(cls, doc) -> str:
+        """Extracts visible PDF text plus embedded hyperlink URIs (GitHub, LeetCode, LinkedIn, Email)."""
+        text_parts = []
+        hyperlink_uris = []
+        for page in doc:
+            text_parts.append(page.get_text("text"))
+            try:
+                for lnk in page.get_links() or []:
+                    uri = (lnk.get("uri") or "").strip()
+                    if uri and uri.lower().startswith(("http://", "https://", "mailto:")) and uri not in hyperlink_uris:
+                        hyperlink_uris.append(uri)
+            except Exception:
+                pass
+        raw = "\n".join(text_parts)
+        normalized = cls._normalize_pdf_text(raw).strip()
+        lower_norm = normalized.lower()
+        missing_uris = []
+        for uri in hyperlink_uris:
+            clean_uri = uri[7:] if uri.lower().startswith("mailto:") else uri
+            if clean_uri.lower() not in lower_norm:
+                missing_uris.append(clean_uri)
+        if missing_uris:
+            normalized = f"{normalized}\nLinked Profiles: {' | '.join(missing_uris)}"
+        return normalized
+
+    @classmethod
+    def extract_text_from_pdf_bytes(cls, pdf_bytes: bytes) -> str:
+        """Extract plain text and hyperlink URIs from an in-memory PDF stream."""
+        if not pymupdf:
+            raise ImportError("PyMuPDF (pymupdf) is required for PDF parsing.")
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+        try:
+            return cls._extract_pdf_doc_content(doc)
+        finally:
+            doc.close()
+
+    @classmethod
     def extract_text_from_file(cls, file_path: str) -> str:
-        """Extract plain text from PDF or TXT files."""
+        """Extract plain text (and PDF hyperlink URIs) from PDF or TXT files."""
         if not os.path.exists(file_path):
             raise FileNotFoundError(f"File not found: {file_path}")
 
@@ -67,12 +104,10 @@ class ResumeParser:
         if ext == '.pdf':
             if pymupdf:
                 doc = pymupdf.open(file_path)
-                text_parts = []
-                for page in doc:
-                    text_parts.append(page.get_text("text"))
-                doc.close()
-                raw = "\n".join(text_parts)
-                return cls._normalize_pdf_text(raw).strip()
+                try:
+                    return cls._extract_pdf_doc_content(doc)
+                finally:
+                    doc.close()
             else:
                 raise ImportError("PyMuPDF (pymupdf) is required for PDF parsing.")
         elif ext in ('.txt', '.text'):

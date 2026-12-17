@@ -104,11 +104,11 @@ def upload():
         student.cgpa = edu['cgpa']
 
     extracted_handles = ProfileIntegrationService.extract_handles_from_resume(extracted_text)
-    if extracted_handles.get('github') and not student.github_username:
+    if extracted_handles.get('github'):
         student.github_username = extracted_handles['github']
-    if extracted_handles.get('leetcode') and not student.leetcode_username:
+    if extracted_handles.get('leetcode'):
         student.leetcode_username = extracted_handles['leetcode']
-    if extracted_handles.get('linkedin_url') and not student.linkedin_url:
+    if extracted_handles.get('linkedin_url'):
         student.linkedin_url = extracted_handles['linkedin_url']
 
     # Sync extracted skills into student_skills table with safe alias matching

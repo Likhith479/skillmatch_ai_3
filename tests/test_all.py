@@ -680,6 +680,41 @@ class SkillMatchAITestSuite(unittest.TestCase):
         self.assertEqual(handles['github'], 'aarav.mehta')
         self.assertEqual(handles['leetcode'], 'aarav.mehta')
         self.assertIn('aarav.mehta', handles['linkedin_url'])
+        self.assertEqual(ProfileIntegrationService._clean_handle('https://github.com/octocat/', 'github.com'), 'octocat')
+
+    def test_pdf_hyperlink_annotations_extract_github_and_leetcode(self):
+        import io
+        import pymupdf
+
+        tmp_uploads = tempfile.mkdtemp()
+        self.app.config['UPLOAD_FOLDER'] = tmp_uploads
+        try:
+            self.student.github_username = 'old-handle'
+            db.session.commit()
+            self.client.post('/auth/login', data={'email': 'teststudent@skillmatch.ai', 'password': 'Password@123'})
+
+            doc = pymupdf.open()
+            page = doc.new_page()
+            page.insert_text((50, 50), "AYUSH DEMO\n93594 86070 | ayush@test.edu\nLinkedin | Github | leetcode\nEDUCATION\nB.E Computer Science\nSKILLS\nPython, Flask, SQL, React\nPROJECTS\nBuilt YThub MERN app improving productivity by 40%.", fontsize=11)
+            page.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(50, 70, 120, 90), "uri": "https://www.linkedin.com/in/ayush-demo"})
+            page.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(130, 70, 190, 90), "uri": "https://github.com/ayush-gh"})
+            page.insert_link({"kind": pymupdf.LINK_URI, "from": pymupdf.Rect(200, 70, 260, 90), "uri": "https://leetcode.com/u/ayush-lc"})
+            pdf_bytes = doc.tobytes()
+            doc.close()
+
+            res = self.client.post(
+                '/resume/upload',
+                data={'resume_file': (io.BytesIO(pdf_bytes), 'hyperlink_resume.pdf')},
+                content_type='multipart/form-data',
+                follow_redirects=True
+            )
+            self.assertEqual(res.status_code, 200)
+            db.session.refresh(self.student)
+            self.assertEqual(self.student.github_username, 'ayush-gh')
+            self.assertEqual(self.student.leetcode_username, 'ayush-lc')
+            self.assertIn('ayush-demo', self.student.linkedin_url)
+        finally:
+            shutil.rmtree(tmp_uploads, ignore_errors=True)
 
 
 class FreshDatabaseSeedTest(unittest.TestCase):

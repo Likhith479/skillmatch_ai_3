@@ -12,14 +12,24 @@ from typing import Dict, Any, Optional, List
 class ProfileIntegrationService:
     """Integrates live GitHub and LeetCode telemetry without fabricating fake user credentials."""
 
+    @staticmethod
+    def _clean_handle(raw_val: Optional[str], domain_marker: str) -> str:
+        val = (raw_val or "").strip().lstrip('@')
+        if not val or val.lower() in ('none', 'null'):
+            return ""
+        m = re.search(rf'{re.escape(domain_marker)}/(?:u/)?([a-zA-Z0-9._-]+)', val, re.IGNORECASE)
+        if m:
+            return m.group(1).rstrip('./')
+        return val.strip('/').rstrip('.')
+
     @classmethod
     def get_github_metrics(cls, username: Optional[str] = None) -> Dict[str, Any]:
         """
         Fetches public GitHub stats and top repositories using the GitHub REST API.
         Cleanly distinguishes LIVE_API, OFFLINE_UNAVAILABLE, INVALID_HANDLE, and NOT_LINKED.
         """
-        clean_user = (username or "").strip().lstrip('@')
-        if clean_user.lower() in ('', 'none', 'null'):
+        clean_user = cls._clean_handle(username, 'github.com')
+        if not clean_user:
             return {
                 'username': None,
                 'status_mode': 'NOT_LINKED',
@@ -127,8 +137,8 @@ class ProfileIntegrationService:
         Fetches public LeetCode solved problem counts and contest rating via LeetCode GraphQL API.
         Cleanly reports NOT_LINKED or OFFLINE_CACHED when unreachable rather than fabricating stats.
         """
-        clean_user = (username or "").strip().lstrip('@')
-        if clean_user.lower() in ('', 'none', 'null'):
+        clean_user = cls._clean_handle(username, 'leetcode.com')
+        if not clean_user:
             return {
                 'username': None,
                 'status_mode': 'NOT_LINKED',
