@@ -153,14 +153,14 @@ function fillCreds(email, password, name) {
   document.getElementById('password').value = password;
   
   const fb = document.getElementById('fillFeedback');
-  document.getElementById('filledName').innerText = name;
+  document.getElementById('filledName').innerText = name + ' — Signing in...';
   fb.classList.remove('d-none');
-  
-  // Highlight effect
-  const emailInput = document.getElementById('email');
-  emailInput.focus();
-  emailInput.classList.add('border-primary');
-  setTimeout(() => emailInput.classList.remove('border-primary'), 1000);
+
+  // Auto-submit for genuine 1-click demonstration sign-in
+  const form = document.getElementById('loginForm');
+  if (form) {
+    form.submit();
+  }
 }
 </script>
 {% endblock %}

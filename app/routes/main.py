@@ -11,10 +11,11 @@ def login_redirect():
 def download_synopsis():
     import os
     from flask import send_file, current_app
-    pdf_path = os.path.join(current_app.root_path, '..', 'SkillMatch_AI_Project_Synopsis.pdf')
-    pdf_path = os.path.abspath(pdf_path)
-    if os.path.exists(pdf_path):
-        return send_file(pdf_path, as_attachment=False, mimetype='application/pdf')
+    root_dir = os.path.abspath(os.path.join(current_app.root_path, '..'))
+    for fname in ('SkillMatch_AI_3.0_MITM_Synopsis.pdf', 'SkillMatch_AI_Project_Synopsis.pdf'):
+        pdf_path = os.path.join(root_dir, fname)
+        if os.path.exists(pdf_path):
+            return send_file(pdf_path, as_attachment=False, mimetype='application/pdf')
     return "Synopsis PDF is being prepared.", 404
 
 @main_bp.route('/register')
@@ -24,11 +25,18 @@ def register_redirect():
 @main_bp.route('/preview/<path:target>')
 def preview_page(target):
     from flask import session
-    if target.startswith('admin'):
-        session['user_id'] = 1
+    from app.models import User
+    clean_target = (target or 'dashboard').lstrip('/')
+    if clean_target.startswith('admin'):
+        admin_user = User.query.filter_by(role='admin').first()
+        session['user_id'] = admin_user.id if admin_user else 1
     else:
-        session['user_id'] = 2
-    return redirect('/' + target)
+        demo_user = (
+            User.query.filter_by(email='student@skillmatch.ai').first()
+            or User.query.filter_by(role='student').first()
+        )
+        session['user_id'] = demo_user.id if demo_user else 2
+    return redirect('/' + clean_target)
 
 @main_bp.route('/')
 def index():
